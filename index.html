@@ -903,6 +903,9 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .sheet.ytsheet{max-width:860px}
 .ytplayer{aspect-ratio:16/9;width:100%;border-radius:16px;overflow:hidden;border:2px solid var(--ink);background:#000}
 .ytplayer iframe{width:100%;height:100%;border:0;display:block}
+.gift-reveal{text-align:center;font-family:var(--display);font-weight:400;color:var(--deep);margin:0 0 10px}
+@media (prefers-reduced-motion:no-preference){.modal-wall.opened .card{animation:giftPop .5s cubic-bezier(.2,1.4,.4,1)}}
+@keyframes giftPop{0%{transform:scale(.85) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
 
 </style>
 
@@ -927,7 +930,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "18/11 à 17h03";
+const APP_VERSION = "04/12 à 21h16";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1796,6 +1799,14 @@ function render(){
 const skinNow = () => "coloc";
 const DAY = 86400000;
 function startOfDay(ts){ const d = new Date(ts); d.setHours(0,0,0,0); return d.getTime(); }
+/* Après l'ouverture d'un cadeau hors de son domaine : on le montre tout de suite, déballé */
+function showOpenedGift(id){
+  const it = state.items.find(i => i.id === id); if(!it) return;
+  const c = catById(it.cat);
+  openModal('<h2 class="gift-reveal">Ton cadeau ♡</h2><div class="modal-wall opened">'+wallHTML([it], "fav")+'</div>'
+    + '<div class="sheet-actions">'+(c ? '<button type="button" class="btn" data-act="open-domain" data-id="'+esc(c.id)+'">Voir dans « '+esc(c.name)+' »</button>' : '')+'<button type="button" class="btn primary" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button></div>');
+  hydratePhotos(); markRichOverflow();
+}
 function toWatch(){ return state.items.filter(i => isMedia(i) && i.author !== state.me && !(i.seenBy || []).includes(state.me)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); }
 function renderPick(title, sub, items, empty){
   applyPageTheme(null);
@@ -3196,7 +3207,7 @@ document.addEventListener("click", e => {
   if(state.phase !== "app") return;
   if(["home","open-domain","open-list","open-fav"].includes(act)) e.preventDefault();
   if(act === "home"){ go({page:"home"}); return; }
-  if(act === "open-domain"){ go({page:"domain", id:el.dataset.id}); return; }
+  if(act === "open-domain"){ if(el.closest(".sheet")) closeModal(); go({page:"domain", id:el.dataset.id}); return; }
   if(act === "open-list"){ go({page:"list", id:el.dataset.id}); return; }
   if(act === "fav-all"){ const open = el.dataset.open === "1"; state.favOpen = new Set(open ? [...document.querySelectorAll(".favgroup")].map(d => d.dataset.fav) : []); render(); return; }
   if(act === "open-fav"){ go({page:"fav"}); return; }
@@ -3217,6 +3228,8 @@ document.addEventListener("click", e => {
     setTimeout(() => {
       state.justOpened = state.justOpened || new Set(); state.justOpened.add(id);
       W.unwrap(id, state.me).catch(() => {});
+      const pg = state.route.page;
+      if(pg !== "domain" && pg !== "list") setTimeout(() => showOpenedGift(id), 30);
       setTimeout(() => { state.justOpened.delete(id); }, 1500);
     }, reduce ? 0 : 520);
     return;
