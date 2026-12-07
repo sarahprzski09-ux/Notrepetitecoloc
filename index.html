@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#56704b">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Coloc">
 <title>Notre petite coloc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -971,7 +979,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 18h09";
+const APP_VERSION = "07/12 à 18h15";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1782,7 +1790,7 @@ document.addEventListener("submit", async e => {
     const inp = rf.querySelector("input"); const text = inp.value.trim(); if(!text) return;
     const [kind, id] = rf.dataset.reply.split(":");
     inp.value = "";
-    W.reply(kind, id, {id: uid(), by: state.me, text, at: Date.now()}).catch(() => {});
+    W.reply(kind, id, {id: uid(), by: state.me, text, at: Date.now()}).then(() => pushFor("reply", {it: kind === "item" ? state.items.find(i => i.id === id) : null, text})).catch(() => {});
   }
 });
 
@@ -1839,6 +1847,7 @@ function parseHash(){
   if(h === "a-regarder") return {page:"watch"};
   if(h === "recherche") return {page:"search"};
   if(h === "journal") return {page:"journal"};
+  if(h === "notifs"){ let n = 0; const t = setInterval(() => { if(state.phase === "app" && state.data){ clearInterval(t); history.replaceState(null, "", location.pathname + location.search); notifsModal(); } else if(++n > 120) clearInterval(t); }, 500); return {page:"home"}; }
   return {page:"home"};
 }
 function go(route){
@@ -2971,7 +2980,7 @@ function itemForm(it, preset){
       data.rich = (richText(richClean) || /<img/.test(richClean)) ? richClean : null;
       if(!data.title && !data.url && !data.note && !data.why && !data.photoId && !data.posterUrl && !data.rich){ toast("Ajoute au moins un titre, un lien, un mot ou une photo."); return; }
       if(editing) W.updItem(it.id, data).catch(() => {});
-      else W.addItem({...data, id: uid(), createdAt: Date.now(), order: -Date.now(), author: state.me, favBy: [], replies: []}).catch(() => {});
+      else { const nid = uid(); W.addItem({...data, id: nid, createdAt: Date.now(), order: -Date.now(), author: state.me, favBy: [], replies: []}).then(() => pushFor("add", {it: state.items.find(i => i.id === nid)})).catch(() => {}); }
       closeModal(); toast(editing ? "Modifié." : "Ajouté ♥");
     });
   });
@@ -3312,6 +3321,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
     + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
@@ -3443,7 +3453,12 @@ document.addEventListener("click", e => {
   if(act === "edit-list"){ const l = listById(el.dataset.id); if(l) listForm(l); return; }
   if(act === "settings"){ settingsForm(); return; }
   if(act === "reglages"){ reglagesForm(); return; }
-  if(act === "react"){ W.react(el.dataset.kind, el.dataset.id, el.dataset.rid || null, el.dataset.e, state.me).catch(() => {}); return; }
+  if(act === "react"){
+    const it0 = state.items.find(i => i.id === el.dataset.id), wasOn = !!(el.getAttribute("aria-pressed") === "true");
+    W.react(el.dataset.kind, el.dataset.id, el.dataset.rid || null, el.dataset.e, state.me).then(() => { if(!wasOn && !el.dataset.rid) pushFor("react", {it: it0, emo: el.dataset.e}); }).catch(() => {}); return; }
+  if(act === "push-on"){ const inp = document.querySelector("#r-relay"), msg = document.querySelector("#r-pushmsg"); const v = inp ? inp.value.trim().replace(/\/+$/, "") : "";
+    (async () => { if(v && !/^https:\/\//.test(v)){ msg.textContent = "L'adresse doit commencer par https://"; return; } if(v !== (state.settings.pushRelay || "")) await W.setSettings({pushRelay: v}); await enablePush(msg); })().catch(err => { msg.textContent = "Ça n'a pas marché : " + (err && err.message || err); }); return; }
+  if(act === "push-off"){ disablePush(document.querySelector("#r-pushmsg")).catch(() => {}); return; }
   if(act === "react-open"){ el.closest(".reacts").classList.toggle("open"); return; }
   if(act === "open-search"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"search"}); return; }
   if(act === "open-journal"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"journal"}); return; }
@@ -3469,7 +3484,8 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const cb = e.target.closest && e.target.closest("input[data-seen]");
   if(!cb || state.phase !== "app") return;
-  W.setSeen(cb.dataset.seen, state.me, cb.checked).catch(() => {});
+  const seenOn = cb.checked, seenIt = state.items.find(i => i.id === cb.dataset.seen);
+  W.setSeen(cb.dataset.seen, state.me, cb.checked).then(() => { if(seenOn) pushFor("seen", {it: seenIt}); }).catch(() => {});
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeModal(); if(state.previewLook){ state.previewLook = false; render(); } } });
 
@@ -3549,6 +3565,124 @@ try{ const l = document.createElement("link"); l.rel = "icon"; l.href = "data:im
 if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "Ce navigateur est trop ancien pour ouvrir le coin. Essaie avec Chrome, Firefox ou Safari à jour."; renderGate(); }
 else boot();
 if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state};
+/* ---------- Notifications sur le téléphone (Web Push, chiffré de bout en bout) ---------- */
+const PUSH_SUPPORTED = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const b64u = bytes => b64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => unb64(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4));
+const catBytes = (...a) => { const n = a.reduce((t, x) => t + x.length, 0), o = new Uint8Array(n); let p = 0; a.forEach(x => { o.set(x, p); p += x.length; }); return o; };
+async function hmac(key, data){ const k = await crypto.subtle.importKey("raw", key, {name:"HMAC", hash:"SHA-256"}, false, ["sign"]); return new Uint8Array(await crypto.subtle.sign("HMAC", k, data)); }
+let swReg = null;
+async function getSW(){
+  if(!PUSH_SUPPORTED) return null;
+  if(swReg) return swReg;
+  try{ swReg = await navigator.serviceWorker.register("sw.js", {scope: "./"}); await navigator.serviceWorker.ready; }catch(e){ swReg = null; }
+  return swReg;
+}
+if(PUSH_SUPPORTED && !window.__T) getSW();
+async function ensureVapid(){
+  if(state.data.vapid && state.data.vapid.pub && state.data.vapid.priv) return state.data.vapid;
+  const kp = await crypto.subtle.generateKey({name:"ECDSA", namedCurve:"P-256"}, true, ["sign","verify"]);
+  const pub = b64u(new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey)));
+  const priv = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  await commit(d => { if(!d.vapid) d.vapid = {pub, priv}; }, "mise à jour");
+  return state.data.vapid;
+}
+async function vapidAuth(endpoint){
+  const v = state.data.vapid; if(!v) throw new Error("vapid");
+  const key = await crypto.subtle.importKey("jwk", v.priv, {name:"ECDSA", namedCurve:"P-256"}, false, ["sign"]);
+  const enc = o => b64u(TE.encode(JSON.stringify(o)));
+  const unsigned = enc({typ:"JWT", alg:"ES256"}) + "." + enc({aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: location.origin + location.pathname});
+  const sig = new Uint8Array(await crypto.subtle.sign({name:"ECDSA", hash:"SHA-256"}, key, TE.encode(unsigned)));
+  return "vapid t=" + unsigned + "." + b64u(sig) + ", k=" + v.pub;
+}
+/* RFC 8291 : le message est chiffré pour le téléphone de l'autre, personne d'autre ne peut le lire */
+async function encryptPush(sub, text){
+  const uaPub = unb64u(sub.keys.p256dh), auth = unb64u(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({name:"ECDH", namedCurve:"P-256"}, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", as.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, {name:"ECDH", namedCurve:"P-256"}, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH", public: uaKey}, as.privateKey, 256));
+  const prkKey = await hmac(auth, shared);
+  const ikm = await hmac(prkKey, catBytes(TE.encode("WebPush: info\0"), uaPub, asPub, new Uint8Array([1])));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, catBytes(TE.encode("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, catBytes(TE.encode("Content-Encoding: nonce\0"), new Uint8Array([1])))).slice(0, 12);
+  const key = await crypto.subtle.importKey("raw", cek, {name:"AES-GCM"}, false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv: nonce}, key, catBytes(TE.encode(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65;
+  return catBytes(head, asPub, ct);
+}
+async function sendPush(sub, msg){
+  const relay = state.settings.pushRelay; if(!relay || !state.data.vapid) return "off";
+  const body = await encryptPush(sub, JSON.stringify(msg));
+  const res = await fetch(relay, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({endpoint: sub.endpoint, auth: await vapidAuth(sub.endpoint), body: b64(body)})});
+  const j = await res.json().catch(() => ({}));
+  return j.status || res.status;
+}
+const pushSent = new Map();
+async function notifyOther(msg){
+  try{
+    const other = otherPerson(); if(!other || !state.settings.pushRelay) return;
+    const subs = ((state.data.push || {})[other] || []);
+    if(!subs.length) return;
+    const k = msg.tag || msg.body; if(pushSent.has(k) && Date.now() - pushSent.get(k) < 30000) return; pushSent.set(k, Date.now());
+    const dead = [];
+    for(const sub of subs){ try{ const st = await sendPush(sub, msg); if(st === 404 || st === 410) dead.push(sub.endpoint); }catch(e){} }
+    if(dead.length) commit(d => { if(d.push && d.push[other]) d.push[other] = d.push[other].filter(s => !dead.includes(s.endpoint)); }, "mise à jour").catch(() => {});
+  }catch(e){}
+}
+const shortT = t => { t = String(t || "").trim(); return t.length > 40 ? t.slice(0, 38) + "…" : t; };
+const itemLabel = it => shortT(it.title || (it.rich ? richText(it.rich) : "") || it.note || "un partage");
+function pushFor(kind, a){
+  const me = state.me, it = a.it, c = it && catById(it.cat);
+  if(kind === "add") notifyOther({title: me + " t'a laissé un cadeau 🎁", body: "Dans « " + (c ? c.name : "la coloc") + " ». Viens l'ouvrir ♡", tag: "add-" + it.id, url: "./#cadeaux"});
+  if(kind === "reply") notifyOther({title: me + " a répondu", body: (it ? "« " + itemLabel(it) + " » : " : "") + shortT(a.text), tag: "rep-" + (it ? it.id : ""), url: "./#notifs"});
+  if(kind === "seen" && it && it.author !== me) notifyOther({title: me + " " + (seenWord(c) === "Lu" ? "a lu" : seenWord(c) === "Écouté" ? "a écouté" : "a regardé") + " ✓", body: "« " + itemLabel(it) + " »", tag: "seen-" + it.id, url: "./#notifs"});
+  if(kind === "react" && it) notifyOther({title: me + " a réagi " + a.emo, body: "« " + itemLabel(it) + " »", tag: "react-" + it.id + a.emo, url: "./#notifs"});
+}
+async function enablePush(msgEl){
+  const say = t => { if(msgEl) msgEl.textContent = t; };
+  if(!PUSH_SUPPORTED){ say(IS_IOS && !IS_STANDALONE ? "Sur iPhone : ajoute d'abord la coloc à l'écran d'accueil (bouton Partager de Safari, puis « Sur l'écran d'accueil »), ouvre-la depuis l'icône, puis reviens ici." : "Ce navigateur ne sait pas recevoir de notifications. Essaie avec Chrome, ou Safari sur iPhone."); return false; }
+  if(IS_IOS && !IS_STANDALONE){ say("Sur iPhone : ajoute d'abord la coloc à l'écran d'accueil, ouvre-la depuis l'icône, puis reviens ici."); return false; }
+  if(!state.settings.pushRelay){ say("Le relais n'est pas encore configuré. Sarah doit d'abord coller son adresse juste au-dessus."); return false; }
+  say("Autorisation…");
+  const perm = await Notification.requestPermission();
+  if(perm !== "granted"){ say("Les notifications sont refusées. Autorise-les dans les réglages du téléphone pour ce site, puis réessaie."); return false; }
+  const reg = await getSW(); if(!reg){ say("Impossible d'installer le service de notifications."); return false; }
+  const v = await ensureVapid();
+  let sub = await reg.pushManager.getSubscription();
+  if(sub && sub.options && sub.options.applicationServerKey && b64u(new Uint8Array(sub.options.applicationServerKey)) !== v.pub){ await sub.unsubscribe(); sub = null; }
+  if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(v.pub)});
+  const j = sub.toJSON(), entry = {endpoint: j.endpoint, keys: j.keys, at: Date.now(), device: IS_IOS ? "iPhone" : /Android/i.test(navigator.userAgent) ? "Android" : "Ordinateur"};
+  const me = state.me;
+  await commit(d => { d.push = {...(d.push || {})}; d.push[me] = [...(d.push[me] || []).filter(s => s.endpoint !== entry.endpoint), entry]; }, "mise à jour");
+  LS.set(storeKey("pushOn"), "1");
+  say("Activé ♡ Je t'envoie une notification de test…");
+  try{ const st = await sendPush(entry, {title: "Notre petite coloc", body: "Les notifications marchent ♡", tag: "test", url: "./"}); say(st >= 200 && st < 300 ? "Activé ♡ Tu devrais recevoir une notification de test." : "Abonnement enregistré, mais le test a échoué (code " + st + "). Vérifie l'adresse du relais."); }
+  catch(e){ say("Abonnement enregistré, mais le relais ne répond pas. Vérifie son adresse."); }
+  return true;
+}
+async function disablePush(msgEl){
+  const reg = await getSW(); const sub = reg && await reg.pushManager.getSubscription();
+  const ep = sub && sub.endpoint; if(sub) await sub.unsubscribe().catch(() => {});
+  const me = state.me;
+  if(ep) await commit(d => { if(d.push && d.push[me]) d.push[me] = d.push[me].filter(s => s.endpoint !== ep); }, "mise à jour");
+  LS.del(storeKey("pushOn"));
+  if(msgEl) msgEl.textContent = "Désactivé sur cet appareil.";
+}
+function pushSettingsHTML(){
+  const relay = state.settings.pushRelay || "", mine = ((state.data.push || {})[state.me] || []).length, other = otherPerson(), theirs = other ? ((state.data.push || {})[other] || []).length : 0;
+  const on = LS.get(storeKey("pushOn")) === "1";
+  return '<h3 class="subhead">Notifications sur le téléphone</h3>'
+    + '<p class="help">Reçois une notification quand '+esc(other || "l'autre")+' t\'envoie un cadeau, répond, réagit ou coche « Vu ». Les messages sont chiffrés pour ton téléphone : le relais ne peut pas les lire.</p>'
+    + '<div class="field"><label for="r-relay">Adresse du relais Cloudflare</label><input type="url" id="r-relay" value="'+esc(relay)+'" placeholder="https://coloc-push.ton-nom.workers.dev"><span class="help">À remplir une seule fois, par Sarah.</span></div>'
+    + '<div class="row"><button type="button" class="btn small'+(on ? '' : ' primary')+'" data-act="push-on">'+(on ? "Réactiver / tester" : "Activer sur cet appareil")+'</button>'+(on ? '<button type="button" class="btn small ghost" data-act="push-off">Désactiver sur cet appareil</button>' : '')+'</div>'
+    + '<p class="help" id="r-pushmsg" role="status">'+(mine ? 'Activées sur '+mine+' de tes appareils.' : 'Pas encore activées pour toi.')+(other ? ' '+esc(other)+' : '+(theirs ? 'activées ♡' : 'pas encore activées.') : '')+'</p>';
+}
+
 })();
 
 </script>
