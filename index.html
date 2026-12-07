@@ -913,6 +913,40 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .replies p{padding:6px 0;border-bottom:1px dashed var(--line)}
 .replies p:last-of-type{border-bottom:none}
 .notif.new-item .nic{background:var(--accent)}
+/* Réactions */
+.reacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.react{font:inherit;font-size:.95rem;line-height:1;display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 8px;cursor:pointer;opacity:.55;transition:transform .12s,opacity .12s,border-color .12s}
+.react:hover{opacity:1;transform:translateY(-1px)}
+.react.on{opacity:1}
+.react.mine{border-color:var(--accent);background:var(--t2)}
+.react b{font-size:.7rem;font-weight:800;color:var(--ink)}
+.reacts.mini{display:inline-flex;gap:3px;margin:2px 0 0;grid-column:1 / -1}
+.reacts.mini .react{font-size:.78rem;padding:2px 6px}
+.reacts.mini .react-more{display:none;gap:3px}
+.reacts.mini.open .react-more{display:inline-flex}
+.reacts.mini .react.add{opacity:.45;border-style:dashed}
+.notif.react-n .nic{background:var(--card);color:var(--ink);font-size:.95rem}
+/* Recherche */
+.nsearch svg{display:block}
+.searchbox{display:flex;align-items:center;gap:10px;max-width:560px;margin:14px auto 0;background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:8px 16px;box-shadow:0 3px 0 var(--ink)}
+.searchbox svg{flex:none;color:var(--deep)}
+.searchbox input{flex:1;border:none;outline:none;background:transparent;font:inherit;font-size:1.05rem;color:var(--ink);min-width:0}
+.help.center{text-align:center}
+/* Journal */
+.journal{display:grid;gap:28px;max-width:760px;margin:0 auto}
+.jmonth h2{font-family:var(--display);font-weight:400;color:var(--deep);font-size:1.8rem;margin:0}
+.jstats{margin:2px 0 12px;color:var(--muted);font-size:.85rem;font-weight:700}
+.jlist{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px dotted var(--accent);display:grid;gap:8px}
+.jrow{font:inherit;color:var(--ink);text-align:left;width:100%;display:grid;grid-template-columns:52px 42px 1fr;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:7px 10px;cursor:pointer;position:relative;transition:border-color .15s,transform .15s}
+.jrow:hover{border-color:var(--ink);transform:translateX(3px)}
+.jrow::before{content:"";position:absolute;left:-27px;top:50%;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);transform:translateY(-50%)}
+.jday{font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase}
+.jthumb{width:42px;height:42px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--t1);font-size:1.1rem}
+.jthumb img{width:100%;height:100%;object-fit:cover}
+.jtxt{font-size:.92rem;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.jtxt i{color:var(--muted);display:block;font-size:.85rem}
+.jcat{font-size:.7rem;font-weight:800;background:var(--t1);border-radius:99px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+@media (max-width:640px){.jrow{grid-template-columns:40px 36px 1fr;gap:8px}.jthumb{width:36px;height:36px}.jmonth h2{font-size:1.4rem}}
 
 </style>
 
@@ -937,7 +971,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 18h05";
+const APP_VERSION = "07/12 à 18h09";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1345,6 +1379,17 @@ function syncFromData(){
   registerCustomFonts();
 }
 /* ---------- Petites notifications : ce que l'autre a regardé ou répondu ---------- */
+const trialOn = k => !((state.settings.trial || {})[k] === false);
+const REACTS = ["♡","😂","😭","🔥","🥹"];
+function reactsHTML(kind, id, obj, replyId){
+  if(!trialOn("reacts")) return "";
+  const R = obj.reacts || {};
+  const used = REACTS.filter(e => R[e] && Object.keys(R[e]).length);
+  const btn = e => { const who = Object.keys(R[e] || {}), mine = who.includes(state.me);
+    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+e+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
+  if(replyId) return '<span class="reacts mini">'+used.map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
+  return '<div class="reacts">'+REACTS.map(btn).join("")+'</div>';
+}
 function notifications(){
   const me = state.me, ev = [];
   const norm = x => String(x || "").trim().toLowerCase();
@@ -1354,12 +1399,19 @@ function notifications(){
     const label = it.title || (it.rich ? richText(it.rich).slice(0, 40) : "") || (it.note || "").slice(0, 40) || "un partage";
     if(isOther(it.author) && it.createdAt){ const c = catById(it.cat); ev.push(isWrapped(it) ? {type:"new", who: it.author, at: it.createdAt, label: "un cadeau" + (c ? " dans « " + c.name + " »" : ""), gift: true, id: it.id} : {type:"new", who: it.author, at: it.createdAt, label, id: it.id, where: c ? c.name : ""}); }
     Object.entries(it.seenAt || {}).forEach(([who, at]) => { if(isOther(who) && norm(it.author) !== norm(who) && (it.seenBy || []).includes(who)) ev.push({type:"seen", who, at, label, id: it.id, word: seenWord(catById(it.cat)).toLowerCase()}); });
+    if(!isWrapped(it)){
+      Object.entries(it.reacts || {}).forEach(([e, m]) => Object.entries(m).forEach(([who, at]) => { if(isOther(who) && norm(it.author) !== norm(who)) ev.push({type:"react", who, at, label, id: it.id, emo: e}); }));
+      (it.replies || []).forEach(r => { if(norm(r.by) === norm(me)) Object.entries(r.reacts || {}).forEach(([e, m]) => Object.entries(m).forEach(([who, at]) => { if(isOther(who)) ev.push({type:"react", who, at, label, id: it.id, emo: e, onReply: r.text}); })); });
+    }
     (it.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label, id: it.id, text: r.text}); });
   });
   state.lists.forEach(l => (l.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label: l.name || "une liste", list: l.id, cat: l.cat, text: r.text}); }));
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "react"){
+    return '<button type="button" class="notif react-n" data-act="show-item" data-id="'+esc(n.id)+'"'+(n.onReply ? ' data-replies="1"' : '')+'><span class="nic" aria-hidden="true">'+n.emo+'</span><span class="ntx"><b>'+esc(n.who)+'</b> a réagi '+n.emo+' '+(n.onReply ? 'à ton mot « '+esc(n.onReply.length > 40 ? n.onReply.slice(0, 38) + "…" : n.onReply)+' »' : 'à « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »')+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
+  }
   if(n.type === "new"){
     const target = n.gift ? 'data-act="open-gifts"' : 'data-act="show-item" data-id="'+esc(n.id)+'"';
     return '<button type="button" class="notif new-item" '+target+'><span class="nic" aria-hidden="true">'+(n.gift ? "🎁" : "+")+'</span><span class="ntx"><b>'+esc(n.who)+'</b> a ajouté '+(n.gift ? esc(n.label) : '« '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »'+(n.where ? ' dans '+esc(n.where) : ''))+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
@@ -1493,7 +1545,14 @@ const findIn = (arr, id) => (arr || []).find(x => x.id === id);
 const W = {
   addItem: obj => commit(d => { if(!findIn(d.items, obj.id)) d.items.push(obj); }, "ajout"),
   updItem: (id, patch) => commit(d => { const x = findIn(d.items, id); if(x) Object.assign(x, patch); }, "modif"),
-  unwrap: (id, who) => commit(d => { const x = findIn(d.items, id); if(!x) return; const s = new Set(x.openedBy || []); s.add(who); x.openedBy = [...s]; }, "cadeau ouvert"),
+  unwrap: (id, who) => commit(d => { const x = findIn(d.items, id); if(!x) return; const s = new Set(x.openedBy || []); s.add(who); x.openedBy = [...s]; x.openedAt = {...(x.openedAt || {}), [who]: Date.now()}; }, "cadeau ouvert"),
+  react: (kind, id, replyId, emo, who) => commit(d => {
+    let x = findIn(kind === "list" ? d.lists : d.items, id); if(!x) return;
+    if(replyId){ x = (x.replies || []).find(r => r.id === replyId); if(!x) return; }
+    const R = x.reacts = {...(x.reacts || {})}; const m = {...(R[emo] || {})};
+    if(m[who]) delete m[who]; else m[who] = Date.now();
+    if(Object.keys(m).length) R[emo] = m; else delete R[emo];
+  }, "réaction"),
   delItem: id => commit(d => { d.items = d.items.filter(x => x.id !== id); }, "suppression"),
   setSeen: (id, who, on) => commit(d => { const x = findIn(d.items, id); if(!x) return; const s = new Set(x.seenBy || []); on ? s.add(who) : s.delete(who); x.seenBy = [...s]; x.seenAt = {...(x.seenAt || {})}; if(on) x.seenAt[who] = Date.now(); else delete x.seenAt[who]; }, "vu"),
   setFav: (id, who, on) => commit(d => { const x = findIn(d.items, id); if(!x) return; const s = new Set(x.favBy || []); on ? s.add(who) : s.delete(who); x.favBy = [...s]; }, "favori"),
@@ -1536,6 +1595,10 @@ const photoTag = (id, cls, alt) => {
 function markRichOverflow(){
   document.querySelectorAll(".card .rich").forEach(r => { const card = r.closest(".card"); if(card) card.classList.toggle("rich-long", r.scrollHeight > r.clientHeight + 6 || card.classList.contains("rich-open")); });
 }
+document.addEventListener("change", e => {
+  const t = e.target; if(!t || !t.dataset || !t.dataset.trial) return;
+  W.setSettings({trial: {...(state.settings.trial || {}), [t.dataset.trial]: t.checked}}).catch(() => {});
+});
 document.addEventListener("toggle", e => { const d = e.target; if(!d.classList || !d.classList.contains("favgroup")) return; state.favOpen = state.favOpen || new Set(); d.open ? state.favOpen.add(d.dataset.fav) : state.favOpen.delete(d.dataset.fav); if(d.open) markRichOverflow(); const b = document.querySelector("[data-act=fav-all]"); if(b){ const all = [...document.querySelectorAll(".favgroup")].every(x => x.open); b.dataset.open = all ? "0" : "1"; b.textContent = all ? "Tout replier" : "Tout déplier"; } }, true);
 document.addEventListener("load", e => { if(e.target && e.target.closest && e.target.closest(".rich")) markRichOverflow(); }, true);
 function hydratePhotos(){
@@ -1762,7 +1825,7 @@ function fmtWhen(ts){
     return d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "") + " à " + hm;
   }catch(e){ return ""; }
 }
-const replyP = r => '<p><b>'+esc(r.by || "Quelqu'un")+'</b>'+(r.at ? '<time class="rwhen" datetime="'+new Date(r.at).toISOString()+'">'+esc(fmtWhen(r.at))+'</time>' : '')+'<span class="rtext">'+esc(r.text)+'</span></p>';
+const replyP = (r, kind, oid) => '<p><b>'+esc(r.by || "Quelqu'un")+'</b>'+(r.at ? '<time class="rwhen" datetime="'+new Date(r.at).toISOString()+'">'+esc(fmtWhen(r.at))+'</time>' : '')+'<span class="rtext">'+esc(r.text)+'</span>'+(oid && r.id ? reactsHTML(kind || "item", oid, r, r.id) : '')+'</p>';
 function fmtDate(ts){ if(!ts) return ""; try{ return new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return ""; } }
 const plural = (n, one, many) => n + " " + (n > 1 ? many : one);
 
@@ -1774,11 +1837,13 @@ function parseHash(){
   if(h === "favoris") return {page:"fav"};
   if(h === "cadeaux") return {page:"gifts"};
   if(h === "a-regarder") return {page:"watch"};
+  if(h === "recherche") return {page:"search"};
+  if(h === "journal") return {page:"journal"};
   return {page:"home"};
 }
 function go(route){
   state.route = route; state.mood = null;
-  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : "";
+  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : "";
   if(("#"+h) !== location.hash){
     if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search);
   }
@@ -1853,6 +1918,8 @@ function renderInner(){
   else if(r.page === "list") renderList(listById(r.id));
   else if(r.page === "fav") renderFav();
   else if(r.page === "gifts") renderPick("Mes cadeaux", "Tout ce qui t'attend, encore emballé.", state.items.filter(isWrapped), "Plus aucun paquet à ouvrir. Tout est déballé !");
+  else if(r.page === "search") renderSearch();
+  else if(r.page === "journal") renderJournal();
   else if(r.page === "watch") renderPick("Ma liste à regarder", "Ce qu'on t'a conseillé et que tu n'as pas encore coché « vu ».", toWatch(), "Tu as tout vu. Impressionnant.");
   else if(skinNow() === "coloc") renderHomeColoc();
   else renderHome();
@@ -1874,6 +1941,65 @@ function showOpenedGift(id){
   hydratePhotos(); markRichOverflow();
 }
 function toWatch(){ return state.items.filter(i => isMedia(i) && i.author !== state.me && !(i.seenBy || []).includes(state.me)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); }
+const SEARCH_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function itemHaystack(it){
+  const c = catById(it.cat), l = it.list ? listById(it.list) : null;
+  return fold([it.title, it.artist, it.note, it.why, it.rich ? richText(it.rich) : "", c && c.name, l && l.name, (it.moods || []).join(" "), it.author, (it.replies || []).map(r => r.text).join(" ")].join(" "));
+}
+function renderSearch(){
+  applyPageTheme(null);
+  const old = $("#q"), hadFocus = old && document.activeElement === old, sel = old ? [old.selectionStart, old.selectionEnd] : null;
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home">← Accueil</a><h1>Rechercher</h1><p class="sub">Un titre, un artiste, un auteur, un mot d\'un commentaire…</p>'
+    + '<div class="searchbox">'+SEARCH_IC+'<input type="search" id="q" placeholder="Rechercher dans la coloc" value="'+esc(state.q || "")+'" autocomplete="off" enterkeyhint="search" aria-label="Rechercher"></div></header>';
+  const q = $("#q"); let t;
+  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = q.value; drawSearchResults(); }, 180); });
+  if(hadFocus){ q.focus(); try{ q.setSelectionRange(sel[0], sel[1]); }catch(e){} }
+  else if(!old && (!IS_MOBILE || !state.q)) setTimeout(() => q.focus(), 30);
+  drawSearchResults();
+}
+function drawSearchResults(){
+  const words = fold(state.q || "").split(/\s+/).filter(Boolean);
+  if(!words.length){ $("#main").innerHTML = '<p class="help center">Tape quelque chose pour chercher parmi les '+state.items.length+' partages.</p>'; return; }
+  const res = state.items.filter(it => !isWrapped(it)).filter(it => { const h = itemHaystack(it); return words.every(w => h.includes(w)); }).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  const hiddenGifts = state.items.filter(isWrapped).length;
+  $("#main").innerHTML = '<p class="help center">'+(res.length ? plural(res.length, "résultat", "résultats") : "Aucun résultat")+(hiddenGifts ? ' · les cadeaux encore emballés ne sont pas fouillés' : '')+'</p>' + (res.length ? wallHTML(res, "fav") : '');
+  state.grid = res; hydratePhotos(); markRichOverflow();
+}
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function renderJournal(){
+  applyPageTheme(null);
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home">← Accueil</a><h1>Le journal de la coloc</h1><p class="sub">Tout ce qu\'on s\'est partagé, mois par mois.</p></header>';
+  const ev = [];
+  state.items.forEach(it => {
+    const wrapped = isWrapped(it), c = catById(it.cat);
+    if(it.createdAt) ev.push({at: it.createdAt, kind: "add", it, wrapped, c});
+    if(!wrapped) Object.entries(it.openedAt || {}).forEach(([who, at]) => ev.push({at, kind: "open", it, who, c}));
+    if(!wrapped) (it.replies || []).forEach(r => { if(r.at) ev.push({at: r.at, kind: "reply", it, r, c}); });
+  });
+  if(!ev.length){ $("#main").innerHTML = emptyHTML("Le journal est vide", "Il se remplira tout seul à chaque partage."); return; }
+  ev.sort((a,b) => b.at - a.at);
+  const byMonth = new Map();
+  ev.forEach(e => { const d = new Date(e.at), k = d.getFullYear() * 12 + d.getMonth(); if(!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(e); });
+  let h = '<div class="journal">';
+  byMonth.forEach((list, k) => {
+    const y = Math.floor(k / 12), m = k % 12;
+    const adds = list.filter(e => e.kind === "add").length, reps = list.filter(e => e.kind === "reply").length, opens = list.filter(e => e.kind === "open").length;
+    h += '<section class="jmonth"><h2>'+capFirst(MONTHS[m])+' '+y+'</h2><p class="jstats">'+[adds && plural(adds, "partage", "partages"), reps && plural(reps, "petit mot", "petits mots"), opens && plural(opens, "cadeau ouvert", "cadeaux ouverts")].filter(Boolean).join(" · ")+'</p><ol class="jlist">';
+    list.forEach(e => {
+      const d = new Date(e.at), day = d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 4).replace(/\.$/, "") + ".";
+      const thumb = !e.wrapped && (posterOf(e.it) ? '<img src="'+esc(safeImg(posterOf(e.it)) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : e.it.photoId ? photoTag(e.it.photoId, "", "") : "");
+      const title = e.wrapped ? "un cadeau" + (e.c ? " dans « " + e.c.name + " »" : "") : "« " + (e.it.title || (e.it.rich ? richText(e.it.rich).slice(0, 40) : "") || (e.it.note || "").slice(0, 40) || "un partage") + " »";
+      const what = e.kind === "add" ? '<b>'+esc(e.it.author || "Quelqu'un")+'</b> a partagé '+esc(title)+(e.c && !e.wrapped ? ' <span class="jcat">'+esc(e.c.name)+'</span>' : '')
+        : e.kind === "open" ? '<b>'+esc(e.who)+'</b> a ouvert '+esc(title)
+        : '<b>'+esc(e.r.by || "Quelqu'un")+'</b> a répondu à '+esc(title)+' <i>“'+esc(e.r.text.length > 80 ? e.r.text.slice(0, 78) + "…" : e.r.text)+'”</i>';
+      h += '<li class="j-'+e.kind+'"><button type="button" class="jrow" '+(e.wrapped ? 'data-act="open-gifts"' : 'data-act="show-item" data-id="'+esc(e.it.id)+'"'+(e.kind === "reply" ? ' data-replies="1"' : ''))+'><span class="jday">'+esc(day)+'</span><span class="jthumb">'+(thumb || (e.wrapped ? '🎁' : e.kind === "reply" ? '✎' : '♡'))+'</span><span class="jtxt">'+what+'</span></button></li>';
+    });
+    h += '</ol></section>';
+  });
+  $("#main").innerHTML = h + '</div>';
+  hydratePhotos();
+}
 function renderPick(title, sub, items, empty){
   applyPageTheme(null);
   $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home" aria-label="Retour à l\'accueil">← Accueil</a><h1>'+esc(title)+'</h1><p class="sub">'+esc(sub)+'</p></header>';
@@ -1911,7 +2037,7 @@ function dailyBubble(it){
     + (it.title ? '<strong>'+esc(it.title)+'</strong>' : '')
     + (text ? '<p class="dtext">'+esc(text)+'</p>' : '')
     + (it.author ? '<span class="dby">'+esc(it.author)+'</span>' : '')
-    + (shown.length ? '<div class="dreps">'+(reps.length > shown.length ? '<button class="dmore" data-act="show-item" data-id="'+esc(it.id)+'">Voir les '+reps.length+' réponses</button>' : '')+shown.map(replyP).join("")+'</div>' : '')
+    + (shown.length ? '<div class="dreps">'+(reps.length > shown.length ? '<button class="dmore" data-act="show-item" data-id="'+esc(it.id)+'">Voir les '+reps.length+' réponses</button>' : '')+shown.map(r => replyP(r, "item", it.id)).join("")+'</div>' : '')
     + '<form class="replyform dform" data-reply="item:'+esc(it.id)+'"><input type="text" maxlength="500" placeholder="'+(text || shown.length ? 'Répondre…' : 'Un petit mot sur cette photo ?')+'" aria-label="Répondre à la photo du jour" id="reply-daily"><button class="btn small primary" type="submit" aria-label="Envoyer">↵</button></form>'
     + '</div>';
 }
@@ -1933,7 +2059,7 @@ function renderHomeColoc(){
   const sugPool = [...state.items].filter(i => !isWrapped(i) && (i.posterUrl || i.photoId) && (!daily || i.id !== daily.id)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
   const lastPoster = sugPool.find(i => i.author && i.author !== state.me && !(i.seenBy || []).includes(state.me)) || sugPool.find(i => i.author && i.author !== state.me) || sugPool[0];
   const nav = '<nav class="cnav"><div class="clogo">'+esc(words.slice(0, Math.ceil(words.length/2)).join(" "))+'<br>'+esc(words.slice(Math.ceil(words.length/2)).join(" "))+'</div>'
-    + '<div class="clinks"><a href="#domaines" data-act="scroll-domains">Domaines</a><a href="#cadeaux" data-act="open-gifts">Cadeaux'+(gifts.length ? '<b>'+gifts.length+'</b>' : '')+'</a><a href="#a-regarder" data-act="open-watch">À regarder</a><a href="#favoris" data-act="open-fav">Favoris</a><a href="#" data-act="reglages">Réglages</a><a href="#" data-act="notifs-all" class="nbell" aria-label="Notifications">'+BELL+(nUnread ? '<b>'+nUnread+'</b>' : '')+'</a></div>'
+    + '<div class="clinks"><a href="#domaines" data-act="scroll-domains">Domaines</a><a href="#cadeaux" data-act="open-gifts">Cadeaux'+(gifts.length ? '<b>'+gifts.length+'</b>' : '')+'</a><a href="#a-regarder" data-act="open-watch">À regarder</a><a href="#favoris" data-act="open-fav">Favoris</a>'+(trialOn("journal") ? '<a href="#journal" data-act="open-journal">Journal</a>' : '')+'<a href="#" data-act="reglages">Réglages</a>'+(trialOn("search") ? '<a href="#recherche" data-act="open-search" class="nsearch" aria-label="Rechercher">'+SEARCH_IC+'</a>' : '')+'<a href="#" data-act="notifs-all" class="nbell" aria-label="Notifications">'+BELL+(nUnread ? '<b>'+nUnread+'</b>' : '')+'</a></div>'
     + '<button class="btn primary" data-act="add">'+PAW+' Ajouter</button></nav>';
   const stack = '<div class="cstack">'
     + '<div class="perch">'+CAT_SVG("cat")+'</div>'
@@ -2563,7 +2689,7 @@ function repliesHTML(kind, obj){
   const key = kind+":"+obj.id, open = state.openReplies.has(key);
   let h = '<button class="icon-btn" data-act="replies" data-key="'+esc(key)+'">'+(reps.length ? 'Mots ('+reps.length+')' : 'Répondre')+'</button>';
   if(open){
-    h += '<div class="replies">' + reps.map(replyP).join("")
+    h += '<div class="replies">' + reps.map(r => replyP(r, kind, obj.id)).join("")
       + '<form class="replyform" data-reply="'+esc(key)+'"><input type="text" maxlength="500" placeholder="Un petit mot…" aria-label="Ton petit mot" id="reply-'+esc(key.replace(":","-"))+'"><button class="btn small" type="submit">Envoyer</button></form></div>';
   }
   return h;
@@ -2606,6 +2732,7 @@ function cardHTML(it, idx, ctx){
     }).join("") + '</div>';
   }
   if((it.moods||[]).length) h += '<div class="moods">' + it.moods.map(m => '<button class="chip" data-act="mood" data-m="'+esc(m)+'">'+esc(capFirst(m))+'</button>').join("") + '</div>';
+  h += reactsHTML("item", it.id, it);
   h += '<footer><span class="who">'+(it.author ? 'de '+esc(it.author)+' · ' : '')+esc(fmtDate(it.createdAt))+'</span>'
     + '<button class="icon-btn fav" data-act="fav" data-id="'+esc(it.id)+'" aria-pressed="'+!!mine+'" aria-label="'+(mine?'Retirer des favoris':'Ajouter aux favoris')+'">'+HEART+'</button>'
     + '<button class="icon-btn" data-act="edit" data-id="'+esc(it.id)+'">Modifier</button>'
@@ -3185,6 +3312,8 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
+    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -3314,6 +3443,10 @@ document.addEventListener("click", e => {
   if(act === "edit-list"){ const l = listById(el.dataset.id); if(l) listForm(l); return; }
   if(act === "settings"){ settingsForm(); return; }
   if(act === "reglages"){ reglagesForm(); return; }
+  if(act === "react"){ W.react(el.dataset.kind, el.dataset.id, el.dataset.rid || null, el.dataset.e, state.me).catch(() => {}); return; }
+  if(act === "react-open"){ el.closest(".reacts").classList.toggle("open"); return; }
+  if(act === "open-search"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"search"}); return; }
+  if(act === "open-journal"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"journal"}); return; }
   if(act === "notifs-read"){ markNotifsRead(); render(); return; }
   if(act === "notifs-all"){ e.preventDefault && e.preventDefault(); notifsModal(); return; }
   if(act === "trailer"){ const it = state.items.find(i => i.id === el.dataset.id); if(it){ el.disabled = true; el.textContent = "Je cherche…"; playTrailer(it).finally(() => { if(el.isConnected){ el.disabled = false; el.textContent = "▶ Bande-annonce"; } }); } return; }
