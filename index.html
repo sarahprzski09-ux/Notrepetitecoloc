@@ -1087,7 +1087,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 00h10";
+const APP_VERSION = "08/12 à 00h13";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3839,7 +3839,7 @@ applyAppearance(state.settings);
 try{ const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(CAT_SVG("").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(l); }catch(e){}
 if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "Ce navigateur est trop ancien pour ouvrir le coin. Essaie avec Chrome, Firefox ou Safari à jour."; renderGate(); }
 else boot();
-if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state};
+if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render};
 /* ---------- Notifications sur le téléphone (Web Push, chiffré de bout en bout) ---------- */
 const PUSH_SUPPORTED = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
