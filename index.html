@@ -1087,7 +1087,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 00h06";
+const APP_VERSION = "08/12 à 00h10";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3239,6 +3239,7 @@ function itemForm(it, preset){
       const richClean = sanitizeRich(ed.innerHTML);
       data.rich = (richText(richClean) || /<img/.test(richClean)) ? richClean : null;
       if(!data.title && !data.url && !data.note && !data.why && !data.photoId && !data.posterUrl && !data.rich){ toast("Ajoute au moins un titre, un lien, un mot ou une photo."); return; }
+      if(editing && (data.url || "") !== (it.url || "")) data.urlLog = [...(it.urlLog || []), {from: it.url || "", to: data.url || "", by: state.me, at: Date.now()}].slice(-10);
       if(editing) W.updItem(it.id, data).catch(() => {});
       else { const nid = uid(); W.addItem({...data, id: nid, createdAt: Date.now(), order: -Date.now(), author: state.me, favBy: [], replies: []}).then(() => pushFor("add", {it: state.items.find(i => i.id === nid)})).catch(() => {}); }
       closeModal(); toast(editing ? "Modifié." : "Ajouté ♥");
