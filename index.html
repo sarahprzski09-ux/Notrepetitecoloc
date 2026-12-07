@@ -1049,6 +1049,9 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 .announce-btn{background:var(--t2);border-color:var(--ink)}
 
+.ap-prev{font-size:.7rem;color:var(--muted);font-style:italic;text-align:right}
+.linkbtn{font:inherit;background:none;border:none;padding:0;color:var(--deep);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
 </style>
 
 </head>
@@ -1072,7 +1075,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 18h56";
+const APP_VERSION = "07/12 à 19h05";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1496,24 +1499,29 @@ function unreadAnnounces(){
   const read = Math.max(((state.data && state.data.announceRead) || {})[state.me] || 0, +(LS.get(storeKey("annRead." + state.me)) || 0));
   return ((state.data && state.data.announces) || []).filter(a => a.by !== state.me && a.at > read);
 }
-function announcePopHTML(){
-  const list = unreadAnnounces(); if(!list.length) return "";
+function announcePopHTML(preview){
+  const list = preview || unreadAnnounces(); if(!list.length) return "";
   return '<aside class="announce-pop" role="dialog" aria-label="Annonce"><div class="ap-head"><span class="ap-ic" aria-hidden="true">📣</span><b>'+(list.length > 1 ? list.length + " annonces" : "Petite annonce") + ' de '+esc(list[list.length-1].by)+'</b></div>'
     + list.slice(-3).map(a => '<div class="ap-msg"><time>'+esc(fmtWhen(a.at))+'</time><p>'+esc(a.text)+'</p></div>').join("")
-    + '<button type="button" class="btn small primary" data-act="announce-read">Compris ♡</button></aside>';
+    + '<button type="button" class="btn small primary" data-act="'+(preview ? 'announce-preview-close' : 'announce-read')+'">'+(preview ? 'Fermer l\'aperçu' : 'Compris ♡')+'</button>'+(preview ? '<span class="ap-prev">Aperçu : c\'est ce que verra '+esc(otherPerson() || "l'autre")+'</span>' : '')+'</aside>';
 }
 function announceForm(){
   const other = otherPerson() || "l'autre";
   openModal('<h2>Annoncer une nouveauté</h2><p class="help">'+esc(other)+' verra ce message dans une bulle sur l\'accueil, jusqu\'à ce qu\'elle touche « Compris ».</p>'
     + '<form id="annForm"><div class="field"><label for="a-text">Ton message</label><textarea id="a-text" rows="6" maxlength="1200" placeholder="Eh, au fait ! J\'ai mis à jour la coloc :&#10;– …&#10;– …"></textarea></div>'
     + '<div class="row"><button type="button" class="chip" data-fill="Eh, j\'ai mis à jour la coloc ! Va faire un tour, il y a des nouveautés ✨">Il y a des nouveautés ✨</button><button type="button" class="chip" data-fill="Je t\'ai laissé des cadeaux à ouvrir 🎁">Cadeaux à ouvrir 🎁</button><button type="button" class="chip" data-fill="Va voir le journal, il s\'est passé plein de choses cette semaine ♡">Va voir le journal ♡</button></div>'
-    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="submit" class="btn primary">Envoyer</button></div></form>'
-    + (((state.data.announces || []).filter(a => a.by === state.me)).length ? '<h3 class="subhead">Tes dernières annonces</h3>' + (state.data.announces || []).filter(a => a.by === state.me).slice(-5).reverse().map(a => '<p class="help"><b>'+esc(fmtWhen(a.at))+'</b> · '+esc(a.text.length > 90 ? a.text.slice(0, 88) + "…" : a.text)+(((state.data.announceRead || {})[otherPerson()] || 0) >= a.at ? ' · <i>vu ✓</i>' : '')+'</p>').join("") : ''),
+    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="button" class="btn" id="a-prev">Aperçu</button><button type="submit" class="btn primary">Envoyer</button></div></form>'
+    + (((state.data.announces || []).filter(a => a.by === state.me)).length ? '<h3 class="subhead">Tes dernières annonces</h3>' + (state.data.announces || []).filter(a => a.by === state.me).slice(-5).reverse().map(a => '<p class="help"><b>'+esc(fmtWhen(a.at))+'</b> · '+esc(a.text.length > 90 ? a.text.slice(0, 88) + "…" : a.text)+(((state.data.announceRead || {})[otherPerson()] || 0) >= a.at ? ' · <i>vu ✓</i>' : ' · <i>pas encore lu</i>')+' · <button type="button" class="linkbtn" data-prev-id="'+esc(a.id)+'">voir l\'aperçu</button></p>').join("") : ''),
   sheet => {
     const ta = sheet.querySelector("#a-text");
+    const showPrev = list => { closeModal(); const old = document.querySelector(".announce-pop"); if(old) old.remove(); document.body.insertAdjacentHTML("beforeend", announcePopHTML(list)); };
+    sheet.querySelector("#a-prev").addEventListener("click", () => { const text = ta.value.trim(); if(!text){ ta.focus(); return; } state.annDraft = text; showPrev([{by: state.me, text, at: Date.now()}]); });
+    sheet.querySelectorAll("[data-prev-id]").forEach(b => b.addEventListener("click", () => { const a = (state.data.announces || []).find(x => x.id === b.dataset.prevId); if(a) showPrev([a]); }));
+    if(state.annDraft){ ta.value = state.annDraft; }
     sheet.querySelectorAll("[data-fill]").forEach(b => b.addEventListener("click", () => { ta.value = b.dataset.fill; ta.focus(); }));
     sheet.querySelector("#annForm").addEventListener("submit", e => {
       e.preventDefault(); const text = ta.value.trim(); if(!text){ ta.focus(); return; }
+      state.annDraft = "";
       W.announce({id: uid(), by: state.me, text, at: Date.now()}).then(() => notifyOther({title: "📣 " + state.me + " a une annonce", body: text.length > 120 ? text.slice(0, 118) + "…" : text, tag: "announce", url: "./"})).catch(() => {});
       closeModal(); toast("Annonce envoyée ♡");
     });
@@ -3653,6 +3661,7 @@ document.addEventListener("click", e => {
   if(act === "open-recap"){ openRecap(); return; }
   if(act === "jwho"){ state.jWho = el.dataset.who || null; render(); return; }
   if(act === "announce"){ e.preventDefault(); announceForm(); return; }
+  if(act === "announce-preview-close"){ const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(() => pop.remove(), 250); } if(state.annDraft) announceForm(); return; }
   if(act === "announce-read"){ const last = Math.max(...unreadAnnounces().map(a => a.at), 0); if(last){ try{ LS.set(storeKey("annRead." + state.me), String(last)); }catch(_){} W.readAnnounce(state.me, last).catch(() => {}); } const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(render, 250); } else render(); return; }
   if(act === "notifs-read"){ markNotifsRead(); render(); return; }
   if(act === "notifs-all"){ e.preventDefault && e.preventDefault(); notifsModal(); return; }
