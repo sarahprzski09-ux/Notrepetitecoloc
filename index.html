@@ -1057,6 +1057,12 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .favwho{margin-top:12px}
 .ttph{font:inherit;aspect-ratio:9/16;width:min(100%,200px);justify-self:center;border:2px solid var(--ink);border-radius:14px;background:linear-gradient(160deg,#111,#2b2b2b);color:#fff;display:grid;place-content:center;gap:6px;font-weight:800;letter-spacing:.05em;cursor:pointer}
 .ttph span{font-size:2.2rem;line-height:1}
+.ttcheck{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.ttc{display:grid;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.ttc code{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere}
+.ttc b{font-size:.75rem}
+.ttc.ok b{color:var(--deep)} .ttc.bad{border-color:#d9534f} .ttc.bad b{color:#c0392b} .ttc.unk b{color:#b7791f}
+.ttc .linkbtn{text-align:left;font-weight:800}
 
 </style>
 
@@ -1081,7 +1087,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 00h04";
+const APP_VERSION = "08/12 à 00h06";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2675,6 +2681,24 @@ function trustedTtId(it){
   if(it.ttId && !suspectTtIds().has(it.ttId)) return it.ttId;
   return "";
 }
+function ttCheckModal(){
+  const sus = suspectTtIds();
+  const tts = state.items.filter(i => platformOfVideo(i.url) === "tiktok");
+  const row = it => { const st = tiktokIdFromUrl(it.url) ? ["ok", "Lien complet : sûr"] : it.ttId && !sus.has(it.ttId) ? ["ok", "Vidéo vérifiée"] : it.ttId ? ["bad", "Mauvaise vidéo probable"] : ["unk", "Vidéo pas encore identifiée"];
+    const c = catById(it.cat);
+    return '<li class="ttc '+st[0]+'"><button type="button" class="linkbtn" data-act="show-item" data-id="'+esc(it.id)+'">'+esc(it.title || "Sans titre")+'</button><small>'+esc(c ? c.name : "")+(isWrapped(it) ? ' · 🎁 emballé' : it.openedBy && it.openedBy.length ? '' : '')+' · de '+esc(it.author || "?")+'</small><code>'+esc(it.url)+'</code><b>'+st[1]+'</b></li>'; };
+  openModal('<h2>Vérifier les TikTok</h2><p class="help">Colle un lien pour trouver les fiches qui l\'utilisent, ou regarde l\'état de toutes les fiches TikTok.</p>'
+    + '<div class="field"><input type="url" id="ttq" value="https://vm.tiktok.com/ZGd459L9T/" aria-label="Lien à chercher"></div><div id="ttres"></div>'
+    + '<h3 class="subhead">Toutes les fiches TikTok ('+tts.length+')</h3><ul class="ttcheck">'+(tts.map(row).join("") || '<li class="help">Aucune.</li>')+'</ul>'
+    + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="close">Fermer</button></div>',
+  sheet => {
+    const q = sheet.querySelector("#ttq"), res = sheet.querySelector("#ttres");
+    const run = () => { const n = normUrl(q.value); if(!n){ res.innerHTML = ""; return; }
+      const hits = state.items.filter(i => normUrl(i.url) === n || normUrl(i.ttUrl) === n);
+      res.innerHTML = hits.length ? '<p class="help"><b>'+plural(hits.length, "fiche utilise", "fiches utilisent")+' ce lien :</b></p><ul class="ttcheck">'+hits.map(row).join("")+'</ul>' : '<p class="help">Aucune fiche n\'utilise ce lien.</p>'; };
+    q.addEventListener("input", run); run();
+  });
+}
 const ttHealing = new Set();
 async function healTikTok(it){
   if(ttHealing.has(it.id) || !state.key) return; ttHealing.add(it.id);
@@ -3557,6 +3581,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
     + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
@@ -3713,6 +3738,7 @@ document.addEventListener("click", e => {
   if(act === "notifs-read"){ markNotifsRead(); render(); return; }
   if(act === "notifs-all"){ e.preventDefault && e.preventDefault(); notifsModal(); return; }
   if(act === "trailer"){ const it = state.items.find(i => i.id === el.dataset.id); if(it){ el.disabled = true; el.textContent = "Je cherche…"; playTrailer(it).finally(() => { if(el.isConnected){ el.disabled = false; el.textContent = "▶ Bande-annonce"; } }); } return; }
+  if(act === "tt-check"){ ttCheckModal(); return; }
   if(act === "tt-play"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) playTikTok(it); return; }
   if(act === "change-pw"){ passwordForm(); return; }
   if(act === "rich-more"){ const card = el.closest(".card"); if(card){ const open = card.classList.toggle("rich-open"); el.textContent = open ? "Replier" : "Lire tout"; } return; }
