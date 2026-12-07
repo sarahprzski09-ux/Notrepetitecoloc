@@ -2686,7 +2686,7 @@ function ttCheckModal(){
   const tts = state.items.filter(i => platformOfVideo(i.url) === "tiktok");
   const row = it => { const st = tiktokIdFromUrl(it.url) ? ["ok", "Lien complet : sûr"] : it.ttId && !sus.has(it.ttId) ? ["ok", "Vidéo vérifiée"] : it.ttId ? ["bad", "Mauvaise vidéo probable"] : ["unk", "Vidéo pas encore identifiée"];
     const c = catById(it.cat);
-    return '<li class="ttc '+st[0]+'"><button type="button" class="linkbtn" data-act="show-item" data-id="'+esc(it.id)+'">'+esc(it.title || "Sans titre")+'</button><small>'+esc(c ? c.name : "")+(isWrapped(it) ? ' · 🎁 emballé' : it.openedBy && it.openedBy.length ? '' : '')+' · de '+esc(it.author || "?")+'</small><code>'+esc(it.url)+'</code><b>'+st[1]+'</b></li>'; };
+    return '<li class="ttc '+st[0]+'"><button type="button" class="linkbtn" data-act="show-item" data-id="'+esc(it.id)+'">'+esc(it.title || "Sans titre")+'</button><small>'+esc(c ? c.name : "")+(isWrapped(it) ? ' · 🎁 emballé' : it.openedBy && it.openedBy.length ? '' : '')+' · de '+esc(it.author || "?")+'</small><code>'+esc(it.url)+'</code><b>'+st[1]+'</b>'+((it.urlLog || []).length ? '<small>Lien modifié par '+it.urlLog.map(l => esc(l.by)+' ('+esc(fmtWhen(l.at))+')').join(", ")+'</small>' : '')+'</li>'; };
   openModal('<h2>Vérifier les TikTok</h2><p class="help">Colle un lien pour trouver les fiches qui l\'utilisent, ou regarde l\'état de toutes les fiches TikTok.</p>'
     + '<div class="field"><input type="url" id="ttq" value="https://vm.tiktok.com/ZGd459L9T/" aria-label="Lien à chercher"></div><div id="ttres"></div>'
     + '<h3 class="subhead">Toutes les fiches TikTok ('+tts.length+')</h3><ul class="ttcheck">'+(tts.map(row).join("") || '<li class="help">Aucune.</li>')+'</ul>'
