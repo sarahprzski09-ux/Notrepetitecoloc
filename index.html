@@ -992,6 +992,60 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .jstat i{font-style:normal;font-weight:800;color:var(--deep);min-width:56px}
 .jstat b{font-weight:800}
 .jrate{color:#e8a33b;letter-spacing:1px;white-space:nowrap}
+/* Nos tops */
+.topnew{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px 18px;margin:0 auto 24px;max-width:760px;box-shadow:6px 6px 0 var(--accent)}
+.topnew h2{margin:0 0 10px;font-family:var(--display);font-weight:400;color:var(--deep)}
+.tidea{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--t2);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.tidea-t{font-family:var(--hand);font-size:1.4rem;line-height:1.2}
+.tcreate{display:flex;gap:8px}
+.tcreate input{flex:1;min-width:0}
+.toplist{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.topcard{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:14px 16px}
+.topcard header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px;position:relative;padding-right:30px}
+.topcard h3{margin:0;font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--deep);width:100%}
+.tdel{position:absolute;top:-4px;right:-4px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tcol h4{margin:0 0 6px;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tlist{margin:0 0 10px;padding-left:22px;display:grid;gap:6px}
+.tlist li::marker{font-weight:800;color:var(--deep)}
+.tmini{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:10px;padding:3px;border:1.5px solid transparent}
+.tmini:hover{border-color:var(--line)}
+.tmini.common{background:var(--t2);border-color:var(--accent)}
+.tmini.gone{color:var(--muted);font-style:italic}
+.tthumb{width:32px;height:42px;border-radius:6px;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--t1)}
+.tthumb img{width:100%;height:100%;object-fit:cover}
+.ttitle{font-size:.88rem;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.tboth{margin-left:auto;color:var(--accent);font-size:.75rem;font-weight:800}
+.tlock{font-style:italic}
+.tsel{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}
+.tsel li{display:flex;align-items:center;gap:6px;background:var(--t1);border-radius:10px;padding:5px 8px}
+.tsel li button{font:inherit;border:none;background:var(--card);border-radius:6px;width:26px;height:26px;cursor:pointer}
+.tsel li button:disabled{opacity:.3}
+.tsel .ttitle{flex:1}
+.tn{width:22px;height:22px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:800;flex:none}
+.tfilter{width:100%;margin-bottom:8px}
+.tpool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:40vh;overflow:auto;padding:2px}
+.tpick{font:inherit;color:var(--ink);text-align:left;display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:5px 7px;cursor:pointer;position:relative}
+.tpick.on{border-color:var(--deep);background:var(--t1)}
+.tpick .tn{position:absolute;top:-6px;left:-6px}
+.tpick small{margin-left:auto;color:var(--deep);font-weight:800}
+.notif.top-n .nic{background:#e8a33b}
+@media (max-width:640px){.tcols{grid-template-columns:1fr}.tidea-t{font-size:1.2rem}}
+/* Récap de l'année */
+.recapcard{font:inherit;width:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 14px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--deep),var(--accent));border:2px solid var(--ink);border-radius:20px;padding:16px 20px;box-shadow:5px 5px 0 var(--ink)}
+.recapcard span{grid-row:span 2;font-size:2rem}
+.recapcard b{font-family:var(--display);font-weight:400;font-size:1.5rem}
+.recapcard i{font-style:normal;opacity:.9;font-size:.85rem}
+.sheet.recapsheet{max-width:440px;background:linear-gradient(160deg,var(--deep),var(--accent));color:#fff}
+.recap{display:grid;gap:14px;outline:none}
+.rbar{display:flex;gap:4px}
+.rbar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.rbar i.on{background:#fff}
+.rslide{min-height:300px;display:grid;align-content:center;justify-items:center;text-align:center;gap:6px;cursor:pointer;animation:giftPop .4s ease}
+.rbig{font-family:var(--display);font-size:4rem;line-height:1}
+.rslide h2{margin:0;font-family:var(--display);font-weight:400;font-size:1.6rem}
+.rslide p{margin:0;font-family:var(--hand);font-size:1.25rem;opacity:.95}
+.rnav{display:flex;justify-content:space-between}
 
 </style>
 
@@ -1016,7 +1070,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 18h45";
+const APP_VERSION = "07/12 à 18h51";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1497,10 +1551,17 @@ function notifications(){
     }
     (it.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label, id: it.id, text: r.text}); });
   });
+  ((state.data && state.data.tops) || []).forEach(t => {
+    if(isOther(t.by)) ev.push({type:"top", who: t.by, at: t.at, label: t.title});
+    Object.entries(t.pickAt || {}).forEach(([who, at]) => { if(isOther(who)) ev.push({type:"topdone", who, at, label: t.title}); });
+  });
   state.lists.forEach(l => (l.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label: l.name || "une liste", list: l.id, cat: l.cat, text: r.text}); }));
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "top" || n.type === "topdone"){
+    return '<button type="button" class="notif top-n" data-act="open-tops"><span class="nic" aria-hidden="true">🏆</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.type === "top" ? "propose un top : " : "a fait son top ")+'« '+esc(n.label)+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
+  }
   if(n.type === "rate"){
     return '<button type="button" class="notif rate-n" data-act="show-item" data-id="'+esc(n.id)+'"><span class="nic" aria-hidden="true">★</span><span class="ntx"><b>'+esc(n.who)+'</b> a noté « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   }
@@ -1661,6 +1722,9 @@ const W = {
   addMood: m => commit(d => { d.moods = d.moods || []; if(!d.moods.includes(m)) d.moods.push(m); }, "mood"),
   delMood: m => commit(d => { d.moods = (d.moods || []).filter(x => x !== m); (d.items || []).forEach(i => { if(Array.isArray(i.moods)) i.moods = i.moods.filter(x => x !== m); }); }, "mood"),
   rate: (id, who, n) => commit(d => { const x = findIn(d.items, id); if(!x) return; x.rates = {...(x.rates || {})}; x.rateAt = {...(x.rateAt || {})}; if(!n || x.rates[who] === n){ delete x.rates[who]; delete x.rateAt[who]; } else { x.rates[who] = n; x.rateAt[who] = Date.now(); } }, "mise à jour"),
+  addTop: t => commit(d => { d.tops = [...(d.tops || []), t]; }, "mise à jour"),
+  delTop: id => commit(d => { d.tops = (d.tops || []).filter(t => t.id !== id); }, "mise à jour"),
+  setTopPicks: (id, who, picks) => commit(d => { const t = (d.tops || []).find(x => x.id === id); if(!t) return; t.picks = {...(t.picks || {}), [who]: picks}; t.pickAt = {...(t.pickAt || {}), [who]: Date.now()}; }, "mise à jour"),
   announce: a => commit(d => { d.announces = [...(d.announces || []), a].slice(-30); }, "mise à jour"),
   readAnnounce: (who, ts) => commit(d => { d.announceRead = {...(d.announceRead || {}), [who]: Math.max(ts, (d.announceRead || {})[who] || 0)}; }, "mise à jour"),
   readNotifs: (who, ts) => commit(d => { d.notifRead = {...(d.notifRead || {}), [who]: Math.max(ts, (d.notifRead || {})[who] || 0)}; }, "notifications lues"),
@@ -1937,12 +2001,13 @@ function parseHash(){
   if(h === "a-regarder") return {page:"watch"};
   if(h === "recherche") return {page:"search"};
   if(h === "journal") return {page:"journal"};
+  if(h === "tops") return {page:"tops"};
   if(h === "notifs"){ let n = 0; const t = setInterval(() => { if(state.phase === "app" && state.data){ clearInterval(t); history.replaceState(null, "", location.pathname + location.search); notifsModal(); } else if(++n > 120) clearInterval(t); }, 500); return {page:"home"}; }
   return {page:"home"};
 }
 function go(route){
   state.route = route; state.mood = null;
-  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : "";
+  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : route.page === "tops" ? "tops" : "";
   if(("#"+h) !== location.hash){
     if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search);
   }
@@ -2019,6 +2084,7 @@ function renderInner(){
   else if(r.page === "gifts") renderPick("Mes cadeaux", "Tout ce qui t'attend, encore emballé.", state.items.filter(isWrapped), "Plus aucun paquet à ouvrir. Tout est déballé !");
   else if(r.page === "search") renderSearch();
   else if(r.page === "journal") renderJournal();
+  else if(r.page === "tops") renderTops();
   else if(r.page === "watch") renderPick("Ma liste à regarder", "Ce qu'on t'a conseillé et que tu n'as pas encore coché « vu ».", toWatch(), "Tu as tout vu. Impressionnant.");
   else if(skinNow() === "coloc") renderHomeColoc();
   else renderHome();
@@ -2099,7 +2165,7 @@ function renderJournal(){
       top && catById(top[0]) && '<span>surtout <b>'+esc(catById(top[0]).name)+'</b></span>'
     ].filter(Boolean).join("");
   };
-  let h = '<div class="journal">';
+  let h = '<div class="journal">' + (recapAvailable() ? '<button type="button" class="recapcard" data-act="open-recap"><span>✨</span><b>Votre récap '+recapYear()+'</b><i>Touche pour le découvrir →</i></button>' : '');
   byMonth.forEach((list, k) => {
     const y = Math.floor(k / 12), m = k % 12;
     const visible = list.filter(e => who ? e.who === who : e.kind !== "seen");
@@ -2181,7 +2247,7 @@ function renderHomeColoc(){
   const sugPool = [...state.items].filter(i => !isWrapped(i) && (i.posterUrl || i.photoId) && (!daily || i.id !== daily.id)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
   const lastPoster = sugPool.find(i => i.author && i.author !== state.me && !(i.seenBy || []).includes(state.me)) || sugPool.find(i => i.author && i.author !== state.me) || sugPool[0];
   const nav = '<nav class="cnav"><div class="clogo">'+esc(words.slice(0, Math.ceil(words.length/2)).join(" "))+'<br>'+esc(words.slice(Math.ceil(words.length/2)).join(" "))+'</div>'
-    + '<div class="clinks"><a href="#domaines" data-act="scroll-domains">Domaines</a><a href="#cadeaux" data-act="open-gifts">Cadeaux'+(gifts.length ? '<b>'+gifts.length+'</b>' : '')+'</a><a href="#a-regarder" data-act="open-watch">À regarder</a><a href="#favoris" data-act="open-fav">Favoris</a>'+(trialOn("journal") ? '<a href="#journal" data-act="open-journal">Journal</a>' : '')+'<a href="#" data-act="reglages">Réglages</a><a href="#" data-act="announce" class="nann" title="Annoncer une nouveauté" aria-label="Annoncer une nouveauté">📣</a>'+(trialOn("search") ? '<a href="#recherche" data-act="open-search" class="nsearch" aria-label="Rechercher">'+SEARCH_IC+'</a>' : '')+'<a href="#" data-act="notifs-all" class="nbell" aria-label="Notifications">'+BELL+(nUnread ? '<b>'+nUnread+'</b>' : '')+'</a></div>'
+    + '<div class="clinks"><a href="#domaines" data-act="scroll-domains">Domaines</a><a href="#cadeaux" data-act="open-gifts">Cadeaux'+(gifts.length ? '<b>'+gifts.length+'</b>' : '')+'</a><a href="#a-regarder" data-act="open-watch">À regarder</a><a href="#favoris" data-act="open-fav">Favoris</a>'+(trialOn("journal") ? '<a href="#journal" data-act="open-journal">Journal</a>' : '')+(trialOn("tops") ? '<a href="#tops" data-act="open-tops">Tops</a>' : '')+'<a href="#" data-act="reglages">Réglages</a><a href="#" data-act="announce" class="nann" title="Annoncer une nouveauté" aria-label="Annoncer une nouveauté">📣</a>'+(trialOn("search") ? '<a href="#recherche" data-act="open-search" class="nsearch" aria-label="Rechercher">'+SEARCH_IC+'</a>' : '')+'<a href="#" data-act="notifs-all" class="nbell" aria-label="Notifications">'+BELL+(nUnread ? '<b>'+nUnread+'</b>' : '')+'</a></div>'
     + '<button class="btn primary" data-act="add">'+PAW+' Ajouter</button></nav>';
   const stack = '<div class="cstack">'
     + '<div class="perch">'+CAT_SVG("cat")+'</div>'
@@ -3437,7 +3503,7 @@ function reglagesForm(){
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
-    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
+    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -3577,6 +3643,12 @@ document.addEventListener("click", e => {
   if(act === "open-search"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"search"}); return; }
   if(act === "open-journal"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"journal"}); return; }
   if(act === "rate"){ const n = +el.dataset.n, it0 = state.items.find(i => i.id === el.dataset.id); const was = it0 && (it0.rates || {})[state.me]; W.rate(el.dataset.id, state.me, n).then(() => { if(was !== n && !was) notifyOther({title: state.me + " a noté « " + itemLabel(it0) + " »", body: (((it0.rates || {})[otherPerson()]) ? "Viens comparer vos notes ★" : "Note-le à ton tour pour voir sa note ★"), tag: "rate-" + it0.id, url: "./#notifs"}); }).catch(() => {}); return; }
+  if(act === "top-next"){ state.topIdx = (state.topIdx || 0) + 1; render(); return; }
+  if(act === "top-take"){ const ideas = topIdeas(), idea = ideas[(state.topIdx || 0) % Math.max(1, ideas.length)]; if(idea) createTop(idea.title, idea.cat); return; }
+  if(act === "top-pick"){ topPicker(el.dataset.id); return; }
+  if(act === "top-del"){ if(el.dataset.armed !== "1"){ el.dataset.armed = "1"; el.textContent = "Supprimer ?"; setTimeout(() => { if(el.isConnected){ el.dataset.armed = ""; el.textContent = "×"; } }, 3000); return; } W.delTop(el.dataset.id).catch(() => {}); return; }
+  if(act === "open-tops"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"tops"}); return; }
+  if(act === "open-recap"){ openRecap(); return; }
   if(act === "jwho"){ state.jWho = el.dataset.who || null; render(); return; }
   if(act === "announce"){ e.preventDefault(); announceForm(); return; }
   if(act === "announce-read"){ const last = Math.max(...unreadAnnounces().map(a => a.at), 0); if(last){ try{ LS.set(storeKey("annRead." + state.me), String(last)); }catch(_){} W.readAnnounce(state.me, last).catch(() => {}); } const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(render, 250); } else render(); return; }
@@ -3799,6 +3871,153 @@ function pushSettingsHTML(){
     + '<div class="field"><label for="r-relay">Adresse du relais Cloudflare</label><input type="url" id="r-relay" value="'+esc(relay)+'" placeholder="https://coloc-push.ton-nom.workers.dev"><span class="help">À remplir une seule fois, par Sarah.</span></div>'
     + '<div class="row"><button type="button" class="btn small'+(on ? '' : ' primary')+'" data-act="push-on">'+(on ? "Réactiver / tester" : "Activer sur cet appareil")+'</button>'+(on ? '<button type="button" class="btn small ghost" data-act="push-off">Désactiver sur cet appareil</button>' : '')+'</div>'
     + '<p class="help" id="r-pushmsg" role="status">'+(mine ? 'Activées sur '+mine+' de tes appareils.' : 'Pas encore activées pour toi.')+(other ? ' '+esc(other)+' : '+(theirs ? 'activées ♡' : 'pas encore activées.') : '')+'</p>';
+}
+/* ---------- Nos tops ---------- */
+const TOP_IDEAS = [
+  ["Top 5 des films doudous", /film|cin/i], ["Top 5 des films qui font pleurer", /film|cin/i], ["Top 5 des films qu'on peut revoir 100 fois", /film|cin/i],
+  ["Top 5 des méchants de films", /film|cin/i], ["Top 5 des films de Noël", /film|cin/i], ["Top 5 des films pour une soirée pyjama", /film|cin/i],
+  ["Top 5 des séries à binge-watcher", /s[ée]rie/i], ["Top 5 des séries réconfortantes", /s[ée]rie/i], ["Top 5 des meilleurs couples de séries", /s[ée]rie/i], ["Top 5 des fins de séries", /s[ée]rie/i],
+  ["Top 5 des chansons à chanter fort en voiture", /musi/i], ["Top 5 des chansons qui donnent la pêche", /musi/i], ["Top 5 des chansons pour pleurer un bon coup", /musi/i],
+  ["Top 5 des chansons de l'année", /musi/i], ["Top 5 des chansons pour danser dans la cuisine", /musi/i], ["Top 5 des chansons qui nous rappellent l'autre", /musi/i],
+  ["Top 5 des livres qu'on offrirait", /livre|lecture|book/i], ["Top 5 des livres à lire sous un plaid", /livre|lecture|book/i], ["Top 5 des personnages de livres", /livre|lecture|book/i],
+  ["Top 5 des vidéos qui nous font rire", /youtube|tiktok|vid/i], ["Top 5 des podcasts pour les trajets", /podcast/i],
+  ["Top 5 de nos souvenirs ensemble", /nous|moment|souvenir|vie/i], ["Top 5 des anecdotes les plus gênantes", /anecdote/i], ["Top 5 des moments de l'année", /nous|moment|souvenir|vie/i],
+  ["Top 5 de ce qui me fait penser à toi", null], ["Top 5 des découvertes de l'année", null], ["Top 5 pour un dimanche pluvieux", null],
+  ["Top 5 pour se remonter le moral", null], ["Top 5 des coups de cœur du mois", null], ["Top 5 à emporter sur une île déserte", null],
+  ["Top 5 des trucs à faire ensemble à mon retour d'Italie", null], ["Top 5 des plaisirs coupables", null], ["Top 3 des trucs qui nous ressemblent", null]
+];
+function topIdeas(){
+  const names = state.cats.map(c => c.name || "");
+  const have = new Set((state.data.tops || []).map(t => t.title.toLowerCase()));
+  return TOP_IDEAS.filter(([t, re]) => !have.has(t.toLowerCase()) && (!re || names.some(n => re.test(n)))).map(([t, re]) => ({title: t, cat: re ? (state.cats.find(c => re.test(c.name || "")) || {}).id || null : null}));
+}
+function topItemMini(it, common){
+  if(!it) return '<span class="tmini gone">Fiche supprimée</span>';
+  const p = posterOf(it);
+  return '<span class="tmini'+(common ? ' common' : '')+'" data-act="show-item" data-id="'+esc(it.id)+'" role="button" tabindex="0"><span class="tthumb">'+(p ? '<img src="'+esc(safeImg(p) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : it.photoId ? photoTag(it.photoId, "", "") : '♡')+'</span><span class="ttitle">'+esc(it.title || (it.rich ? richText(it.rich).slice(0, 40) : "") || it.note || "Sans titre")+'</span>'+(common ? '<span class="tboth" title="Dans vos deux tops">♡♡</span>' : '')+'</span>';
+}
+function topCardHTML(t){
+  const ppl = people(), me = state.me, other = otherPerson(), P = t.picks || {};
+  const mine = P[me] || [], theirs = other ? P[other] || [] : [];
+  const both = new Set(mine.filter(id => theirs.includes(id)));
+  const col = p => {
+    const list = P[p] || [], isMe = p === me;
+    let body;
+    if(!list.length) body = '<p class="help">'+(isMe ? "Pas encore fait." : esc(p) + " ne l'a pas encore fait.")+'</p>';
+    else if(!isMe && !mine.length) body = '<p class="help tlock">🔒 '+esc(p)+' a fait son top. Fais le tien pour le découvrir !</p>';
+    else body = '<ol class="tlist">'+list.map(id => '<li>'+topItemMini(state.items.find(i => i.id === id), both.has(id))+'</li>').join("")+'</ol>';
+    return '<div class="tcol"><h4>'+esc(p)+'</h4>'+body+(isMe ? '<button type="button" class="btn small'+(list.length ? '' : ' primary')+'" data-act="top-pick" data-id="'+esc(t.id)+'">'+(list.length ? "Modifier mon top" : "Faire mon top")+'</button>' : '')+'</div>';
+  };
+  const c = t.cat ? catById(t.cat) : null;
+  return '<article class="topcard"><header><h3>'+esc(t.title)+'</h3><span class="help">proposé par '+esc(t.by)+(c ? ' · '+esc(c.name) : '')+(both.size && mine.length && theirs.length ? ' · <b>'+both.size+' en commun ♡</b>' : '')+'</span>'
+    + (t.by === me ? '<button type="button" class="icon-btn tdel" data-act="top-del" data-id="'+esc(t.id)+'" aria-label="Supprimer ce top">×</button>' : '') + '</header>'
+    + '<div class="tcols">'+ppl.map(col).join("")+'</div></article>';
+}
+function renderTops(){
+  applyPageTheme(null);
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home">← Accueil</a><h1>Nos tops</h1><p class="sub">Chacune fait son classement avec les fiches de la coloc, puis on compare.</p></header>';
+  const ideas = topIdeas(); state.topIdx = (state.topIdx || 0) % Math.max(1, ideas.length);
+  const idea = ideas[state.topIdx];
+  let h = '<section class="topnew"><h2>Un nouveau top ?</h2>'
+    + (idea ? '<div class="tidea"><span class="tidea-t">'+esc(idea.title)+'</span><div class="row"><button type="button" class="btn small" data-act="top-next" aria-label="Autre idée">🔄 Autre idée</button><button type="button" class="btn small primary" data-act="top-take">C\'est parti !</button></div></div>' : '')
+    + '<form class="tcreate" id="topForm"><input type="text" id="top-title" maxlength="80" placeholder="Ou invente le tien : « Top 5 des… »" aria-label="Titre de ton top"><button type="submit" class="btn small">Créer</button></form></section>';
+  const tops = [...(state.data.tops || [])].sort((a,b) => b.at - a.at);
+  h += tops.length ? '<div class="toplist">'+tops.map(topCardHTML).join("")+'</div>' : '';
+  $("#main").innerHTML = h;
+  hydratePhotos();
+  const f = $("#topForm");
+  f.addEventListener("submit", e => { e.preventDefault(); const t = $("#top-title").value.trim(); if(!t) return; createTop(t, null); });
+}
+function createTop(title, cat){
+  const t = {id: uid(), title, cat: cat || null, by: state.me, at: Date.now(), size: /top\s*3/i.test(title) ? 3 : 5, picks: {}};
+  W.addTop(t).then(() => notifyOther({title: "🏆 " + state.me + " propose un top", body: "« " + title + " »", tag: "top-" + t.id, url: "./#tops"})).catch(() => {});
+  toast("Top créé ♡ À toi de le remplir !");
+  setTimeout(() => topPicker(t.id), 120);
+}
+function topPicker(topId){
+  const t = (state.data.tops || []).find(x => x.id === topId); if(!t) return;
+  const size = t.size || 5;
+  let sel = [...((t.picks || {})[state.me] || [])];
+  let pool = state.items.filter(i => !isWrapped(i) && (!t.cat || i.cat === t.cat));
+  const seenFirst = (a, b) => ((b.seenBy || []).includes(state.me) - (a.seenBy || []).includes(state.me)) || ((b.createdAt || 0) - (a.createdAt || 0));
+  pool.sort(seenFirst);
+  openModal('<h2>'+esc(t.title)+'</h2><p class="help">Touche les fiches dans l\'ordre de ton classement (jusqu\'à '+size+'). Retouche pour retirer.</p>'
+    + '<ol class="tsel" id="tsel"></ol>'
+    + '<input type="search" class="tfilter" id="tfilter" placeholder="Filtrer les fiches…" aria-label="Filtrer les fiches">'
+    + (t.cat ? '<label class="check"><input type="checkbox" id="tall"> Montrer aussi les autres domaines</label>' : '')
+    + '<div class="tpool" id="tpool"></div>'
+    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="button" class="btn primary" id="tsave">Enregistrer mon top</button></div>',
+  sheet => {
+    const selEl = sheet.querySelector("#tsel"), poolEl = sheet.querySelector("#tpool"), flt = sheet.querySelector("#tfilter"), all = sheet.querySelector("#tall");
+    const draw = () => {
+      selEl.innerHTML = sel.map((id, i) => { const it = state.items.find(x => x.id === id); return '<li><span class="tn">'+(i + 1)+'</span><span class="ttitle">'+esc(it ? (it.title || "Sans titre") : "?")+'</span><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Monter"'+(i ? '' : ' disabled')+'>↑</button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Descendre"'+(i < sel.length - 1 ? '' : ' disabled')+'>↓</button><button type="button" data-rm="'+esc(id)+'" aria-label="Retirer">×</button></li>'; }).join("") || '<li class="help">Ton classement apparaîtra ici.</li>';
+      const words = fold(flt.value).split(/\s+/).filter(Boolean);
+      const src = (all && all.checked) ? state.items.filter(i => !isWrapped(i)).sort(seenFirst) : pool;
+      const list = src.filter(it => !words.length || words.every(w => itemHaystack(it).includes(w))).slice(0, 80);
+      poolEl.innerHTML = list.map(it => { const k = sel.indexOf(it.id), p = posterOf(it);
+        return '<button type="button" class="tpick'+(k >= 0 ? ' on' : '')+'" data-pick="'+esc(it.id)+'">'+(k >= 0 ? '<b class="tn">'+(k + 1)+'</b>' : '')+'<span class="tthumb">'+(p ? '<img src="'+esc(safeImg(p) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : it.photoId ? photoTag(it.photoId, "", "") : '♡')+'</span><span class="ttitle">'+esc(it.title || (it.rich ? richText(it.rich).slice(0, 40) : "") || it.note || "Sans titre")+'</span>'+((it.seenBy || []).includes(state.me) ? '<small>✓</small>' : '')+'</button>'; }).join("") || '<p class="help">Aucune fiche ne correspond.</p>';
+      hydratePhotos();
+    };
+    draw();
+    flt.addEventListener("input", draw); if(all) all.addEventListener("change", draw);
+    poolEl.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if(!b) return; const id = b.dataset.pick, k = sel.indexOf(id); if(k >= 0) sel.splice(k, 1); else if(sel.length < size) sel.push(id); else { toast("Ton top est complet : retire une fiche d'abord."); return; } draw(); });
+    selEl.addEventListener("click", e => { const m = e.target.closest("[data-mv]"), r = e.target.closest("[data-rm]");
+      if(m){ const i = +m.dataset.mv, j = i + (+m.dataset.d); [sel[i], sel[j]] = [sel[j], sel[i]]; draw(); }
+      if(r){ sel = sel.filter(x => x !== r.dataset.rm); draw(); } });
+    sheet.querySelector("#tsave").addEventListener("click", () => {
+      const had = ((t.picks || {})[state.me] || []).length;
+      W.setTopPicks(t.id, state.me, sel).then(() => { if(!had && sel.length) notifyOther({title: "🏆 " + state.me + " a fait son top", body: "« " + t.title + " » : à toi de jouer pour le découvrir !", tag: "topdone-" + t.id, url: "./#tops"}); }).catch(() => {});
+      closeModal(); toast("Top enregistré ♡");
+    });
+  });
+}
+
+/* ---------- Récap de l'année ---------- */
+function recapAvailable(){ const m = new Date().getMonth(); return trialOn("recap") && (m === 11 || m === 0); }
+function recapYear(){ const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
+function recapSlides(y){
+  const inY = ts => ts && new Date(ts).getFullYear() === y;
+  const items = state.items.filter(i => inY(i.createdAt));
+  const ppl = people(), other = otherPerson();
+  const slides = [];
+  slides.push({big: "✨", title: "Votre année " + y, text: "Une année de petits partages dans la coloc. On fait le bilan ?"});
+  const byP = ppl.map(p => [p, items.filter(i => i.author === p).length]);
+  slides.push({big: String(items.length), title: plural(items.length, "partage", "partages").replace(/^\d+\s*/, "") + " cette année", text: byP.map(([p, n]) => p + " : " + n).join(" · ")});
+  const byCat = {}; items.forEach(i => { byCat[i.cat] = (byCat[i.cat] || 0) + 1; });
+  const topCat = Object.entries(byCat).sort((a,b) => b[1] - a[1])[0];
+  if(topCat && catById(topCat[0])) slides.push({big: "🏅", title: "Domaine de l'année : " + catById(topCat[0]).name, text: plural(topCat[1], "fiche", "fiches") + " rien que là-dedans."});
+  const allRep = state.items.flatMap(i => (i.replies || []).filter(r => inY(r.at)).map(r => ({r, i})));
+  const mostRep = [...state.items].filter(i => !isWrapped(i)).sort((a,b) => ((b.replies || []).length - (a.replies || []).length))[0];
+  if(allRep.length) slides.push({big: String(allRep.length), title: "petits mots échangés", text: mostRep && (mostRep.replies || []).length ? "La fiche qui vous a le plus fait parler : « " + itemLabel(mostRep) + " » (" + mostRep.replies.length + ")" : ""});
+  const both = state.items.filter(i => other && (i.rates || {})[state.me] && (i.rates || {})[other]);
+  if(both.length){ const agree = both.filter(i => Math.abs(i.rates[state.me] - i.rates[other]) <= 1).length; slides.push({big: Math.round(agree / both.length * 100) + " %", title: "d'accord sur vos notes", text: "Sur " + plural(both.length, "fiche notée", "fiches notées") + " par vous deux."}); }
+  const moods = {}; items.forEach(i => (i.moods || []).forEach(m => { moods[m] = (moods[m] || 0) + 1; }));
+  const topMood = Object.entries(moods).sort((a,b) => b[1] - a[1])[0];
+  if(topMood) slides.push({big: "💭", title: "Le mood de l'année : " + capFirst(topMood[0]), text: plural(topMood[1], "fiche", "fiches") + " avec ce mood."});
+  const opened = state.items.filter(i => Object.values(i.openedAt || {}).some(inY)).length;
+  if(opened) slides.push({big: "🎁", title: plural(opened, "cadeau ouvert", "cadeaux ouverts"), text: "Chaque paquet, un petit « j'ai pensé à toi »."});
+  const byMonth = Array(12).fill(0); items.forEach(i => byMonth[new Date(i.createdAt).getMonth()]++);
+  const mx = Math.max(...byMonth); if(mx) slides.push({big: "📅", title: "Mois le plus actif : " + MONTHS[byMonth.indexOf(mx)], text: plural(mx, "partage", "partages") + " ce mois-là."});
+  slides.push({big: "♡", title: "À l'année prochaine", text: "Merci d'être ma colocataire préférée."});
+  return slides;
+}
+function openRecap(){
+  const y = recapYear(), slides = recapSlides(y); let i = 0;
+  openModal('<div class="recap" id="recap" tabindex="0"><div class="rbar">'+slides.map(() => '<i></i>').join("")+'</div><div class="rslide" id="rslide"></div><div class="rnav"><button type="button" class="btn small" id="rprev">←</button><button type="button" class="btn small primary" id="rnext">Suivant →</button></div></div>',
+  sheet => {
+    sheet.classList.add("recapsheet");
+    const show = () => {
+      const s = slides[i];
+      sheet.querySelector("#rslide").innerHTML = '<div class="rbig">'+esc(s.big)+'</div><h2>'+esc(s.title)+'</h2><p>'+esc(s.text || "")+'</p>';
+      sheet.querySelectorAll(".rbar i").forEach((b, k) => b.classList.toggle("on", k <= i));
+      sheet.querySelector("#rprev").disabled = i === 0;
+      sheet.querySelector("#rnext").textContent = i === slides.length - 1 ? "Fermer" : "Suivant →";
+    };
+    sheet.querySelector("#rprev").addEventListener("click", () => { if(i) { i--; show(); } });
+    sheet.querySelector("#rnext").addEventListener("click", () => { if(i < slides.length - 1){ i++; show(); } else closeModal(); });
+    sheet.querySelector("#rslide").addEventListener("click", () => { if(i < slides.length - 1){ i++; show(); } });
+    show();
+  });
 }
 
 })();
