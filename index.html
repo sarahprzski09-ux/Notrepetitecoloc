@@ -1055,6 +1055,8 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .rchip{font:inherit;font-size:.78rem;font-weight:800;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
 .rchip.on{background:#fff;color:var(--deep)}
 .favwho{margin-top:12px}
+.ttph{font:inherit;aspect-ratio:9/16;width:min(100%,200px);justify-self:center;border:2px solid var(--ink);border-radius:14px;background:linear-gradient(160deg,#111,#2b2b2b);color:#fff;display:grid;place-content:center;gap:6px;font-weight:800;letter-spacing:.05em;cursor:pointer}
+.ttph span{font-size:2.2rem;line-height:1}
 
 </style>
 
@@ -1079,7 +1081,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 20h05";
+const APP_VERSION = "08/12 à 00h04";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2636,8 +2638,8 @@ function ytId(u){
 function platformOfVideo(u){ try{ const h = new URL(String(u||"").trim()).hostname.replace(/^www\.|^m\./, ""); if(/(^|\.)tiktok\.com$/.test(h)) return "tiktok"; if(/(^|\.)youtube\.com$|^youtu\.be$/.test(h)) return "youtube"; }catch(e){} return ""; }
 function tiktokIdFromUrl(u){ const m = String(u || "").match(/tiktok\.com\/(?:@[^/]+\/(?:video|photo)|embed(?:\/v2)?|player\/v1|share\/video|v)\/(\d{8,})/); return m ? m[1] : ""; }
 async function playTikTok(it){
-  let id = it.ttId || tiktokIdFromUrl(it.url);
-  if(!id){ toast("Je cherche la vidéo…"); const v = await lookupVideo(it.url); id = v && v.id || ""; }
+  let id = trustedTtId(it);
+  if(!id){ toast("Je cherche la vidéo…"); const v = await lookupVideo(it.url); id = v && v.id || ""; if(id) healTikTok(it); }
   if(!id){ window.open(it.url, "_blank", "noopener"); return; }
   openModal('<div class="ttplayer"><iframe src="https://www.tiktok.com/player/v1/'+esc(id)+'?autoplay=1&description=1&music_info=1&rel=0" title="Vidéo TikTok" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
     + '<p class="help ttnote">Lecture sans compte, directement ici. <a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir sur TikTok</a></p>'
@@ -2646,22 +2648,53 @@ async function playTikTok(it){
 function isVertical(u){ return platformOfVideo(u) === "tiktok" || /youtube\.com\/shorts\//.test(String(u || "")); }
 async function lookupVideo(url){
   const kind = platformOfVideo(url);
-  const tries = kind === "tiktok" ? ["https://www.tiktok.com/oembed?url=" + encodeURIComponent(url), "https://noembed.com/embed?url=" + encodeURIComponent(url)]
-    : ["https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url), "https://noembed.com/embed?url=" + encodeURIComponent(url)];
-  for(const t of tries){
-    try{ const r = await fetchJSON(t); if(r && !r.error && (r.title || r.thumbnail_url)) return {title: (r.title || "").trim(), author: (r.author_name || "").replace(/ - Topic$/, ""), thumb: r.thumbnail_url || "", id: r.embed_product_id || ((r.html || "").match(/player\/v1\/(\d+)|data-video-id="(\d+)"/) || []).slice(1).find(Boolean) || ""}; }catch(e){}
-  }
-  return null;
+  /* Uniquement les services officiels : un intermédiaire (noembed) renvoyait parfois la même vidéo pour tous les liens courts TikTok */
+  const t = kind === "tiktok" ? "https://www.tiktok.com/oembed?url=" + encodeURIComponent(url) : "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url);
+  try{
+    const r = await fetchJSON(t);
+    if(!r || r.error || !(r.title || r.thumbnail_url)) return null;
+    const out = {title: (r.title || "").trim(), author: (r.author_name || "").replace(/ - Topic$/, ""), thumb: r.thumbnail_url || "", id: "", canon: ""};
+    if(kind === "tiktok"){
+      const m = (r.html || "").match(/cite="(https:\/\/www\.tiktok\.com\/@[^"]+\/video\/(\d+))"/);
+      const dv = ((r.html || "").match(/data-video-id="(\d+)"/) || [])[1] || "";
+      const ids = [r.embed_product_id, m && m[2], dv].filter(Boolean).map(String);
+      if(ids.length && ids.every(x => x === ids[0])){ out.id = ids[0]; out.canon = m ? m[1] : ""; }
+    }
+    return out;
+  }catch(e){ return null; }
+}
+const normUrl = u => String(u || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+/* Un identifiant TikTok partagé par des fiches aux liens différents est forcément faux : on l'ignore */
+function suspectTtIds(){
+  const by = new Map();
+  state.items.forEach(i => { if(i.ttId){ const set = by.get(i.ttId) || new Set(); set.add(normUrl(i.url)); by.set(i.ttId, set); } });
+  return new Set([...by].filter(([, set]) => set.size > 1).map(([id]) => id));
+}
+function trustedTtId(it){
+  const fromUrl = tiktokIdFromUrl(it.url); if(fromUrl) return fromUrl;
+  if(it.ttId && !suspectTtIds().has(it.ttId)) return it.ttId;
+  return "";
+}
+const ttHealing = new Set();
+async function healTikTok(it){
+  if(ttHealing.has(it.id) || !state.key) return; ttHealing.add(it.id);
+  const v = await lookupVideo(it.url);
+  if(!v || !v.id) return;
+  const fromUrl = tiktokIdFromUrl(it.url); if(fromUrl && fromUrl !== v.id) return;
+  if(v.id === it.ttId && it.ttUrl) return;
+  W.updItem(it.id, {ttId: v.id, ttUrl: v.canon || it.ttUrl || null, posterUrl: v.thumb || it.posterUrl || null}).catch(() => {});
 }
 /* Les miniatures TikTok expirent : on en redemande une si l'image ne charge plus */
 const ttRefreshed = new Map();
 document.addEventListener("error", async e => {
   const img = e.target; if(!img || img.tagName !== "IMG" || !img.dataset.tt || img.dataset.ttTried) return;
   img.dataset.ttTried = "1";
-  const u = img.dataset.tt;
-  let thumb = ttRefreshed.get(u);
-  if(thumb === undefined){ const r = await lookupVideo(u); thumb = r && r.thumb || ""; ttRefreshed.set(u, thumb); }
-  if(thumb) img.src = thumb; else img.classList.add("broken");
+  const it = state.items.find(i => i.id === img.dataset.id);
+  if(!it){ img.classList.add("broken"); return; }
+  const want = trustedTtId(it);
+  let r = ttRefreshed.get(it.id);
+  if(r === undefined){ r = await lookupVideo(it.ttUrl || it.url); ttRefreshed.set(it.id, r); }
+  if(r && r.thumb && r.id && (!want || r.id === want)) img.src = r.thumb; else img.classList.add("broken");
 }, true);
 const posterOf = it => it.posterUrl || (ytId(it.url) ? "https://i.ytimg.com/vi/" + ytId(it.url) + "/hqdefault.jpg" : null);
 const capFirst = t => { t = String(t || ""); return t.charAt(0).toLocaleUpperCase("fr") + t.slice(1); };
@@ -2919,8 +2952,10 @@ function cardHTML(it, idx, ctx){
     + ((ctx === "domain" || ctx === "list") ? ' data-drop="item:'+esc(it.id)+'"' : '') + '>'
     + '<span class="tape" aria-hidden="true"></span>'
     + (where ? '<div class="cat">'+esc(where)+'</div>' : '');
-  const poster = safeImg(posterOf(it));
+  let poster = safeImg(posterOf(it));
   const vert = isVertical(it.url);
+  if(platformOfVideo(it.url) === "tiktok" && !trustedTtId(it)){ poster = null; healTikTok(it); }
+  if(!poster && platformOfVideo(it.url) === "tiktok") h += '<button type="button" class="ttph" data-act="tt-play" data-id="'+esc(it.id)+'"><span>▶</span>TikTok</button>';
   if(poster) h += '<img class="poster'+(vert ? ' vertical' : it.posterUrl ? '' : ' wide')+'" src="'+esc(poster)+'"'+(platformOfVideo(it.url) === "tiktok" ? ' data-tt="'+esc(it.url)+'" data-act="tt-play" data-id="'+esc(it.id)+'" role="button" tabindex="0"' : '')+' alt="'+esc(it.title || "Affiche")+'" loading="lazy" draggable="false" referrerpolicy="no-referrer">';
   if(it.photoId) h += photoTag(it.photoId, "photo", it.title || "Photo");
   if(it.title) h += '<h3>'+esc(it.title)+'</h3>';
@@ -3095,14 +3130,14 @@ function itemForm(it, preset){
     let musicLinks = null, musicFor = "";
     const urlField = sheet.querySelector("#f-url");
     const urlHelp = document.createElement("span"); urlHelp.className = "help murl"; urlField.parentElement.appendChild(urlHelp);
-    let ttIdFound = it.ttId || "", tmdbRef = it.tmdb || null;
+    let ttIdFound = it.ttId || "", ttCanon = it.ttUrl || "", tmdbRef = it.tmdb || null;
     const setFilm = () => sheet.classList.toggle("is-film", FILM_CAT_RE.test((catById(catSel.value) || {}).name || ""));
     setFilm(); catSel.addEventListener("change", setFilm);
     const fillFromLink = async () => {
       const u = urlField.value.trim();
       if(sheet.classList.contains("mode-text") || u === musicFor) return;
       if(platformOfVideo(u)){
-        ttIdFound = "";
+        ttIdFound = ""; ttCanon = "";
         musicFor = u; urlHelp.textContent = "Je récupère la vidéo…";
         const v = await lookupVideo(u);
         if(urlField.value.trim() !== u) return;
@@ -3110,7 +3145,7 @@ function itemForm(it, preset){
         const t = sheet.querySelector("#f-title"), a = sheet.querySelector("#f-artist");
         if(v.title && !t.value.trim()) t.value = v.title.length > 120 ? v.title.slice(0, 117) + "…" : v.title;
         if(v.author && !a.value.trim()) a.value = v.author;
-        if(v.id) ttIdFound = v.id;
+        if(v.id){ ttIdFound = v.id; ttCanon = v.canon || ""; }
         if(!posterUrl && v.thumb && platformOfVideo(u) === "tiktok"){ posterUrl = v.thumb; drawPoster(); }
         urlHelp.textContent = "Trouvé : " + (v.title || "la vidéo") + (v.author ? " — " + v.author : "") + (platformOfVideo(u) === "youtube" ? " · la miniature s'affiche toute seule." : "");
         return;
@@ -3175,7 +3210,7 @@ function itemForm(it, preset){
         url: sheet.querySelector("#f-url").value.trim(),
         note: sheet.querySelector("#f-note").value.trim(),
         why: sheet.querySelector("#f-why").value.trim(),
-        moods: [...sel], photoId: getPhoto() || null, inDaily: sheet.querySelector("#f-indaily").checked, tmdb: posterUrl && tmdbRef ? tmdbRef : (posterUrl === it.posterUrl ? it.tmdb || null : null), trailer: ytId(sheet.querySelector("#f-trailer").value) ? sheet.querySelector("#f-trailer").value.trim() : null, ttId: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (tiktokIdFromUrl(sheet.querySelector("#f-url").value) || ttIdFound || null) : null, posterUrl: posterUrl || null, updatedAt: Date.now()
+        moods: [...sel], photoId: getPhoto() || null, inDaily: sheet.querySelector("#f-indaily").checked, tmdb: posterUrl && tmdbRef ? tmdbRef : (posterUrl === it.posterUrl ? it.tmdb || null : null), trailer: ytId(sheet.querySelector("#f-trailer").value) ? sheet.querySelector("#f-trailer").value.trim() : null, ttId: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (tiktokIdFromUrl(sheet.querySelector("#f-url").value) || ttIdFound || null) : null, ttUrl: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (ttCanon || null) : null, posterUrl: posterUrl || null, updatedAt: Date.now()
       };
       const richClean = sanitizeRich(ed.innerHTML);
       data.rich = (richText(richClean) || /<img/.test(richClean)) ? richClean : null;
