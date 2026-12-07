@@ -1063,6 +1063,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .ttc b{font-size:.75rem}
 .ttc.ok b{color:var(--deep)} .ttc.bad{border-color:#d9534f} .ttc.bad b{color:#c0392b} .ttc.unk b{color:#b7791f}
 .ttc .linkbtn{text-align:left;font-weight:800}
+.ttlink{display:block;font-size:.8rem;overflow-wrap:anywhere;background:var(--t1);padding:8px 10px;border-radius:10px}
 
 </style>
 
@@ -1087,7 +1088,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 00h13";
+const APP_VERSION = "08/12 à 00h14";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2646,7 +2647,12 @@ function tiktokIdFromUrl(u){ const m = String(u || "").match(/tiktok\.com\/(?:@[
 async function playTikTok(it){
   let id = trustedTtId(it);
   if(!id){ toast("Je cherche la vidéo…"); const v = await lookupVideo(it.url); id = v && v.id || ""; if(id) healTikTok(it); }
-  if(!id){ window.open(it.url, "_blank", "noopener"); return; }
+  if(!id){
+    openModal('<h2>Lecture impossible ici</h2><p class="help">TikTok n\'a pas donné le numéro de cette vidéo, donc je ne peux pas la lire dans la coloc. Elle s\'ouvrira dans TikTok avec le lien enregistré sur la fiche :</p><p><code class="ttlink">'+esc(it.url)+'</code></p>'
+      + (it.author === state.me ? '<p class="help">Si ce n\'est pas la bonne vidéo, modifie la fiche et colle le bon lien (idéalement le lien complet, avec « /video/ » et un long numéro).</p>' : '')
+      + '<div class="sheet-actions">'+(it.author === state.me ? '<button type="button" class="btn" data-act="edit" data-id="'+esc(it.id)+'">Modifier la fiche</button>' : '')+'<a class="btn primary" href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans TikTok</a></div>');
+    return;
+  }
   openModal('<div class="ttplayer"><iframe src="https://www.tiktok.com/player/v1/'+esc(id)+'?autoplay=1&description=1&music_info=1&rel=0" title="Vidéo TikTok" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'
     + '<p class="help ttnote">Lecture sans compte, directement ici. <a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Ouvrir sur TikTok</a></p>'
     + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Fermer</button></div>', sheet => sheet.classList.add("ttsheet"));
