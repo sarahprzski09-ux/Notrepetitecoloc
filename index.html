@@ -1051,6 +1051,10 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 .ap-prev{font-size:.7rem;color:var(--muted);font-style:italic;text-align:right}
 .linkbtn{font:inherit;background:none;border:none;padding:0;color:var(--deep);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.rwho{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.rchip{font:inherit;font-size:.78rem;font-weight:800;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer}
+.rchip.on{background:#fff;color:var(--deep)}
+.favwho{margin-top:12px}
 
 </style>
 
@@ -1075,7 +1079,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 19h05";
+const APP_VERSION = "07/12 à 19h16";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2846,7 +2850,11 @@ function renderList(l){
 
 function renderFav(){
   applyPageTheme(THEMES.fraise, "coeurs");
-  const items = state.items.filter(i => (i.favBy||[]).includes(state.me));
+  const other = otherPerson(), mode = state.favWho === "both" ? "both" : (state.favWho && state.favWho !== state.me ? state.favWho : state.me);
+  const favOf = p => i => (i.favBy || []).includes(p);
+  const all = mode === "both" ? state.items.filter(i => favOf(state.me)(i) && other && favOf(other)(i)) : state.items.filter(favOf(mode));
+  const hiddenGifts = all.filter(isWrapped).length;
+  const items = all.filter(i => !isWrapped(i));
   let shown = [...items].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   if(state.mood) shown = shown.filter(i => (i.moods||[]).includes(state.mood));
   const groups = sortedCats().map(c => ({c, its: shown.filter(i => i.cat === c.id)})).filter(g => g.its.length);
@@ -2854,9 +2862,12 @@ function renderFav(){
   if(orphans.length) groups.push({c: null, its: orphans});
   state.favOpen = state.favOpen || new Set();
   const allOpen = groups.length && groups.every(g => state.favOpen.has(g.c ? g.c.id : "_"));
-  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home" aria-label="Retour à l\'accueil">← Tous les domaines</a><h1>Mes favoris</h1><p class="sub">Ce que tu as marqué d\'un cœur, rangé par domaine.</p></header>';
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home" aria-label="Retour à l\'accueil">← Tous les domaines</a><h1>'+(mode === state.me ? "Mes favoris" : mode === "both" ? "Nos favoris en commun" : "Les favoris de " + esc(mode))+'</h1><p class="sub">'+(mode === state.me ? "Ce que tu as marqué d\'un cœur, rangé par domaine." : mode === "both" ? "Ce que vous avez toutes les deux mis en favori ♡♡" : "Ce qu\'"+esc(mode)+" a marqué d\'un cœur.")+'</p>'
+    + (other ? '<div class="jwho favwho" role="group" aria-label="Voir les favoris de"><button type="button" class="chip'+(mode === state.me ? ' on' : '')+'" data-act="favwho" data-who="'+esc(state.me)+'">Mes favoris</button><button type="button" class="chip'+(mode === other ? ' on' : '')+'" data-act="favwho" data-who="'+esc(other)+'">Les favoris de '+esc(other)+'</button><button type="button" class="chip'+(mode === "both" ? ' on' : '')+'" data-act="favwho" data-who="both">En commun ♡♡</button></div>' : '')
+    + (hiddenGifts ? '<p class="help">+ '+plural(hiddenGifts, "favori caché", "favoris cachés")+' : '+(hiddenGifts > 1 ? "ce sont des cadeaux" : "c\'est un cadeau")+' que tu n\'as pas encore ouvert 🎁</p>' : '')
+    + '</header>';
   let h = moodbarHTML(items);
-  if(!groups.length){ $("#main").innerHTML = h + emptyHTML("Pas encore de favoris", "Appuie sur le cœur d'une carte pour la garder ici."); return; }
+  if(!groups.length){ $("#main").innerHTML = h + (mode === state.me ? emptyHTML("Pas encore de favoris", "Appuie sur le cœur d'une carte pour la garder ici.") : mode === "both" ? emptyHTML("Rien en commun pour l'instant", "Quand vous mettrez toutes les deux un cœur sur la même fiche, elle apparaîtra ici.") : emptyHTML("Pas encore de favoris", mode + " n'a encore mis aucun cœur.")); return; }
   if(groups.length > 1) h += '<div class="favtools"><button class="btn small" data-act="fav-all" data-open="'+(allOpen ? "0" : "1")+'">'+(allOpen ? "Tout replier" : "Tout déplier")+'</button></div>';
   h += '<div class="favgroups">' + groups.map(g => {
     const id = g.c ? g.c.id : "_", th = themeOf(g.c), open = state.favOpen.has(id) || groups.length === 1;
@@ -3659,6 +3670,7 @@ document.addEventListener("click", e => {
   if(act === "top-del"){ if(el.dataset.armed !== "1"){ el.dataset.armed = "1"; el.textContent = "Supprimer ?"; setTimeout(() => { if(el.isConnected){ el.dataset.armed = ""; el.textContent = "×"; } }, 3000); return; } W.delTop(el.dataset.id).catch(() => {}); return; }
   if(act === "open-tops"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"tops"}); return; }
   if(act === "open-recap"){ openRecap(); return; }
+  if(act === "favwho"){ state.favWho = el.dataset.who; render(); return; }
   if(act === "jwho"){ state.jWho = el.dataset.who || null; render(); return; }
   if(act === "announce"){ e.preventDefault(); announceForm(); return; }
   if(act === "announce-preview-close"){ const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(() => pop.remove(), 250); } if(state.annDraft) announceForm(); return; }
@@ -3986,44 +3998,93 @@ function topPicker(topId){
 /* ---------- Récap de l'année ---------- */
 function recapAvailable(){ const m = new Date().getMonth(); return trialOn("recap") && (m === 11 || m === 0); }
 function recapYear(){ const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
-function recapSlides(y){
+function recapSlides(y, who){
   const inY = ts => ts && new Date(ts).getFullYear() === y;
-  const items = state.items.filter(i => inY(i.createdAt));
   const ppl = people(), other = otherPerson();
+  const all = state.items, items = all.filter(i => inY(i.createdAt));
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const actsOf = p => {
+    const t = [];
+    all.forEach(i => {
+      if(i.author === p && inY(i.createdAt)) t.push(i.createdAt);
+      (i.replies || []).forEach(r => { if(r.by === p && inY(r.at)) t.push(r.at); });
+      const sa = (i.seenAt || {})[p]; if(inY(sa)) t.push(sa);
+      Object.values(i.reacts || {}).forEach(m => { if(inY(m[p])) t.push(m[p]); });
+    });
+    return t;
+  };
   const slides = [];
-  slides.push({big: "✨", title: "Votre année " + y, text: "Une année de petits partages dans la coloc. On fait le bilan ?"});
-  const byP = ppl.map(p => [p, items.filter(i => i.author === p).length]);
-  slides.push({big: String(items.length), title: plural(items.length, "partage", "partages").replace(/^\d+\s*/, "") + " cette année", text: byP.map(([p, n]) => p + " : " + n).join(" · ")});
-  const byCat = {}; items.forEach(i => { byCat[i.cat] = (byCat[i.cat] || 0) + 1; });
-  const topCat = Object.entries(byCat).sort((a,b) => b[1] - a[1])[0];
-  if(topCat && catById(topCat[0])) slides.push({big: "🏅", title: "Domaine de l'année : " + catById(topCat[0]).name, text: plural(topCat[1], "fiche", "fiches") + " rien que là-dedans."});
-  const allRep = state.items.flatMap(i => (i.replies || []).filter(r => inY(r.at)).map(r => ({r, i})));
-  const mostRep = [...state.items].filter(i => !isWrapped(i)).sort((a,b) => ((b.replies || []).length - (a.replies || []).length))[0];
-  if(allRep.length) slides.push({big: String(allRep.length), title: "petits mots échangés", text: mostRep && (mostRep.replies || []).length ? "La fiche qui vous a le plus fait parler : « " + itemLabel(mostRep) + " » (" + mostRep.replies.length + ")" : ""});
-  const both = state.items.filter(i => other && (i.rates || {})[state.me] && (i.rates || {})[other]);
-  if(both.length){ const agree = both.filter(i => Math.abs(i.rates[state.me] - i.rates[other]) <= 1).length; slides.push({big: Math.round(agree / both.length * 100) + " %", title: "d'accord sur vos notes", text: "Sur " + plural(both.length, "fiche notée", "fiches notées") + " par vous deux."}); }
-  const moods = {}; items.forEach(i => (i.moods || []).forEach(m => { moods[m] = (moods[m] || 0) + 1; }));
-  const topMood = Object.entries(moods).sort((a,b) => b[1] - a[1])[0];
-  if(topMood) slides.push({big: "💭", title: "Le mood de l'année : " + capFirst(topMood[0]), text: plural(topMood[1], "fiche", "fiches") + " avec ce mood."});
-  const opened = state.items.filter(i => Object.values(i.openedAt || {}).some(inY)).length;
-  if(opened) slides.push({big: "🎁", title: plural(opened, "cadeau ouvert", "cadeaux ouverts"), text: "Chaque paquet, un petit « j'ai pensé à toi »."});
-  const byMonth = Array(12).fill(0); items.forEach(i => byMonth[new Date(i.createdAt).getMonth()]++);
-  const mx = Math.max(...byMonth); if(mx) slides.push({big: "📅", title: "Mois le plus actif : " + MONTHS[byMonth.indexOf(mx)], text: plural(mx, "partage", "partages") + " ce mois-là."});
-  slides.push({big: "♡", title: "À l'année prochaine", text: "Merci d'être ma colocataire préférée."});
+  if(!who){
+    slides.push({big: "✨", title: "Notre année " + y, text: "Une année de petits partages dans la coloc. On fait le bilan ?"});
+    const byP = ppl.map(p => [p, items.filter(i => i.author === p).length]);
+    slides.push({big: String(items.length), title: "partages cette année", text: byP.map(([p, n]) => p + " " + pct(n, items.length) + " %").join(" · ") + (byP.length === 2 && Math.abs(byP[0][1] - byP[1][1]) <= Math.max(2, items.length * .1) ? " : parfaitement équilibré ⚖️" : "")});
+    const byCat = {}; items.forEach(i => { byCat[i.cat] = (byCat[i.cat] || 0) + 1; });
+    const topCat = Object.entries(byCat).sort((a,b) => b[1] - a[1])[0];
+    if(topCat && catById(topCat[0])) slides.push({big: "🏅", title: "Domaine de l'année : " + catById(topCat[0]).name, text: plural(topCat[1], "fiche", "fiches") + " rien que là-dedans."});
+    const mostRep = all.filter(i => !isWrapped(i) && (i.replies || []).some(r => inY(r.at))).sort((a,b) => ((b.replies || []).length - (a.replies || []).length))[0];
+    const nRep = all.reduce((t, i) => t + (i.replies || []).filter(r => inY(r.at)).length, 0);
+    if(nRep) slides.push({big: String(nRep), title: "petits mots échangés", text: mostRep ? "La fiche qui vous a le plus fait parler : « " + itemLabel(mostRep) + " »" : ""});
+    const bothFav = other ? all.filter(i => !isWrapped(i) && (i.favBy || []).includes(state.me) && (i.favBy || []).includes(other)) : [];
+    if(bothFav.length) slides.push({big: "♡♡", title: plural(bothFav.length, "favori en commun", "favoris en commun"), text: "Dont « " + itemLabel(bothFav[0]) + " »"});
+    const both = other ? all.filter(i => (i.rates || {})[state.me] && (i.rates || {})[other]) : [];
+    if(both.length){ const agree = both.filter(i => Math.abs(i.rates[state.me] - i.rates[other]) <= 1).length; const clash = both.sort((a,b) => Math.abs(b.rates[state.me] - b.rates[other]) - Math.abs(a.rates[state.me] - a.rates[other]))[0];
+      slides.push({big: pct(agree, both.length) + " %", title: "d'accord sur vos notes", text: Math.abs(clash.rates[state.me] - clash.rates[other]) >= 2 ? "Votre plus gros désaccord : « " + itemLabel(clash) + " » 😂" : "Sur " + plural(both.length, "fiche notée", "fiches notées") + " par vous deux."}); }
+    const days = new Set(); ppl.forEach(p => actsOf(p).forEach(t => days.add(startOfDay(t))));
+    const sorted = [...days].sort((a,b) => a - b); let best = 0, cur = 0;
+    sorted.forEach((d, k) => { cur = k && Math.round((d - sorted[k-1]) / 86400000) === 1 ? cur + 1 : 1; best = Math.max(best, cur); });
+    if(best >= 2) slides.push({big: "🔥 " + best, title: "jours d'affilée dans la coloc", text: "Votre plus longue série sans un seul jour de pause."});
+    const moods = {}; items.forEach(i => (i.moods || []).forEach(m => { moods[m] = (moods[m] || 0) + 1; }));
+    const topMood = Object.entries(moods).sort((a,b) => b[1] - a[1])[0];
+    if(topMood) slides.push({big: "💭", title: "Le mood de l'année : " + capFirst(topMood[0]), text: plural(topMood[1], "fiche", "fiches") + " avec ce mood."});
+    const byMonth = Array(12).fill(0); items.forEach(i => byMonth[new Date(i.createdAt).getMonth()]++);
+    const mx = Math.max(...byMonth); if(mx) slides.push({big: "📅", title: "Mois le plus actif : " + MONTHS[byMonth.indexOf(mx)], text: plural(mx, "partage", "partages") + " ce mois-là."});
+    slides.push({big: "♡", title: "À l'année prochaine", text: "Merci d'être ma colocataire préférée."});
+    return slides;
+  }
+  const p = who, mine = items.filter(i => i.author === p), o = ppl.find(x => x !== p);
+  slides.push({big: "🌟", title: "L'année de " + p, text: "Rien que pour " + (p === state.me ? "toi" : p) + "."});
+  if(mine.length) slides.push({big: String(mine.length), title: "partages", text: pct(mine.length, items.length) + " % de tout ce qui a été posté dans la coloc" + (mine[mine.length - 1] ? ". Le tout premier : « " + itemLabel([...mine].sort((a,b) => a.createdAt - b.createdAt)[0]) + " »" : "")});
+  const byCat = {}; mine.forEach(i => { const c = catById(i.cat); if(c) byCat[c.name] = (byCat[c.name] || 0) + 1; });
+  const tc = Object.entries(byCat).sort((a,b) => b[1] - a[1])[0];
+  if(tc){ const n = tc[0]; const badge = /musi/i.test(n) ? ["🎧", "La DJ de la coloc"] : /film|cin|s[ée]rie/i.test(n) ? ["🎬", "La programmatrice ciné"] : /livre|lecture|book/i.test(n) ? ["📚", "La bibliothécaire"] : /tiktok|youtube|vid/i.test(n) ? ["📱", "La reine des vidéos"] : /podcast/i.test(n) ? ["🎙️", "La voix des trajets"] : /nous|moment|souvenir|vie|anecdote/i.test(n) ? ["📸", "La gardienne des souvenirs"] : ["✨", "La curieuse de la coloc"];
+    slides.push({big: badge[0], title: badge[1], text: "Surtout dans « " + n + " » (" + tc[1] + ")."}); }
+  const seen = all.filter(i => inY((i.seenAt || {})[p]) && (i.seenBy || []).includes(p));
+  if(seen.length){ const rated = seen.filter(i => (i.rates || {})[p]); const avg = rated.length ? rated.reduce((t, i) => t + i.rates[p], 0) / rated.length : 0; const best = [...rated].sort((a,b) => b.rates[p] - a.rates[p])[0];
+    slides.push({big: String(seen.length), title: "fiches vues, lues ou écoutées", text: (o ? Math.round(seen.filter(i => i.author === o).length / seen.length * 100) + " % venaient de " + o + "." : "") + (avg ? " Note moyenne : " + avg.toFixed(1).replace(".", ",") + " ★" : "")});
+    if(best && best.rates[p] >= 4) slides.push({big: STARS(best.rates[p]), title: "Coup de cœur", text: "« " + itemLabel(best) + " »"}); }
+  const reps = all.flatMap(i => (i.replies || []).filter(r => r.by === p && inY(r.at)));
+  if(reps.length){ const words = reps.reduce((t, r) => t + r.text.split(/\s+/).filter(Boolean).length, 0); slides.push({big: String(words), title: "mots écrits en réponses", text: plural(reps.length, "petit mot", "petits mots") + ". Le plus long faisait " + Math.max(...reps.map(r => r.text.split(/\s+/).length)) + " mots."}); }
+  const emo = {}; all.forEach(i => Object.entries(i.reacts || {}).forEach(([e, m]) => { if(inY(m[p])) emo[e] = (emo[e] || 0) + 1; }));
+  const te = Object.entries(emo).sort((a,b) => b[1] - a[1])[0];
+  if(te) slides.push({big: te[0], title: "Sa réaction préférée", text: "Utilisée " + te[1] + " fois."});
+  const t = actsOf(p);
+  if(t.length >= 3){
+    const h = [0,0,0,0]; t.forEach(x => { const hr = new Date(x).getHours(); h[hr < 6 ? 3 : hr < 12 ? 0 : hr < 18 ? 1 : 2]++; });
+    const k = h.indexOf(Math.max(...h)); const lab = [["☀️", "Plutôt du matin"], ["🌤️", "Plutôt de l'après-midi"], ["🌙", "Plutôt du soir"], ["🦉", "Oiseau de nuit"]][k];
+    const wd = Array(7).fill(0); t.forEach(x => wd[new Date(x).getDay()]++); const days = ["le dimanche","le lundi","le mardi","le mercredi","le jeudi","le vendredi","le samedi"];
+    slides.push({big: lab[0], title: lab[1], text: "Et surtout " + days[wd.indexOf(Math.max(...wd))] + "."});
+  }
+  const favs = all.filter(i => (i.favBy || []).includes(p) && !isWrapped(i));
+  if(favs.length) slides.push({big: "♡ " + favs.length, title: "favoris", text: "Le dernier en date : « " + itemLabel([...favs].sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0))[0]) + " »"});
+  const giftsSent = mine.length, opened = o ? all.filter(i => i.author === o && inY((i.openedAt || {})[p])).length : 0;
+  if(opened) slides.push({big: "🎁", title: opened + " cadeau" + (opened > 1 ? "x" : "") + " de " + o + " ouvert" + (opened > 1 ? "s" : ""), text: "Et " + giftsSent + " envoyé" + (giftsSent > 1 ? "s" : "") + " en retour."});
+  slides.push({big: "♡", title: "Bravo " + p, text: "Merci pour tous ces petits morceaux d'année."});
   return slides;
 }
-function openRecap(){
-  const y = recapYear(), slides = recapSlides(y); let i = 0;
-  openModal('<div class="recap" id="recap" tabindex="0"><div class="rbar">'+slides.map(() => '<i></i>').join("")+'</div><div class="rslide" id="rslide"></div><div class="rnav"><button type="button" class="btn small" id="rprev">←</button><button type="button" class="btn small primary" id="rnext">Suivant →</button></div></div>',
+function openRecap(who){
+  const y = recapYear(); let whoNow = who === undefined ? (state.jWho || null) : who, slides = recapSlides(y, whoNow), i = 0;
+  openModal('<div class="recap" id="recap" tabindex="0"><div class="rwho" role="group" aria-label="Récap de">'+['', ...people()].map(p => '<button type="button" class="rchip" data-rwho="'+esc(p)+'">'+(p ? esc(p) : "Nous deux")+'</button>').join("")+'</div><div class="rbar"></div><div class="rslide" id="rslide"></div><div class="rnav"><button type="button" class="btn small" id="rprev">←</button><button type="button" class="btn small primary" id="rnext">Suivant →</button></div></div>',
   sheet => {
     sheet.classList.add("recapsheet");
     const show = () => {
       const s = slides[i];
+      sheet.querySelector(".rbar").innerHTML = slides.map((_, k) => '<i'+(k <= i ? ' class="on"' : '')+'></i>').join("");
+      sheet.querySelectorAll(".rchip").forEach(b => b.classList.toggle("on", (b.dataset.rwho || null) === whoNow));
       sheet.querySelector("#rslide").innerHTML = '<div class="rbig">'+esc(s.big)+'</div><h2>'+esc(s.title)+'</h2><p>'+esc(s.text || "")+'</p>';
-      sheet.querySelectorAll(".rbar i").forEach((b, k) => b.classList.toggle("on", k <= i));
       sheet.querySelector("#rprev").disabled = i === 0;
       sheet.querySelector("#rnext").textContent = i === slides.length - 1 ? "Fermer" : "Suivant →";
     };
+    sheet.querySelectorAll(".rchip").forEach(b => b.addEventListener("click", () => { whoNow = b.dataset.rwho || null; slides = recapSlides(y, whoNow); i = 0; show(); }));
     sheet.querySelector("#rprev").addEventListener("click", () => { if(i) { i--; show(); } });
     sheet.querySelector("#rnext").addEventListener("click", () => { if(i < slides.length - 1){ i++; show(); } else closeModal(); });
     sheet.querySelector("#rslide").addEventListener("click", () => { if(i < slides.length - 1){ i++; show(); } });
