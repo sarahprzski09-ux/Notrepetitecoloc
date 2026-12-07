@@ -658,7 +658,7 @@ a.num:hover{outline:2px solid var(--deep)}
   html[data-skin="coloc"] .topbar [data-act="reglages"]{display:none}
   html[data-skin="coloc"] .topbar .icon-btn{padding:3px 5px}
   html[data-skin="coloc"] .cnav{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
-  .clinks{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:2px 0 6px;white-space:nowrap;scrollbar-width:none}
+  .clinks{grid-column:1/-1;flex-wrap:wrap;gap:10px 16px;padding:2px 0 6px}
   .clinks::-webkit-scrollbar{display:none}
   .clogo{font-size:1.15rem}
   html[data-skin="coloc"] .cnav .btn{padding:8px 14px}
@@ -1047,6 +1047,8 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .rslide p{margin:0;font-family:var(--hand);font-size:1.25rem;opacity:.95}
 .rnav{display:flex;justify-content:space-between}
 
+.announce-btn{background:var(--t2);border-color:var(--ink)}
+
 </style>
 
 </head>
@@ -1070,7 +1072,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "07/12 à 18h51";
+const APP_VERSION = "07/12 à 18h56";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2261,7 +2263,7 @@ function renderHomeColoc(){
     + '<div class="doodles">'+DOODLES.map(d => '<span class="doodle doodle-'+esc(d.name)+'" style="'+d.style+'" title="'+esc(d.title||"")+'">'+d.svg+'</span>').join("")+'</div>'
     + '<div class="ctext"><h1 class="ctitle">'+words.map(w => '<span>'+esc(w)+'</span>').join("")+'</h1><span class="cscript">'+esc(s.script || "à deux")+'</span>'
     + introHTML(s)
-    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small" data-act="settings">Personnaliser</button></div></div>'
+    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button><button class="btn small" data-act="settings">Personnaliser</button></div></div>'
     + stack + '</header>';
 
   const cats = sortedCats();
