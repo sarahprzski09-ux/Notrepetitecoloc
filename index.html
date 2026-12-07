@@ -906,6 +906,13 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .gift-reveal{text-align:center;font-family:var(--display);font-weight:400;color:var(--deep);margin:0 0 10px}
 @media (prefers-reduced-motion:no-preference){.modal-wall.opened .card{animation:giftPop .5s cubic-bezier(.2,1.4,.4,1)}}
 @keyframes giftPop{0%{transform:scale(.85) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+/* Réponses : auteur + date au-dessus du texte */
+.replies p,.dreps p{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.replies p .rtext,.dreps p .rtext{grid-column:1 / -1}
+.rwhen{font-family:var(--body);font-size:.68rem;color:var(--muted);font-weight:600;justify-self:start}
+.replies p{padding:6px 0;border-bottom:1px dashed var(--line)}
+.replies p:last-of-type{border-bottom:none}
+.notif.new-item .nic{background:var(--accent)}
 
 </style>
 
@@ -930,7 +937,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "04/12 à 21h16";
+const APP_VERSION = "07/12 à 18h05";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1334,7 +1341,7 @@ function syncFromData(){
   state.cats = Array.isArray(d.cats) ? d.cats : [];
   state.lists = Array.isArray(d.lists) ? d.lists : [];
   state.items = Array.isArray(d.items) ? d.items : [];
-  state.notifRead = (d.notifRead && d.notifRead[state.me]) || 0;
+  state.notifRead = Math.max((d.notifRead && d.notifRead[state.me]) || 0, +(LS.get(storeKey("notifRead." + state.me)) || 0), state.notifRead || 0);
   registerCustomFonts();
 }
 /* ---------- Petites notifications : ce que l'autre a regardé ou répondu ---------- */
@@ -1345,6 +1352,7 @@ function notifications(){
   const isOther = who => others.has(norm(who));
   state.items.forEach(it => {
     const label = it.title || (it.rich ? richText(it.rich).slice(0, 40) : "") || (it.note || "").slice(0, 40) || "un partage";
+    if(isOther(it.author) && it.createdAt){ const c = catById(it.cat); ev.push(isWrapped(it) ? {type:"new", who: it.author, at: it.createdAt, label: "un cadeau" + (c ? " dans « " + c.name + " »" : ""), gift: true, id: it.id} : {type:"new", who: it.author, at: it.createdAt, label, id: it.id, where: c ? c.name : ""}); }
     Object.entries(it.seenAt || {}).forEach(([who, at]) => { if(isOther(who) && norm(it.author) !== norm(who) && (it.seenBy || []).includes(who)) ev.push({type:"seen", who, at, label, id: it.id, word: seenWord(catById(it.cat)).toLowerCase()}); });
     (it.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label, id: it.id, text: r.text}); });
   });
@@ -1352,8 +1360,12 @@ function notifications(){
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "new"){
+    const target = n.gift ? 'data-act="open-gifts"' : 'data-act="show-item" data-id="'+esc(n.id)+'"';
+    return '<button type="button" class="notif new-item" '+target+'><span class="nic" aria-hidden="true">'+(n.gift ? "🎁" : "+")+'</span><span class="ntx"><b>'+esc(n.who)+'</b> a ajouté '+(n.gift ? esc(n.label) : '« '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »'+(n.where ? ' dans '+esc(n.where) : ''))+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
+  }
   const verb = n.type === "seen" ? (n.word === "lu" ? "a lu" : n.word === "écouté" ? "a écouté" : "a regardé") : "a répondu à";
-  const target = n.id ? 'data-act="show-item" data-id="'+esc(n.id)+'"' : 'data-act="open-domain" data-id="'+esc(n.cat || "")+'"';
+  const target = n.id ? 'data-act="show-item" data-id="'+esc(n.id)+'"'+(n.type === "reply" ? ' data-replies="1"' : '') : 'data-act="open-domain" data-id="'+esc(n.cat || "")+'"';
   return '<button type="button" class="notif '+n.type+'" '+target+'><span class="nic" aria-hidden="true">'+(n.type === "seen" ? "✓" : "✎")+'</span>'
     + '<span class="ntx"><b>'+esc(n.who)+'</b> '+verb+' « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »'
     + (n.text ? '<i>“'+esc(n.text.length > 90 ? n.text.slice(0, 88) + "…" : n.text)+'”</i>' : '')+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
@@ -1381,16 +1393,25 @@ function notifsModal(){
 }
 function markNotifsRead(){
   const last = (notifications()[0] || {}).at || 0;
-  if(last > (state.notifRead || 0)){ state.notifRead = last; W.readNotifs(state.me, last).catch(() => {}); }
+  if(last > (state.notifRead || 0)){ state.notifRead = last; try{ LS.set(storeKey("notifRead." + state.me), String(last)); }catch(e){} W.readNotifs(state.me, last).catch(() => {}); }
 }
 const people = () => (state.settings.people || []).filter(Boolean);
 
 /* ---------- Synchronisation ---------- */
-async function loadServer(useEtag){
-  const f = await getFile(state.repo, state.token, DATA_PATH, useEtag ? state.etag : null);
-  if(f.status === 304) return false;
-  if(f.status === 404) throw new GhError(404, "Données introuvables");
-  state.data = await decryptJSON(state.key, f.bytes);
+async function loadServer(useEtag, force){
+  let f, data;
+  for(let tryN = 0; tryN < 4; tryN++){
+    f = await getFile(state.repo, state.token, DATA_PATH, useEtag ? state.etag : null);
+    if(f.status === 304) return false;
+    if(f.status === 404) throw new GhError(404, "Données introuvables");
+    data = await decryptJSON(state.key, f.bytes);
+    /* GitHub renvoie parfois, juste après une écriture, une version plus ancienne : on l'ignore */
+    const known = Math.max(state.data && state.data.rev || 0, +(LS.get(storeKey("rev")) || 0));
+    if((data.rev || 0) >= known) break;
+    if(!force && state.data){ return false; }
+    await new Promise(r => setTimeout(r, 1200));
+  }
+  state.data = data;
   state.sha = f.sha; state.etag = f.etag;
   return true;
 }
@@ -1409,11 +1430,14 @@ async function pump(){
     let ok = false, err = null;
     for(let attempt = 0; attempt < 5 && !ok; attempt++){
       try{
-        state.sha = await putFile(state.repo, state.token, DATA_PATH, await encryptJSON(state.key, state.data), state.sha, batch[batch.length-1].msg);
+        state.data.rev = (state.data.rev || 0) + 1;
+        state.sha = await putFile(state.repo, state.token, DATA_PATH, await encryptJSON(state.key, state.data), state.sha, "mise à jour");
+        try{ LS.set(storeKey("rev"), String(state.data.rev)); }catch(_){}
         state.etag = null; ok = true;
       }catch(e){
         if(e.status === 409 || e.status === 422){
-          try{ await loadServer(false); }catch(e2){ err = e2; if(await checkKeyChanged(e2)){ state.pending = []; state.busy = false; return; } break; }
+          await new Promise(r => setTimeout(r, 400 * (attempt + 1)));
+          try{ await loadServer(false, true); }catch(e2){ err = e2; if(await checkKeyChanged(e2)){ state.pending = []; state.busy = false; return; } break; }
           for(const p of state.pending){ try{ p.mut(state.data); }catch(_){} }
           syncFromData(); render();
         } else { err = e; break; }
@@ -1482,7 +1506,7 @@ const W = {
   delList: id => commit(d => { d.lists = d.lists.filter(x => x.id !== id); d.items.forEach(i => { if(i.list === id) i.list = null; }); }, "liste"),
   addMood: m => commit(d => { d.moods = d.moods || []; if(!d.moods.includes(m)) d.moods.push(m); }, "mood"),
   delMood: m => commit(d => { d.moods = (d.moods || []).filter(x => x !== m); (d.items || []).forEach(i => { if(Array.isArray(i.moods)) i.moods = i.moods.filter(x => x !== m); }); }, "mood"),
-  readNotifs: (who, ts) => commit(d => { d.notifRead = {...(d.notifRead || {}), [who]: ts}; }, "notifications lues"),
+  readNotifs: (who, ts) => commit(d => { d.notifRead = {...(d.notifRead || {}), [who]: Math.max(ts, (d.notifRead || {})[who] || 0)}; }, "notifications lues"),
   setSettings: patch => commit(d => { d.settings = {...(d.settings||{}), ...patch}; }, "réglages")
 };
 
@@ -1727,6 +1751,18 @@ function linkInfo(u, cat){
   if(/(^|\.)youtube\.com$|^youtu\.be$/.test(h)) return {links:[{label:"Regarder sur YouTube", href:url.href, primary:true}]};
   return {links:[{label:"Ouvrir le lien", href:url.href, primary:true}]};
 }
+function fmtWhen(ts){
+  if(!ts) return "";
+  try{
+    const d = new Date(ts), now = new Date(), hm = d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0");
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 86400000);
+    if(diff === 0) return "aujourd'hui à " + hm;
+    if(diff === 1) return "hier à " + hm;
+    return d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}) + (d.getFullYear() !== now.getFullYear() ? " " + d.getFullYear() : "") + " à " + hm;
+  }catch(e){ return ""; }
+}
+const replyP = r => '<p><b>'+esc(r.by || "Quelqu'un")+'</b>'+(r.at ? '<time class="rwhen" datetime="'+new Date(r.at).toISOString()+'">'+esc(fmtWhen(r.at))+'</time>' : '')+'<span class="rtext">'+esc(r.text)+'</span></p>';
 function fmtDate(ts){ if(!ts) return ""; try{ return new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return ""; } }
 const plural = (n, one, many) => n + " " + (n > 1 ? many : one);
 
@@ -1774,7 +1810,37 @@ function topbar(){
     + '<button class="icon-btn" data-act="reglages">Réglages</button><button class="icon-btn" data-act="switch-me">Changer</button><button class="icon-btn" data-act="logout">Se déconnecter</button></div>';
 }
 
+function snapshotDrafts(){
+  const out = [], ae = document.activeElement;
+  document.querySelectorAll("form[data-reply] input, form[data-reply] textarea").forEach(inp => {
+    const f = inp.closest("form[data-reply]"), inModal = !!inp.closest(".sheet");
+    if(inp.value || inp === ae) out.push({key: f.dataset.reply, inModal, value: inp.value, focus: inp === ae, s: inp.selectionStart, e: inp.selectionEnd});
+  });
+  return out;
+}
+function restoreDrafts(list){
+  list.forEach(d => {
+    const scope = d.inModal ? document.querySelector(".sheet") : document.querySelector("#app") || document;
+    if(!scope) return;
+    const inp = [...scope.querySelectorAll('form[data-reply="'+d.key+'"] input, form[data-reply="'+d.key+'"] textarea')].find(i => !!i.closest(".sheet") === d.inModal);
+    if(!inp) return;
+    if(!inp.value) inp.value = d.value;
+    if(d.focus){ inp.focus(); try{ inp.setSelectionRange(d.s, d.e); }catch(e){} }
+  });
+}
+function refreshLiveModal(){
+  const mw = document.querySelector(".sheet .modal-wall[data-live]"); if(!mw) return;
+  const it = state.items.find(i => i.id === mw.dataset.live);
+  if(!it){ return; }
+  mw.innerHTML = wallHTML([it], "fav");
+}
 function render(){
+  const drafts = snapshotDrafts();
+  try{ renderInner(); } finally {
+    refreshLiveModal(); restoreDrafts(drafts);
+  }
+}
+function renderInner(){
   if(state.phase !== "app") return;
   try{ const s = state.settings, look = JSON.stringify({title: s.title, script: s.script, skin: s.skin, colors: s.colors, fontDisplay: s.fontDisplay, fontBody: s.fontBody, fontHand: s.fontHand, fontScale: s.fontScale}); if(LS.get("coin.look") !== look) LS.set("coin.look", look); }catch(e){}
   if(!state.previewLook) applyAppearance(state.settings);
@@ -1803,7 +1869,7 @@ function startOfDay(ts){ const d = new Date(ts); d.setHours(0,0,0,0); return d.g
 function showOpenedGift(id){
   const it = state.items.find(i => i.id === id); if(!it) return;
   const c = catById(it.cat);
-  openModal('<h2 class="gift-reveal">Ton cadeau ♡</h2><div class="modal-wall opened">'+wallHTML([it], "fav")+'</div>'
+  openModal('<h2 class="gift-reveal">Ton cadeau ♡</h2><div class="modal-wall opened" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div>'
     + '<div class="sheet-actions">'+(c ? '<button type="button" class="btn" data-act="open-domain" data-id="'+esc(c.id)+'">Voir dans « '+esc(c.name)+' »</button>' : '')+'<button type="button" class="btn primary" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button></div>');
   hydratePhotos(); markRichOverflow();
 }
@@ -1845,7 +1911,7 @@ function dailyBubble(it){
     + (it.title ? '<strong>'+esc(it.title)+'</strong>' : '')
     + (text ? '<p class="dtext">'+esc(text)+'</p>' : '')
     + (it.author ? '<span class="dby">'+esc(it.author)+'</span>' : '')
-    + (shown.length ? '<div class="dreps">'+(reps.length > shown.length ? '<button class="dmore" data-act="show-item" data-id="'+esc(it.id)+'">Voir les '+reps.length+' réponses</button>' : '')+shown.map(r => '<p><b>'+esc(r.by || "Quelqu'un")+'</b> '+esc(r.text)+'</p>').join("")+'</div>' : '')
+    + (shown.length ? '<div class="dreps">'+(reps.length > shown.length ? '<button class="dmore" data-act="show-item" data-id="'+esc(it.id)+'">Voir les '+reps.length+' réponses</button>' : '')+shown.map(replyP).join("")+'</div>' : '')
     + '<form class="replyform dform" data-reply="item:'+esc(it.id)+'"><input type="text" maxlength="500" placeholder="'+(text || shown.length ? 'Répondre…' : 'Un petit mot sur cette photo ?')+'" aria-label="Répondre à la photo du jour" id="reply-daily"><button class="btn small primary" type="submit" aria-label="Envoyer">↵</button></form>'
     + '</div>';
 }
@@ -2497,7 +2563,7 @@ function repliesHTML(kind, obj){
   const key = kind+":"+obj.id, open = state.openReplies.has(key);
   let h = '<button class="icon-btn" data-act="replies" data-key="'+esc(key)+'">'+(reps.length ? 'Mots ('+reps.length+')' : 'Répondre')+'</button>';
   if(open){
-    h += '<div class="replies">' + reps.map(r => '<p><b>'+esc(r.by || "Quelqu'un")+'</b>'+esc(r.text)+'</p>').join("")
+    h += '<div class="replies">' + reps.map(replyP).join("")
       + '<form class="replyform" data-reply="'+esc(key)+'"><input type="text" maxlength="500" placeholder="Un petit mot…" aria-label="Ton petit mot" id="reply-'+esc(key.replace(":","-"))+'"><button class="btn small" type="submit">Envoyer</button></form></div>';
   }
   return h;
@@ -3211,11 +3277,18 @@ document.addEventListener("click", e => {
   if(act === "open-list"){ go({page:"list", id:el.dataset.id}); return; }
   if(act === "fav-all"){ const open = el.dataset.open === "1"; state.favOpen = new Set(open ? [...document.querySelectorAll(".favgroup")].map(d => d.dataset.fav) : []); render(); return; }
   if(act === "open-fav"){ go({page:"fav"}); return; }
-  if(act === "open-gifts"){ e.preventDefault(); go({page:"gifts"}); return; }
+  if(act === "open-gifts"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"gifts"}); return; }
   if(act === "open-watch"){ e.preventDefault(); go({page:"watch"}); return; }
   if(act === "scroll-domains"){ e.preventDefault(); const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); return; }
   if(act === "day"){ openDay(+el.dataset.t); return; }
-  if(act === "show-item"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) openModal('<div class="modal-wall">'+wallHTML([it], "fav")+'</div><div class="sheet-actions"><button class="btn" data-act="close">Fermer</button></div>'); return; }
+  if(act === "show-item"){
+    const it = state.items.find(i => i.id === el.dataset.id); if(!it) return;
+    if(el.dataset.replies || el.closest(".notifs, .nlist, .dbubble")) state.openReplies.add("item:" + it.id);
+    openModal('<div class="modal-wall" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div><div class="sheet-actions"><button class="btn" data-act="close">Fermer</button></div>');
+    hydratePhotos(); markRichOverflow();
+    if(state.openReplies.has("item:" + it.id)){ const inp = document.querySelector('.sheet .replyform[data-reply="item:'+it.id+'"] input'); if(inp && !IS_MOBILE) inp.focus(); }
+    return;
+  }
   if(act === "mood"){ const m = el.dataset.m; state.mood = (!m || state.mood === m) ? null : m; render(); return; }
   if(act === "add"){ if(!state.cats.length){ toast("Crée d'abord un domaine."); domainForm(null); } else itemForm(null); return; }
   if(act === "edit"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) itemForm(it); return; }
@@ -3254,7 +3327,10 @@ document.addEventListener("click", e => {
   if(act === "logout"){ LS.del(storeKey("key")); state.key = null; state.token = null; state.data = null; state.phase = "login"; history.replaceState(null, "", location.pathname); renderGate(); return; }
   if(act === "replies"){
     const k = el.dataset.key; state.openReplies.has(k) ? state.openReplies.delete(k) : state.openReplies.add(k);
-    render(); const inp = document.getElementById("reply-"+k.replace(":","-")); if(inp) inp.focus(); return;
+    const inModal = !!el.closest(".sheet");
+    render();
+    const scope = inModal ? document.querySelector(".sheet") : document;
+    const inp = scope && scope.querySelector('.replyform[data-reply="'+k+'"] input'); if(inp) inp.focus(); return;
   }
 });
 document.addEventListener("change", e => {
