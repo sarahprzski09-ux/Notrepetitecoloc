@@ -1088,7 +1088,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 00h14";
+const APP_VERSION = "08/12 à 23h17";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2658,7 +2658,22 @@ async function playTikTok(it){
     + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Fermer</button></div>', sheet => sheet.classList.add("ttsheet"));
 }
 function isVertical(u){ return platformOfVideo(u) === "tiktok" || /youtube\.com\/shorts\//.test(String(u || "")); }
+/* Lien court de l'appli TikTok : le relais Cloudflare (s'il est configuré) le suit jusqu'au lien complet */
+async function resolveTikTok(url){
+  if(tiktokIdFromUrl(url)) return {url, id: tiktokIdFromUrl(url)};
+  const relay = (state.settings && state.settings.pushRelay || "").replace(/\/+$/, "");
+  if(!relay) return null;
+  try{ const j = await fetchJSON(relay + "/resolve?u=" + encodeURIComponent(String(url).trim())); return j && j.id && /^\d{8,}$/.test(j.id) ? j : null; }catch(e){ return null; }
+}
 async function lookupVideo(url){
+  const kind = platformOfVideo(url);
+  if(kind === "tiktok" && !tiktokIdFromUrl(url)){
+    const full = await resolveTikTok(url);
+    if(full){ const v = await lookupVideoRaw(full.url); return v ? {...v, id: full.id, canon: full.url} : {title: "", author: "", thumb: "", id: full.id, canon: full.url}; }
+  }
+  return lookupVideoRaw(url);
+}
+async function lookupVideoRaw(url){
   const kind = platformOfVideo(url);
   /* Uniquement les services officiels : un intermédiaire (noembed) renvoyait parfois la même vidéo pour tous les liens courts TikTok */
   const t = kind === "tiktok" ? "https://www.tiktok.com/oembed?url=" + encodeURIComponent(url) : "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url);
@@ -3171,7 +3186,8 @@ function itemForm(it, preset){
         musicFor = u; urlHelp.textContent = "Je récupère la vidéo…";
         const v = await lookupVideo(u);
         if(urlField.value.trim() !== u) return;
-        if(!v){ urlHelp.textContent = platformOfVideo(u) === "tiktok" ? "TikTok n'a pas répondu : la vidéo s'ouvrira quand même avec le lien. Ajoute un titre à la main." : "Je n'ai pas pu lire cette vidéo, mais le lien marchera."; musicFor = ""; return; }
+        const shortTT = platformOfVideo(u) === "tiktok" && !tiktokIdFromUrl(u);
+        if(!v || (shortTT && !v.id)){ urlHelp.textContent = shortTT ? "Lien court de l'appli TikTok : il ne pourra pas être lu dans la coloc. Ouvre-le dans Chrome, puis copie l'adresse complète (avec « /video/ ») et colle-la ici à la place." : platformOfVideo(u) === "tiktok" ? "TikTok n'a pas répondu : ajoute un titre à la main." : "Je n'ai pas pu lire cette vidéo, mais le lien marchera."; musicFor = ""; if(!v) return; }
         const t = sheet.querySelector("#f-title"), a = sheet.querySelector("#f-artist");
         if(v.title && !t.value.trim()) t.value = v.title.length > 120 ? v.title.slice(0, 117) + "…" : v.title;
         if(v.author && !a.value.trim()) a.value = v.author;
