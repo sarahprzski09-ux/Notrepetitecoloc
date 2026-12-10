@@ -1064,6 +1064,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .ttc.ok b{color:var(--deep)} .ttc.bad{border-color:#d9534f} .ttc.bad b{color:#c0392b} .ttc.unk b{color:#b7791f}
 .ttc .linkbtn{text-align:left;font-weight:800}
 .ttlink{display:block;font-size:.8rem;overflow-wrap:anywhere;background:var(--t1);padding:8px 10px;border-radius:10px}
+.react.mine::after{content:"×";font-size:.6rem;font-weight:800;color:var(--muted);margin-left:1px}
 
 </style>
 
@@ -1088,7 +1089,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "08/12 à 23h17";
+const APP_VERSION = "10/12 à 20h09";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1503,7 +1504,7 @@ function reactsHTML(kind, id, obj, replyId){
   const R = obj.reacts || {};
   const used = REACTS.filter(e => R[e] && Object.keys(R[e]).length);
   const btn = e => { const who = Object.keys(R[e] || {}), mine = who.includes(state.me);
-    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+e+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
+    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(mine ? "Touche pour retirer ta réaction" + (who.length > 1 ? " (" + who.join(", ") + ")" : "") : who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+e+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
   if(replyId) return '<span class="reacts mini">'+used.map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
   return '<div class="reacts">'+REACTS.map(btn).join("")+'</div>';
 }
@@ -1708,7 +1709,7 @@ async function poll(){
   try{
     const changed = await loadServer(true);
     state.syncError = false;
-    if(changed){ syncFromData(); render(); }
+    if(changed){ syncFromData(); renderWhenFree(); }
   }catch(e){
     if(e.status === 401){ state.phase = "renew"; renderGate(); }
     if(await checkKeyChanged(e)) return;
@@ -1716,6 +1717,18 @@ async function poll(){
   }
   state.lastSync = Date.now(); renderSync();
 }
+/* Ne jamais redessiner pendant qu'on écrit : sur téléphone, ça ferme le clavier et coupe la frappe */
+function isTyping(){
+  const a = document.activeElement;
+  if(!a || a === document.body) return false;
+  if(a.closest && a.closest(".searchbox")) return false;
+  return a.tagName === "TEXTAREA" || a.isContentEditable || (a.tagName === "INPUT" && /^(text|search|url|email|)$/.test(a.type || ""));
+}
+function renderWhenFree(){
+  if(isTyping()){ state.renderPending = true; return; }
+  state.renderPending = false; render();
+}
+document.addEventListener("focusout", () => { setTimeout(() => { if(state.renderPending && !isTyping()){ state.renderPending = false; render(); } }, 250); }, true);
 setInterval(poll, POLL_MS);
 document.addEventListener("visibilitychange", () => { if(!document.hidden) poll(); });
 
@@ -1967,7 +1980,10 @@ document.addEventListener("submit", async e => {
     const inp = rf.querySelector("input"); const text = inp.value.trim(); if(!text) return;
     const [kind, id] = rf.dataset.reply.split(":");
     inp.value = "";
-    W.reply(kind, id, {id: uid(), by: state.me, text, at: Date.now()}).then(() => pushFor("reply", {it: kind === "item" ? state.items.find(i => i.id === id) : null, text})).catch(() => {});
+    W.reply(kind, id, {id: uid(), by: state.me, text, at: Date.now()}).then(() => pushFor("reply", {it: kind === "item" ? state.items.find(i => i.id === id) : null, text})).catch(() => {
+      toast("Ta réponse n'est pas partie : je te l'ai remise, réessaie.");
+      const back = document.querySelector('form[data-reply="'+rf.dataset.reply+'"] input'); if(back && !back.value) back.value = text;
+    });
   }
 });
 
