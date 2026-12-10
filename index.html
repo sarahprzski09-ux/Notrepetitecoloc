@@ -1066,6 +1066,21 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .ttlink{display:block;font-size:.8rem;overflow-wrap:anywhere;background:var(--t1);padding:8px 10px;border-radius:10px}
 .react.mine::after{content:"×";font-size:.6rem;font-weight:800;color:var(--muted);margin-left:1px}
 
+/* Guirlande de Noël */
+.ctitle.garl-title{position:relative}
+.ctitle.garl-title>span{position:relative;z-index:1}
+.garl-layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.garl-back{z-index:0}
+.garl-front{z-index:2}
+.garl-wire{fill:none;stroke:#2f3a2b;stroke-width:2.6;stroke-linecap:round}
+.garl-bulb .cap{fill:#2f3a2b}
+.garl-bulb .glass{fill:var(--c);stroke:#2f3a2b;stroke-width:1.5;animation:garlBulb var(--t) ease-in-out var(--d) infinite alternate}
+.garl-bulb .halo{fill:var(--c);opacity:.5;filter:blur(6px);transform-box:fill-box;transform-origin:center;animation:garlHalo var(--t) ease-in-out var(--d) infinite alternate}
+.garl-bulb .shine{fill:#fff;opacity:.75}
+@keyframes garlHalo{0%{opacity:.12;transform:scale(.7)}60%{opacity:.75;transform:scale(1.15)}100%{opacity:.95;transform:scale(1.35)}}
+@keyframes garlBulb{0%{filter:brightness(.72) saturate(.8)}100%{filter:brightness(1.25) saturate(1.2)}}
+@media (prefers-reduced-motion:reduce){.garl-bulb .glass,.garl-bulb .halo{animation:none}}
+
 </style>
 
 </head>
@@ -1089,7 +1104,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "10/12 à 20h09";
+const APP_VERSION = "10/12 à 20h43";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2129,7 +2144,7 @@ function renderInner(){
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
-  renderMovebar(); renderSync(); hydratePhotos(); markRichOverflow();
+  renderMovebar(); renderSync(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0);
   document.querySelectorAll(".week").forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
@@ -3623,7 +3638,7 @@ function reglagesForm(){
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
-    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
+    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -3878,6 +3893,64 @@ try{ const l = document.createElement("link"); l.rel = "icon"; l.href = "data:im
 if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "Ce navigateur est trop ancien pour ouvrir le coin. Essaie avec Chrome, Firefox ou Safari à jour."; renderGate(); }
 else boot();
 if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render};
+/* Guirlande lumineuse qui s'enroule autour d'un titre en plusieurs lignes */
+function buildGarland(h1){
+  h1.querySelectorAll(".garl-layer").forEach(n => n.remove());
+  const lines = [...h1.children].filter(n => n.tagName === "SPAN");
+  if(!lines.length) return;
+  const box = h1.getBoundingClientRect();
+  const R = lines.map(l => { const rg = document.createRange(); rg.selectNodeContents(l); const r = rg.getBoundingClientRect(); return {l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, h: r.height}; }).filter(r => r.h > 0);
+  if(!R.length) return;
+  const fs = parseFloat(getComputedStyle(h1).fontSize) || 100;
+  const out = Math.max(14, fs * .18);
+  /* Le fil passe DEVANT dans l'espace au-dessus de chaque ligne, puis redescend DERRIÈRE les lettres en diagonale */
+  const pts = [];
+  R.forEach((b, i) => {
+    pts.push({x: b.l - out, y: b.t + b.h * .06, front: true});
+    pts.push({x: b.r + out * .6, y: b.t + b.h * .12, front: false});
+  });
+  const last = R[R.length - 1];
+  pts.push({x: last.l - out * .4, y: last.t + last.h * .98, front: true});
+  pts.push({x: last.r + out, y: last.t + last.h * .9, front: null});
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = cls => { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "garl-layer " + cls); s.setAttribute("width", box.width); s.setAttribute("height", box.height); s.setAttribute("aria-hidden", "true"); s.style.width = box.width + "px"; s.style.height = box.height + "px"; return s; };
+  const back = mk("garl-back"), front = mk("garl-front");
+  const cols = ["#f2779b","#ffd166","#9fd28d","#ff6b5a","#fff3c4","#b79cf0","#7fd3e6"];
+  const sag = fs * .10, step = Math.max(34, fs * .5);
+  let k = 0;
+  for(let s = 0; s < pts.length - 1; s++){
+    const a = pts[s], b = pts[s + 1], c = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag};
+    const isFront = a.front !== false; const layer = isFront ? front : back;
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", `M${a.x},${a.y} Q${c.x},${c.y} ${b.x},${b.y}`);
+    p.setAttribute("class", "garl-wire");
+    layer.appendChild(p);
+    const len = Math.hypot(b.x - a.x, b.y - a.y), n = isFront ? Math.max(2, Math.round(len / step)) : 0;
+    for(let i = 1; i < n; i++){
+      const t = i / n, x = (1-t)*(1-t)*a.x + 2*(1-t)*t*c.x + t*t*b.x, y = (1-t)*(1-t)*a.y + 2*(1-t)*t*c.y + t*t*b.y;
+      const dx = 2*(1-t)*(c.x-a.x) + 2*t*(b.x-c.x), dy = 2*(1-t)*(c.y-a.y) + 2*t*(b.y-c.y);
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI + (k % 2 ? 78 : 102) - 90;
+      const col = cols[k % cols.length], sc = Math.max(.55, fs / 170);
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${sc.toFixed(2)})`);
+      g.setAttribute("class", "garl-bulb");
+      g.style.setProperty("--d", (Math.random() * 2.4).toFixed(2) + "s");
+      g.style.setProperty("--t", (1.1 + Math.random() * 1.6).toFixed(2) + "s");
+      g.style.setProperty("--c", col);
+      g.innerHTML = '<circle class="halo" cx="0" cy="17" r="19"/><rect x="-4.5" y="0" width="9" height="8" rx="2.5" class="cap"/><path class="glass" d="M0,6 C-9,11 -9,28 0,32 C9,28 9,11 0,6Z"/><ellipse cx="-2.6" cy="15" rx="1.9" ry="4.2" class="shine"/>';
+      layer.appendChild(g); k++;
+    }
+  }
+  h1.prepend(back); h1.appendChild(front);
+}
+
+const noelOn = () => new Date().getMonth() === 11 && trialOn("noel");
+let garlTimer = null;
+function decorateTitle(){
+  document.querySelectorAll(".ctitle").forEach(h => { if(noelOn()){ h.classList.add("garl-title"); buildGarland(h); } else { h.classList.remove("garl-title"); h.querySelectorAll(".garl-layer").forEach(n => n.remove()); } });
+}
+window.addEventListener("resize", () => { clearTimeout(garlTimer); garlTimer = setTimeout(decorateTitle, 200); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(decorateTitle, 50));
 /* ---------- Notifications sur le téléphone (Web Push, chiffré de bout en bout) ---------- */
 const PUSH_SUPPORTED = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
