@@ -1106,7 +1106,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "11/12 à 00h07";
+const APP_VERSION = "11/12 à 00h13";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1364,6 +1364,7 @@ const SKINS = {
 function siteColors(s){ s = s || state.settings; const c = s.colors; const base = COLOR_PRESETS[0].colors; if(c && isHex(c.accent) && s.skin === "coloc") return {...base, ...c}; return {...base}; }
 function applyAppearance(s){
   s = {...DEFAULT_LOOK, ...(s || {})};
+  setBarColor(s);
   const d = FONTS.display[s.fontDisplay] || FONTS.display.matcha;
   const b = FONTS.body[s.fontBody] || FONTS.body.fraunces;
   const h = FONTS.hand[s.fontHand] || FONTS.hand.swily;
@@ -2073,8 +2074,18 @@ window.addEventListener("hashchange", () => { if(state.phase !== "app") return; 
 window.addEventListener("popstate", () => { if(state.phase !== "app") return; state.route = parseHash(); render(); });
 
 /* ---------- Rendu ---------- */
+/* Barres du téléphone (haut et bas) : couleur principale du thème choisi */
+function setBarColor(look){
+  try{
+    const c = siteColors(look && look.colors !== undefined ? {...state.settings, ...look} : undefined).deep || "#56704b";
+    let m = document.querySelector('meta[name="theme-color"]');
+    if(!m){ m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+    if(m.content !== c) m.content = c;
+  }catch(e){}
+}
 function applyPageTheme(th, pattern){
   const root = document.documentElement, body = document.body;
+  setBarColor();
   if(!th){
     const site = siteColors();
     root.style.setProperty("--accent", site.accent); root.style.setProperty("--deep", site.deep); root.style.setProperty("--bg", site.bg);
