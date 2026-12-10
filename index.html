@@ -1106,7 +1106,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "11/12 à 00h13";
+const APP_VERSION = "11/12 à 00h15";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2077,7 +2077,7 @@ window.addEventListener("popstate", () => { if(state.phase !== "app") return; st
 /* Barres du téléphone (haut et bas) : couleur principale du thème choisi */
 function setBarColor(look){
   try{
-    const c = siteColors(look && look.colors !== undefined ? {...state.settings, ...look} : undefined).deep || "#56704b";
+    const c = siteColors({...DEFAULT_LOOK, ...(state.settings || {}), ...(look || {}), skin: "coloc"}).deep || "#56704b";
     let m = document.querySelector('meta[name="theme-color"]');
     if(!m){ m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
     if(m.content !== c) m.content = c;
