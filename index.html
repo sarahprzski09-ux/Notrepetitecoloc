@@ -1106,7 +1106,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "11/12 à 00h04";
+const APP_VERSION = "11/12 à 00h07";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3895,7 +3895,7 @@ try{ const l = document.createElement("link"); l.rel = "icon"; l.href = "data:im
 if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "Ce navigateur est trop ancien pour ouvrir le coin. Essaie avec Chrome, Firefox ou Safari à jour."; renderGate(); }
 else boot();
 if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render};
-/* Guirlande lumineuse qui s'enroule autour d'un titre en plusieurs lignes */
+/* Guirlande lumineuse : des festons qui pendent devant, au-dessus de chaque ligne du titre */
 function buildGarland(h1){
   h1.querySelectorAll(".garl-layer").forEach(n => n.remove());
   const lines = [...h1.children].filter(n => n.tagName === "SPAN");
@@ -3904,24 +3904,12 @@ function buildGarland(h1){
   const R = lines.map(l => { const rg = document.createRange(); rg.selectNodeContents(l); const r = rg.getBoundingClientRect(); return {l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, h: r.height}; }).filter(r => r.h > 0);
   if(!R.length) return;
   const fs = parseFloat(getComputedStyle(h1).fontSize) || 100;
-  const out = Math.max(14, fs * .18);
-  /* Le fil passe DEVANT dans l'espace au-dessus de chaque ligne, puis redescend DERRIÈRE les lettres en diagonale */
-  const pts = [];
-  R.forEach((b, i) => {
-    pts.push({x: b.l - out, y: b.t - b.h * .04, front: true});
-    pts.push({x: b.r + out * .6, y: b.t - b.h * .02, front: false});
-  });
-  const last = R[R.length - 1];
-  pts.push({x: last.l - out * .4, y: last.t + last.h * .98, front: true});
-  pts.push({x: last.r + out, y: last.t + last.h * .9, front: null});
   const NS = "http://www.w3.org/2000/svg";
-  const mk = cls => { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "garl-layer " + cls); s.setAttribute("width", box.width); s.setAttribute("height", box.height); s.setAttribute("aria-hidden", "true"); s.style.width = box.width + "px"; s.style.height = box.height + "px"; return s; };
-  const back = mk("garl-back"), front = mk("garl-front");
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "garl-layer garl-front"); svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("width", box.width); svg.setAttribute("height", box.height); svg.style.width = box.width + "px"; svg.style.height = box.height + "px";
   const cols = ["#f2779b","#ffd166","#9fd28d","#ff6b5a","#fff3c4","#b79cf0","#7fd3e6"];
-  const step = Math.max(30, fs * .42);
-  let k = 0;
-  const bulb = (layer, x, y, dx, dy, sc) => {
-    const ang = Math.atan2(dy, dx) * 180 / Math.PI + (k % 2 ? 78 : 102) - 90;
+  const sc = Math.max(.5, fs / 170); let k = 0;
+  const bulb = (x, y, ang) => {
     const g = document.createElementNS(NS, "g");
     g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${sc.toFixed(2)})`);
     g.setAttribute("class", "garl-bulb");
@@ -3929,36 +3917,25 @@ function buildGarland(h1){
     g.style.setProperty("--t", (1.1 + Math.random() * 1.6).toFixed(2) + "s");
     g.style.setProperty("--c", cols[k % cols.length]);
     g.innerHTML = '<circle class="halo" cx="0" cy="17" r="19"/><rect x="-4.5" y="0" width="9" height="8" rx="2.5" class="cap"/><path class="glass" d="M0,6 C-9,11 -9,28 0,32 C9,28 9,11 0,6Z"/><ellipse cx="-2.6" cy="15" rx="1.9" ry="4.2" class="shine"/>';
-    layer.appendChild(g); k++;
+    svg.appendChild(g); k++;
   };
-  const sc = Math.max(.55, fs / 170);
-  for(let s = 0; s < pts.length - 1; s++){
-    const a = pts[s], b = pts[s + 1], isFront = a.front !== false, layer = isFront ? front : back;
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    /* Devant : le fil pend en plusieurs festons ; derrière : une seule courbe molle */
-    const swags = isFront ? Math.max(1, Math.round(len / (fs * 1.5))) : 1;
-    const droop = isFront ? fs * .30 : fs * .16;
+  R.forEach(b => {
+    const n = Math.max(2, Math.round((b.r - b.l) / (fs * 1.1))), w = (b.r - b.l + fs * .3) / n, y = b.t + b.h * .02, droop = fs * .16;
     let d = "";
-    for(let w = 0; w < swags; w++){
-      const t0 = w / swags, t1 = (w + 1) / swags;
-      const A = {x: a.x + (b.x - a.x) * t0, y: a.y + (b.y - a.y) * t0}, B = {x: a.x + (b.x - a.x) * t1, y: a.y + (b.y - a.y) * t1};
-      const C = {x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 + droop * 2};
-      d += (w ? " " : "M" + A.x.toFixed(1) + "," + A.y.toFixed(1) + " ") + "Q" + C.x.toFixed(1) + "," + C.y.toFixed(1) + " " + B.x.toFixed(1) + "," + B.y.toFixed(1);
-      if(isFront){
-        const n = Math.max(2, Math.round(Math.hypot(B.x - A.x, B.y - A.y) / step));
-        for(let i = 1; i < n; i++){
-          const t = i / n, x = (1-t)*(1-t)*A.x + 2*(1-t)*t*C.x + t*t*B.x, y = (1-t)*(1-t)*A.y + 2*(1-t)*t*C.y + t*t*B.y;
-          bulb(layer, x, y, 2*(1-t)*(C.x-A.x) + 2*t*(B.x-C.x), 2*(1-t)*(C.y-A.y) + 2*t*(B.y-C.y), sc);
-        }
+    for(let i = 0; i < n; i++){
+      const A = {x: b.l - fs * .15 + i * w, y}, B = {x: A.x + w, y}, C = {x: (A.x + B.x) / 2, y: y + droop * 2};
+      d += (i ? " " : "M" + A.x.toFixed(1) + "," + A.y.toFixed(1) + " ") + "Q" + C.x.toFixed(1) + "," + C.y.toFixed(1) + " " + B.x.toFixed(1) + "," + B.y.toFixed(1);
+      for(let j = 1; j < 3; j++){
+        const t = j / 3, x = (1-t)*(1-t)*A.x + 2*(1-t)*t*C.x + t*t*B.x, yy = (1-t)*(1-t)*A.y + 2*(1-t)*t*C.y + t*t*B.y;
+        const ang = Math.atan2(2*(1-t)*(C.y-A.y) + 2*t*(B.y-C.y), 2*(1-t)*(C.x-A.x) + 2*t*(B.x-C.x)) * 180 / Math.PI;
+        bulb(x, yy, ang + (k % 2 ? -12 : 12));
       }
     }
-    const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", d); p.setAttribute("class", "garl-wire");
-    layer.insertBefore(p, layer.firstChild);
-  }
-  h1.prepend(back); h1.appendChild(front);
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", "garl-wire");
+    svg.insertBefore(p, svg.firstChild);
+  });
+  h1.appendChild(svg);
 }
-
 const noelOn = () => new Date().getMonth() === 11 && trialOn("noel");
 let garlTimer = null;
 function decorateTitle(){
