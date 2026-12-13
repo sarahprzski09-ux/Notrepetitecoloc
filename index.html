@@ -1124,7 +1124,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "13/12 à 18h34";
+const APP_VERSION = "13/12 à 20h35";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2384,7 +2384,7 @@ function renderHomeColoc(){
     + '<div class="doodles">'+DOODLES.map(d => '<span class="doodle doodle-'+esc(d.name)+'" style="'+d.style+'" title="'+esc(d.title||"")+'">'+d.svg+'</span>').join("")+'</div>'
     + '<div class="ctext"><h1 class="ctitle">'+words.map(w => '<span>'+esc(w)+'</span>').join("")+'</h1><span class="cscript">'+esc(s.script || "à deux")+'</span>'
     + introHTML(s)
-    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button><button class="btn small hug-btn" data-act="hug" aria-label="Envoyer un câlin à '+esc(otherPerson() || "l\'autre")+'" title="Envoyer un câlin">♡</button><button class="btn small" data-act="settings">Personnaliser</button></div></div>'
+    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button><button class="btn small hug-btn" data-act="hug" aria-label="Envoyer un câlin à '+esc(otherPerson() || "l\'autre")+'" title="Envoyer un câlin">💖</button><button class="btn small" data-act="settings">Personnaliser</button></div></div>'
     + stack + '</header>';
 
   const cats = sortedCats();
