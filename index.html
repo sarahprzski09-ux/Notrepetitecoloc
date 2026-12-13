@@ -1082,6 +1082,12 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 @media (prefers-reduced-motion:reduce){.garl-bulb .glass,.garl-bulb .halo{animation:none}}
 
 .snow{position:fixed;inset:0;z-index:40;pointer-events:none}
+/* Fenêtre d'une fiche : tout est affiché, rien n'est coupé */
+.modal-wall .card .rich{max-height:none;-webkit-mask:none;mask:none}
+.modal-wall .card .rich-more{display:none!important}
+.modal-wall .card .dtext,.modal-wall .card .dnote{-webkit-line-clamp:unset;display:block}
+.card.flash{animation:cardFlash 2.2s ease}
+@keyframes cardFlash{0%,60%{box-shadow:0 0 0 4px var(--accent),0 16px 34px rgba(30,40,25,.18)}100%{box-shadow:none}}
 
 </style>
 
@@ -1106,7 +1112,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "11/12 à 00h15";
+const APP_VERSION = "13/12 à 01h11";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2106,6 +2112,19 @@ function topbar(){
     + '<button class="icon-btn" data-act="reglages">Réglages</button><button class="icon-btn" data-act="switch-me">Changer</button><button class="icon-btn" data-act="logout">Se déconnecter</button></div>';
 }
 
+/* Aller à la fiche, dans sa liste ou son domaine, et la mettre en évidence */
+function gotoItem(id){
+  const it = state.items.find(i => i.id === id); if(!it) return;
+  if(document.querySelector(".sheet")) closeModal();
+  state.focusItem = id;
+  if(it.list && listById(it.list)) go({page:"list", id: it.list}); else go({page:"domain", id: it.cat});
+}
+function focusPendingItem(){
+  const id = state.focusItem; if(!id) return;
+  const card = document.querySelector('#main .card[data-drag="item:'+id+'"]'); if(!card) return;
+  state.focusItem = null;
+  setTimeout(() => { card.scrollIntoView({behavior: "smooth", block: "center"}); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 2200); }, 60);
+}
 function snapshotDrafts(){
   const out = [], ae = document.activeElement;
   document.querySelectorAll("form[data-reply] input, form[data-reply] textarea").forEach(inp => {
@@ -2133,7 +2152,7 @@ function refreshLiveModal(){
 function render(){
   const drafts = snapshotDrafts();
   try{ renderInner(); } finally {
-    refreshLiveModal(); restoreDrafts(drafts);
+    refreshLiveModal(); restoreDrafts(drafts); focusPendingItem();
   }
 }
 function renderInner(){
@@ -2169,7 +2188,7 @@ function showOpenedGift(id){
   const it = state.items.find(i => i.id === id); if(!it) return;
   const c = catById(it.cat);
   openModal('<h2 class="gift-reveal">Ton cadeau ♡</h2><div class="modal-wall opened" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div>'
-    + '<div class="sheet-actions">'+(c ? '<button type="button" class="btn" data-act="open-domain" data-id="'+esc(c.id)+'">Voir dans « '+esc(c.name)+' »</button>' : '')+'<button type="button" class="btn primary" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button></div>');
+    + '<div class="sheet-actions">'+(c ? '<button type="button" class="btn" data-act="goto-item" data-id="'+esc(it.id)+'">Voir dans « '+esc(c.name)+' »</button>' : '')+'<button type="button" class="btn primary" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button></div>');
   hydratePhotos(); markRichOverflow();
 }
 function toWatch(){ return state.items.filter(i => isMedia(i) && i.author !== state.me && !(i.seenBy || []).includes(state.me)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); }
@@ -3037,7 +3056,7 @@ function cardHTML(it, idx, ctx){
   const favNames = (it.favBy||[]).filter(Boolean);
   const where = (ctx === "home" || ctx === "fav") ? (c ? c.name : "") + (l ? " · " + l.name : "") : (l && (ctx === "mood" || ctx === "favg") ? l.name : "");
   const fresh = state.justOpened && state.justOpened.has(it.id);
-  let h = '<article class="card'+(isMot?' mot':'')+(fresh?' revealed':'')+'" style="--c:'+th.accent+';--r:'+rot+'deg" draggable="true" data-drag="item:'+esc(it.id)+'"'
+  let h = '<article class="card'+(isMot?' mot':'')+(fresh?' revealed':'')+((state.richOpen || new Set()).has(it.id) ? ' rich-open' : '')+'" style="--c:'+th.accent+';--r:'+rot+'deg" draggable="true" data-drag="item:'+esc(it.id)+'"'
     + ((ctx === "domain" || ctx === "list") ? ' data-drop="item:'+esc(it.id)+'"' : '') + '>'
     + '<span class="tape" aria-hidden="true"></span>'
     + (where ? '<div class="cat">'+esc(where)+'</div>' : '');
@@ -3051,7 +3070,7 @@ function cardHTML(it, idx, ctx){
   if(it.artist) h += '<p class="artist">'+esc(it.artist)+'</p>';
   if(hasPlatforms) h += mbtns;
   if(isFilmItem(it) && !isWrapped(it)) h += '<div class="links"><button type="button" class="btn small trailer-btn" data-act="trailer" data-id="'+esc(it.id)+'">▶ Bande-annonce</button></div>';
-  if(it.rich) h += '<div class="rich">'+richHTML(it.rich)+'</div><button type="button" class="rich-more" data-act="rich-more">Lire tout</button>';
+  if(it.rich) h += '<div class="rich">'+richHTML(it.rich)+'</div><button type="button" class="rich-more" data-act="rich-more">'+((state.richOpen || new Set()).has(it.id) ? "Replier" : "Lire tout")+'</button>';
   const both = it.why && it.note;
   if(it.why) h += '<div class="notebox why">'+(both || !it.title ? '<span class="nlabel">Pourquoi</span>' : '')+'<p class="note">'+esc(it.why)+'</p></div>';
   if(it.note) h += '<div class="notebox">'+(both ? '<span class="nlabel">Ça m\'a fait penser à toi</span>' : '')+'<p class="note">'+esc(it.note)+'</p></div>';
@@ -3751,7 +3770,7 @@ document.addEventListener("click", e => {
   if(act === "show-item"){
     const it = state.items.find(i => i.id === el.dataset.id); if(!it) return;
     if(el.dataset.replies || el.closest(".notifs, .nlist, .dbubble")) state.openReplies.add("item:" + it.id);
-    openModal('<div class="modal-wall" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div><div class="sheet-actions"><button class="btn" data-act="close">Fermer</button></div>');
+    openModal('<div class="modal-wall" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div><div class="sheet-actions">'+(isWrapped(it) ? '' : '<button class="btn" data-act="goto-item" data-id="'+esc(it.id)+'">Voir à sa place →</button>')+'<button class="btn primary" data-act="close">Fermer</button></div>');
     hydratePhotos(); markRichOverflow();
     if(state.openReplies.has("item:" + it.id)){ const inp = document.querySelector('.sheet .replyform[data-reply="item:'+it.id+'"] input'); if(inp && !IS_MOBILE) inp.focus(); }
     return;
@@ -3808,7 +3827,8 @@ document.addEventListener("click", e => {
   if(act === "tt-check"){ ttCheckModal(); return; }
   if(act === "tt-play"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) playTikTok(it); return; }
   if(act === "change-pw"){ passwordForm(); return; }
-  if(act === "rich-more"){ const card = el.closest(".card"); if(card){ const open = card.classList.toggle("rich-open"); el.textContent = open ? "Replier" : "Lire tout"; } return; }
+  if(act === "rich-more"){ const card = el.closest(".card"); if(card){ const open = card.classList.toggle("rich-open"); el.textContent = open ? "Replier" : "Lire tout"; const id = (card.dataset.drag || "").replace(/^item:/, ""); state.richOpen = state.richOpen || new Set(); open ? state.richOpen.add(id) : state.richOpen.delete(id); } return; }
+  if(act === "goto-item"){ e.preventDefault && e.preventDefault(); gotoItem(el.dataset.id); return; }
   if(act === "intro-toggle"){ state.introOpen = !state.introOpen; if(state.introOpen) markIntroRead(); render(); return; }
   if(act === "intro-edit"){ state.editIntro = true; render(); const i = document.getElementById("i-sub"); if(i) i.focus(); return; }
   if(act === "intro-cancel"){ state.editIntro = false; render(); return; }
