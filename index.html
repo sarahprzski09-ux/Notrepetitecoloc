@@ -1088,6 +1088,18 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .modal-wall .card .dtext,.modal-wall .card .dnote{-webkit-line-clamp:unset;display:block}
 .card.flash{animation:cardFlash 2.2s ease}
 @keyframes cardFlash{0%,60%{box-shadow:0 0 0 4px var(--accent),0 16px 34px rgba(30,40,25,.18)}100%{box-shadow:none}}
+/* Câlins */
+.hug-btn{font-size:1.05rem;padding:3px 12px;transition:transform .15s,background .15s}
+.hug-btn.press{transform:scale(1.35) rotate(-8deg);background:var(--accent);color:#fff}
+.hugfx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;transition:opacity .6s}
+.hugfx.bye{opacity:0}
+.hug-h{position:absolute;bottom:-50px;font-size:var(--s);opacity:0;animation:hugRise var(--t) cubic-bezier(.3,.6,.4,1) var(--d) forwards}
+@keyframes hugRise{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1}50%{transform:translate(var(--x1),-50vh) scale(1) rotate(var(--r))}100%{transform:translate(var(--x2),-110vh) scale(1.1) rotate(calc(var(--r) * -1));opacity:0}}
+.hug-big{position:absolute;left:50%;top:42%;font-size:clamp(90px,22vw,150px);transform:translate(-50%,-50%) scale(0);animation:hugPop 1.8s ease forwards;filter:drop-shadow(0 8px 18px rgba(233,138,165,.6))}
+@keyframes hugPop{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}40%{transform:translate(-50%,-50%) scale(.95)}55%{transform:translate(-50%,-50%) scale(1.08)}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.hug-msg{position:absolute;left:50%;top:60%;transform:translate(-50%,0);background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:10px 18px;font-family:var(--hand);font-size:1.4rem;color:var(--ink);white-space:nowrap;box-shadow:4px 4px 0 var(--accent);animation:hugMsg .5s ease .5s both}
+@keyframes hugMsg{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.hug-big{animation:none;transform:translate(-50%,-50%) scale(1)}}
 
 </style>
 
@@ -1112,7 +1124,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "13/12 à 01h11";
+const APP_VERSION = "13/12 à 18h34";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1583,6 +1595,29 @@ function ratesHTML(it){
   else if(!mineN) h += '<span class="rcmp hint">facultatif</span>';
   return h + '</div>';
 }
+/* ---------- Câlins : pluie de cœurs chez l'autre, à la prochaine ouverture si elle n'est pas là ---------- */
+function checkHugs(){
+  if(state.phase !== "app" || !state.data || document.hidden) return;
+  const read = Math.max(((state.data.hugSeen || {})[state.me]) || 0, +(LS.get(storeKey("hugSeen." + state.me)) || 0));
+  const fresh = (state.data.hugs || []).filter(h => h.by !== state.me && h.at > read);
+  if(!fresh.length || document.querySelector(".hugfx")) return;
+  const last = Math.max(...fresh.map(h => h.at));
+  try{ LS.set(storeKey("hugSeen." + state.me), String(last)); }catch(e){}
+  W.hugSeen(state.me, last).catch(() => {});
+  playHug(fresh[fresh.length - 1].by, fresh.length);
+}
+function playHug(by, n){
+  const fx = document.createElement("div"); fx.className = "hugfx"; fx.setAttribute("aria-hidden", "true");
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const em = ["💗","💖","♥️","💕","🩷","💞"], W0 = innerWidth;
+  let h = '<div class="hug-big">💖</div>';
+  if(!reduce) for(let i = 0; i < Math.min(60, 26 + n * 6); i++){ const sz = 16 + Math.random() * 28; h += '<span class="hug-h" style="left:'+(Math.random() * W0)+'px;--s:'+sz+'px;--t:'+(2.4 + Math.random() * 1.8)+'s;--d:'+(Math.random() * 1.6)+'s;--x1:'+(Math.random() * 70 - 35)+'px;--x2:'+(Math.random() * 90 - 45)+'px;--r:'+(Math.random() * 30 - 15)+'deg">'+em[i % em.length]+'</span>'; }
+  h += '<div class="hug-msg">'+esc(by)+' t\'envoie '+(n > 1 ? n + " câlins" : "un câlin")+' ♡</div>';
+  fx.innerHTML = h; document.body.appendChild(fx);
+  setTimeout(() => fx.classList.add("bye"), 4600); setTimeout(() => fx.remove(), 5200);
+}
+setInterval(checkHugs, 1500);
+document.addEventListener("visibilitychange", () => setTimeout(checkHugs, 400));
 function notifications(){
   const me = state.me, ev = [];
   const norm = x => String(x || "").trim().toLowerCase();
@@ -1785,6 +1820,8 @@ const W = {
   addTop: t => commit(d => { d.tops = [...(d.tops || []), t]; }, "mise à jour"),
   delTop: id => commit(d => { d.tops = (d.tops || []).filter(t => t.id !== id); }, "mise à jour"),
   setTopPicks: (id, who, picks) => commit(d => { const t = (d.tops || []).find(x => x.id === id); if(!t) return; t.picks = {...(t.picks || {}), [who]: picks}; t.pickAt = {...(t.pickAt || {}), [who]: Date.now()}; }, "mise à jour"),
+  hug: h => commit(d => { d.hugs = [...(d.hugs || []), h].slice(-30); }, "mise à jour"),
+  hugSeen: (who, ts) => commit(d => { d.hugSeen = {...(d.hugSeen || {}), [who]: Math.max(ts, (d.hugSeen || {})[who] || 0)}; }, "mise à jour"),
   announce: a => commit(d => { d.announces = [...(d.announces || []), a].slice(-30); }, "mise à jour"),
   readAnnounce: (who, ts) => commit(d => { d.announceRead = {...(d.announceRead || {}), [who]: Math.max(ts, (d.announceRead || {})[who] || 0)}; }, "mise à jour"),
   readNotifs: (who, ts) => commit(d => { d.notifRead = {...(d.notifRead || {}), [who]: Math.max(ts, (d.notifRead || {})[who] || 0)}; }, "notifications lues"),
@@ -2347,7 +2384,7 @@ function renderHomeColoc(){
     + '<div class="doodles">'+DOODLES.map(d => '<span class="doodle doodle-'+esc(d.name)+'" style="'+d.style+'" title="'+esc(d.title||"")+'">'+d.svg+'</span>').join("")+'</div>'
     + '<div class="ctext"><h1 class="ctitle">'+words.map(w => '<span>'+esc(w)+'</span>').join("")+'</h1><span class="cscript">'+esc(s.script || "à deux")+'</span>'
     + introHTML(s)
-    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button><button class="btn small" data-act="settings">Personnaliser</button></div></div>'
+    + '<div class="hero-actions">'+(gifts.length ? '<a class="btn primary" href="#cadeaux" data-act="open-gifts">Ouvrir mes cadeaux →</a>' : '<button class="btn primary" data-act="add">'+PAW+' Ajouter un petit truc</button>')+'<button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button><button class="btn small hug-btn" data-act="hug" aria-label="Envoyer un câlin à '+esc(otherPerson() || "l\'autre")+'" title="Envoyer un câlin">♡</button><button class="btn small" data-act="settings">Personnaliser</button></div></div>'
     + stack + '</header>';
 
   const cats = sortedCats();
@@ -3818,6 +3855,12 @@ document.addEventListener("click", e => {
   if(act === "open-recap"){ openRecap(); return; }
   if(act === "favwho"){ state.favWho = el.dataset.who; render(); return; }
   if(act === "jwho"){ state.jWho = el.dataset.who || null; render(); return; }
+  if(act === "hug"){
+    if(state.lastHug && Date.now() - state.lastHug < 10000){ toast("Ton câlin est en route ♡"); return; }
+    state.lastHug = Date.now(); el.classList.add("press"); setTimeout(() => el.classList.remove("press"), 350);
+    W.hug({id: uid(), by: state.me, at: Date.now()}).then(() => toast("Câlin envoyé à " + (otherPerson() || "l'autre") + " ♡")).catch(() => { state.lastHug = 0; toast("Le câlin n'est pas parti, réessaie."); });
+    return;
+  }
   if(act === "announce"){ e.preventDefault(); announceForm(); return; }
   if(act === "announce-preview-close"){ const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(() => pop.remove(), 250); } if(state.annDraft) announceForm(); return; }
   if(act === "announce-read"){ const last = Math.max(...unreadAnnounces().map(a => a.at), 0); if(last){ try{ LS.set(storeKey("annRead." + state.me), String(last)); }catch(_){} W.readAnnounce(state.me, last).catch(() => {}); } const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(render, 250); } else render(); return; }
@@ -3970,7 +4013,7 @@ function buildGarland(h1){
 const noelOn = () => new Date().getMonth() === 11 && trialOn("noel");
 let garlTimer = null;
 function decorateTitle(){
-  document.querySelectorAll(".ctitle").forEach(h => { if(noelOn()){ h.classList.add("garl-title"); buildGarland(h); } else { h.classList.remove("garl-title"); h.querySelectorAll(".garl-layer").forEach(n => n.remove()); } });
+  document.querySelectorAll(".ctitle").forEach(h => { if(noelOn()){ h.classList.add("garl-title"); try{ buildGarland(h); }catch(e){} } else { h.classList.remove("garl-title"); h.querySelectorAll(".garl-layer").forEach(n => n.remove()); } });
 }
 window.addEventListener("resize", () => { clearTimeout(garlTimer); garlTimer = setTimeout(decorateTitle, 200); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(decorateTitle, 50));
