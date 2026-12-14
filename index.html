@@ -1124,7 +1124,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "13/12 à 20h35";
+const APP_VERSION = "14/12 à 20h28";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1529,7 +1529,7 @@ function syncFromData(){
   state.cats = Array.isArray(d.cats) ? d.cats : [];
   state.lists = Array.isArray(d.lists) ? d.lists : [];
   state.items = Array.isArray(d.items) ? d.items : [];
-  state.notifRead = Math.max((d.notifRead && d.notifRead[state.me]) || 0, +(LS.get(storeKey("notifRead." + state.me)) || 0), state.notifRead || 0);
+  /* (la lecture des notifications est recalculée à chaque fois : voir notifReadTs) */
   registerCustomFonts();
 }
 /* ---------- Petites notifications : ce que l'autre a regardé ou répondu ---------- */
@@ -1618,6 +1618,14 @@ function playHug(by, n){
 }
 setInterval(checkHugs, 1500);
 document.addEventListener("visibilitychange", () => setTimeout(checkHugs, 400));
+/* Jusqu'où les notifications ont été lues : calculé au moment où on en a besoin,
+   une fois qu'on sait qui est connectée (avant, il était calculé trop tôt et repartait de zéro à l'ouverture) */
+function notifReadTs(){
+  if(!state.me) return Infinity;
+  const fromData = ((state.data && state.data.notifRead) || {})[state.me] || 0;
+  const fromDevice = +(LS.get(storeKey("notifRead." + state.me)) || 0);
+  return Math.max(fromData, fromDevice, state.notifReadMem || 0);
+}
 function notifications(){
   const me = state.me, ev = [];
   const norm = x => String(x || "").trim().toLowerCase();
@@ -1669,14 +1677,14 @@ function timeAgo(ts){
   return fmtDate(ts);
 }
 function notifStripHTML(){
-  const unread = notifications().filter(n => n.at > (state.notifRead || 0));
+  const read0 = notifReadTs(), unread = notifications().filter(n => n.at > read0);
   if(!unread.length) return "";
   return '<section class="notifs" aria-label="Du nouveau"><div class="nhead"><h2>Du nouveau <span class="nbadge">'+unread.length+'</span></h2><button type="button" class="btn small" data-act="notifs-read">C\'est vu ♡</button></div>'
     + '<div class="nlist">'+unread.slice(0, 5).map(notifLine).join("")+'</div>'
     + (unread.length > 5 ? '<button type="button" class="nmore" data-act="notifs-all">Voir les '+unread.length+' nouveautés</button>' : '')+'</section>';
 }
 function notifsModal(){
-  const all = notifications().slice(0, 40), read = state.notifRead || 0;
+  const all = notifications().slice(0, 40), read = notifReadTs();
   openModal('<h2>Les nouvelles de la coloc</h2>'
     + (all.length ? '<div class="nlist">'+all.map(n => notifLine(n).replace('class="notif ', 'class="notif '+(n.at > read ? 'new ' : 'old '))).join("")+'</div>' : '<p class="help">Rien pour l\'instant : quand l\'autre coche « Vu » ou répond à quelque chose, ça apparaîtra ici.</p>')
     + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="close">Fermer</button></div>');
@@ -1684,7 +1692,7 @@ function notifsModal(){
 }
 function markNotifsRead(){
   const last = (notifications()[0] || {}).at || 0;
-  if(last > (state.notifRead || 0)){ state.notifRead = last; try{ LS.set(storeKey("notifRead." + state.me), String(last)); }catch(e){} W.readNotifs(state.me, last).catch(() => {}); }
+  if(state.me && last > notifReadTs()){ state.notifReadMem = last; try{ LS.set(storeKey("notifRead." + state.me), String(last)); }catch(e){} W.readNotifs(state.me, last).catch(() => {}); }
 }
 const people = () => (state.settings.people || []).filter(Boolean);
 
@@ -2360,7 +2368,7 @@ function renderHomeColoc(){
   const title = (s.title || DEFAULT_SETTINGS.title).trim();
   const words = title.split(/\s+/);
   const gifts = state.items.filter(isWrapped);
-  const nUnread = notifications().filter(n => n.at > (state.notifRead || 0)).length;
+  const readTs = notifReadTs(), nUnread = notifications().filter(n => n.at > readTs).length;
   const both = people();
   const seenBoth = state.items.filter(i => both.length > 1 && both.every(p => (i.seenBy || []).includes(p))).length;
   const words_n = state.items.reduce((n, i) => n + (i.replies || []).length, 0) + state.lists.reduce((n, l) => n + (l.replies || []).length, 0);
