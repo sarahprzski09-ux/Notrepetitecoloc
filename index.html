@@ -1124,7 +1124,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "14/12 à 20h28";
+const APP_VERSION = "17/12 à 19h49";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1535,12 +1535,14 @@ function syncFromData(){
 /* ---------- Petites notifications : ce que l'autre a regardé ou répondu ---------- */
 const trialOn = k => !((state.settings.trial || {})[k] === false);
 const REACTS = ["♡","😂","😭","🔥","🥹"];
+/* La première réaction est enregistrée sous « ♡ » (pour garder les anciennes) mais s'affiche en vrai cœur */
+const reactLabel = e => e === "♡" ? "❤️" : e;
 function reactsHTML(kind, id, obj, replyId){
   if(!trialOn("reacts")) return "";
   const R = obj.reacts || {};
   const used = REACTS.filter(e => R[e] && Object.keys(R[e]).length);
   const btn = e => { const who = Object.keys(R[e] || {}), mine = who.includes(state.me);
-    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(mine ? "Touche pour retirer ta réaction" + (who.length > 1 ? " (" + who.join(", ") + ")" : "") : who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+e+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
+    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(mine ? "Touche pour retirer ta réaction" + (who.length > 1 ? " (" + who.join(", ") + ")" : "") : who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+reactLabel(e)+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
   if(replyId) return '<span class="reacts mini">'+used.map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
   return '<div class="reacts">'+REACTS.map(btn).join("")+'</div>';
 }
@@ -1580,7 +1582,10 @@ function announceForm(){
 }
 /* ---------- Notes croisées (facultatives) ---------- */
 const STARS = n => "★".repeat(n) + "☆".repeat(5 - n);
+/* Notes croisées : seulement pour la lecture, les films, les séries et la musique */
+const RATE_CAT_RE = /livre|lecture|book|bd|manga|film|cin[ée]|s[ée]rie|musi|album|chanson/i;
 function ratesHTML(it){
+  if(!RATE_CAT_RE.test((catById(it.cat) || {}).name || "")) return "";
   if(!trialOn("rates") || isWrapped(it)) return "";
   const me = state.me, other = otherPerson(), R = it.rates || {}, mineN = R[me] || 0, otherN = other ? R[other] || 0 : 0;
   const iSaw = (it.seenBy || []).includes(me);
@@ -1657,7 +1662,7 @@ function notifLine(n){
     return '<button type="button" class="notif rate-n" data-act="show-item" data-id="'+esc(n.id)+'"><span class="nic" aria-hidden="true">★</span><span class="ntx"><b>'+esc(n.who)+'</b> a noté « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   }
   if(n.type === "react"){
-    return '<button type="button" class="notif react-n" data-act="show-item" data-id="'+esc(n.id)+'"'+(n.onReply ? ' data-replies="1"' : '')+'><span class="nic" aria-hidden="true">'+n.emo+'</span><span class="ntx"><b>'+esc(n.who)+'</b> a réagi '+n.emo+' '+(n.onReply ? 'à ton mot « '+esc(n.onReply.length > 40 ? n.onReply.slice(0, 38) + "…" : n.onReply)+' »' : 'à « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »')+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
+    return '<button type="button" class="notif react-n" data-act="show-item" data-id="'+esc(n.id)+'"'+(n.onReply ? ' data-replies="1"' : '')+'><span class="nic" aria-hidden="true">'+reactLabel(n.emo)+'</span><span class="ntx"><b>'+esc(n.who)+'</b> a réagi '+reactLabel(n.emo)+' '+(n.onReply ? 'à ton mot « '+esc(n.onReply.length > 40 ? n.onReply.slice(0, 38) + "…" : n.onReply)+' »' : 'à « '+esc(n.label.length > 48 ? n.label.slice(0, 46) + "…" : n.label)+' »')+'</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   }
   if(n.type === "new"){
     const target = n.gift ? 'data-act="open-gifts"' : 'data-act="show-item" data-id="'+esc(n.id)+'"';
@@ -3715,7 +3720,7 @@ function reglagesForm(){
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
-    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu »)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
+    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu », lecture, films, séries, musique)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -4130,7 +4135,7 @@ function pushFor(kind, a){
   if(kind === "add") notifyOther({title: me + " t'a laissé un cadeau 🎁", body: "Dans « " + (c ? c.name : "la coloc") + " ». Viens l'ouvrir ♡", tag: "add-" + it.id, url: "./#cadeaux"});
   if(kind === "reply") notifyOther({title: me + " a répondu", body: (it ? "« " + itemLabel(it) + " » : " : "") + shortT(a.text), tag: "rep-" + (it ? it.id : ""), url: "./#notifs"});
   if(kind === "seen" && it && it.author !== me) notifyOther({title: me + " " + (seenWord(c) === "Lu" ? "a lu" : seenWord(c) === "Écouté" ? "a écouté" : "a regardé") + " ✓", body: "« " + itemLabel(it) + " »", tag: "seen-" + it.id, url: "./#notifs"});
-  if(kind === "react" && it) notifyOther({title: me + " a réagi " + a.emo, body: "« " + itemLabel(it) + " »", tag: "react-" + it.id + a.emo, url: "./#notifs"});
+  if(kind === "react" && it) notifyOther({title: me + " a réagi " + reactLabel(a.emo), body: "« " + itemLabel(it) + " »", tag: "react-" + it.id + a.emo, url: "./#notifs"});
 }
 async function enablePush(msgEl){
   const say = t => { if(msgEl) msgEl.textContent = t; };
