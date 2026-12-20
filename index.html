@@ -1103,6 +1103,26 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 @keyframes hugMsg{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.hug-big{animation:none;transform:translate(-50%,-50%) scale(1)}}
 
+
+/* Téléphone : une fiche par ligne, sur toute la largeur, affiche à gauche */
+@media (max-width:520px){
+  html[data-skin="coloc"] .wall{grid-template-columns:1fr;gap:14px}
+  html[data-skin="coloc"] .card:has(> img.poster, > img.photo, > .ttph){grid-template-columns:118px minmax(0,1fr);column-gap:14px;align-items:start}
+  html[data-skin="coloc"] .card:has(> img.poster, > img.photo, > .ttph) > *{grid-column:2}
+  html[data-skin="coloc"] .card:has(> img.poster, > img.photo, > .ttph) > .cat,
+  html[data-skin="coloc"] .card:has(> img.poster, > img.photo, > .ttph) > .tape{grid-column:1 / -1}
+  html[data-skin="coloc"] .card > img.poster,html[data-skin="coloc"] .card > img.photo,html[data-skin="coloc"] .card > .ttph{grid-column:1 !important;grid-row:span 6;width:100%;max-height:none;aspect-ratio:2/3;object-fit:cover;border-radius:12px;align-self:start}
+  html[data-skin="coloc"] .card > img.poster.wide{aspect-ratio:16/10}
+  html[data-skin="coloc"] .card:has(> img.poster, > img.photo, > .ttph) > :is(.notebox,.rich,.rich-more,.moods,.reacts,.rates,footer){grid-column:1 / -1 !important}
+  html[data-skin="coloc"] .card h3{font-size:1.1rem}
+  html[data-skin="coloc"] .card .links .btn{font-size:.68rem;padding:6px 10px}
+}
+/* Photos en grand */
+.card img.photo,.rich img,.polaroid img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(20,24,18,.92);display:grid;place-items:center;padding:16px;animation:lbIn .2s ease;cursor:zoom-out;touch-action:pinch-zoom}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox .lbx{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.9);color:#2f3a2b;font-size:1.5rem;cursor:pointer}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
 </style>
 
 </head>
@@ -1126,7 +1146,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "20/12 à 20h40";
+const APP_VERSION = "21/12 à 00h28";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -4407,6 +4427,23 @@ document.addEventListener("keydown", e => {
   const t = e.target; if(!t || t.tagName !== "TEXTAREA" || !t.closest("form[data-reply]")) return;
   if(e.key === "Enter" && !e.shiftKey && !IS_MOBILE && !e.isComposing){ e.preventDefault(); t.closest("form").requestSubmit ? t.closest("form").requestSubmit() : t.closest("form").dispatchEvent(new Event("submit", {bubbles: true, cancelable: true})); }
 });
+
+/* Toucher une photo l'affiche en grand ; toucher à nouveau (ou Échap) la referme */
+function openLightbox(src, alt){
+  if(!src) return;
+  const lb = document.createElement("div"); lb.className = "lightbox"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photo en grand");
+  lb.innerHTML = '<img alt=""><button type="button" class="lbx" aria-label="Fermer">×</button>';
+  lb.querySelector("img").src = src; lb.querySelector("img").alt = alt || "";
+  const close = () => { lb.remove(); document.removeEventListener("keydown", onKey, true); };
+  const onKey = e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } };
+  lb.addEventListener("click", close); document.addEventListener("keydown", onKey, true);
+  document.body.appendChild(lb); lb.querySelector(".lbx").focus();
+}
+document.addEventListener("click", e => {
+  const img = e.target && e.target.closest && e.target.closest(".card img.photo, .rich img, .modal-wall img.photo");
+  if(!img || img.closest(".redit") || !img.src) return;
+  e.preventDefault(); e.stopPropagation(); openLightbox(img.src, img.alt);
+}, true);
 })();
 
 </script>
