@@ -1,6 +1,40 @@
-/* Notre petite coloc : reçoit les notifications et ouvre l'appli au toucher. Rien n'est mis en cache. */
+/* Notre petite coloc : reçoit les notifications, ouvre l'appli au toucher,
+   et garde une copie de la page et des polices pour ouvrir vite (aucune donnée perso ici : elles sont chiffrées ailleurs). */
+const SHELL = "coloc-shell-v1";
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for(const k of await caches.keys()) if(k.startsWith("coloc-shell-") && k !== SHELL) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener("fetch", e => {
+  const req = e.request, url = new URL(req.url);
+  if(req.method !== "GET" || url.origin !== self.location.origin) return;
+  const isPage = req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname);
+  const isStatic = /\.(woff2?|ttf|otf|png|webmanifest)$/.test(url.pathname);
+  if(!isPage && !isStatic) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(SHELL);
+    const key = isPage ? new URL("./", self.registration.scope).href : req;
+    if(isStatic){
+      const hit = await cache.match(key);
+      if(hit) return hit;
+      const res = await fetch(req); if(res.ok) cache.put(key, res.clone()); return res;
+    }
+    /* La page : d'abord le réseau (pour avoir la dernière version), la copie si le réseau traîne ou manque */
+    const net = fetch(req, {cache: "no-store"}).then(res => { if(res.ok) cache.put(key, res.clone()); return res; });
+    const timeout = new Promise(r => setTimeout(r, 2500));
+    net.catch(() => {});
+    try{
+      const first = await Promise.race([net, timeout]);
+      if(first) return first;
+      const hit = await cache.match(key); if(hit) return hit;
+      return await net;
+    }catch(err){
+      const hit = await cache.match(key); if(hit) return hit;
+      throw err;
+    }
+  })());
+});
 self.addEventListener("push", e => {
   let d = {};
   try{ d = e.data ? e.data.json() : {}; }catch(_){ d = {body: e.data ? e.data.text() : ""}; }

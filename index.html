@@ -1123,6 +1123,137 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .lightbox .lbx{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.9);color:#2f3a2b;font-size:1.5rem;cursor:pointer}
 @keyframes lbIn{from{opacity:0}to{opacity:1}}
+
+/* ===== Barre d'onglets en bas (téléphone) ===== */
+.tabbar{display:none}
+@media (max-width:720px){
+  body.has-tabbar{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  body.has-tabbar .clinks, body.has-tabbar .cnav > .btn[data-act="add"], body.has-tabbar .topbar .icon-btn{display:none !important}
+  body.has-tabbar .backfab, body.has-tabbar .tophome{display:none !important}
+  body.has-tabbar:has(#modalRoot .overlay) .tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
+  .tabbar{transition:transform .25s ease, opacity .2s}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;
+    background:color-mix(in srgb, var(--card,#fff) 88%, transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
+    border:1px solid color-mix(in srgb, var(--deep) 14%, transparent);border-radius:22px;padding:6px 4px;box-shadow:0 10px 30px -12px rgba(40,50,35,.35),0 2px 6px rgba(40,50,35,.08)}
+  .tb{appearance:none;border:0;background:none;font:inherit;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;min-height:52px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s, transform .12s}
+  .tb:active{transform:scale(.92)}
+  .tb .tbi{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:999px;transition:background .2s}
+  .tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tb .tbl{font-size:.66rem;font-weight:800;letter-spacing:.02em;text-transform:lowercase}
+  .tb.on{color:var(--deep)}
+  .tb.on .tbi{background:color-mix(in srgb, var(--accent) 45%, transparent)}
+  .tbb{position:absolute;top:-4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--rose,#ff9ab8);color:#fff;font-size:.62rem;font-weight:900;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--card,#fff)}
+  .tb-add{color:var(--deep)}
+  .tb-add .tbi{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--deep);color:#fff;box-shadow:0 8px 18px -6px color-mix(in srgb, var(--deep) 70%, transparent),0 0 0 5px var(--paper)}
+  .tb-add svg{width:26px;height:26px;stroke-width:2.6}
+  .tb-add:active .tbi{transform:scale(.94)}
+  .sheet.msheet{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+}
+.msheet-t{margin:0 0 12px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mtile{appearance:none;border:1px solid var(--line);background:var(--card,#fff);border-radius:18px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:.8rem;font-weight:800;color:var(--ink);cursor:pointer;min-height:84px;transition:transform .12s, background .15s, border-color .15s}
+.mtile:hover{border-color:color-mix(in srgb, var(--deep) 35%, transparent);background:color-mix(in srgb, var(--accent) 14%, var(--card,#fff))}
+.mtile:active{transform:scale(.95)}
+.mtile .mic{font-size:1.45rem;line-height:1}
+.mfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-size:.85rem;color:var(--muted)}
+.mfoot span{flex:1 1 auto}
+
+/* ===== Ajout simplifié : « Plus d'options » ===== */
+.moreopts{border:1px dashed color-mix(in srgb, var(--deep) 30%, transparent);border-radius:16px;margin:6px 0 4px;background:color-mix(in srgb, var(--accent) 8%, transparent)}
+.moreopts > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;min-height:44px;font-weight:800;color:var(--deep);border-radius:16px;-webkit-tap-highlight-color:transparent}
+.moreopts > summary::-webkit-details-marker{display:none}
+.moreopts > summary::before{content:"";width:9px;height:9px;border-right:2.4px solid currentColor;border-bottom:2.4px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px}
+.moreopts[open] > summary::before{transform:rotate(45deg)}
+.moreopts > summary small{font-weight:600;color:var(--muted);font-size:.78rem}
+.moreopts > summary:hover{background:color-mix(in srgb, var(--accent) 16%, transparent)}
+.moreopts-in{display:grid;gap:14px;padding:4px 14px 14px}
+.sheet.mode-text .moreopts .text-only-i{display:inline}
+.sheet:not(.mode-text) .moreopts .text-only-i{display:none}
+
+/* ===== Filtres + étiquette Nouveau ===== */
+.filterbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.filterbar::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;scroll-snap-align:start;appearance:none;border:1.5px solid color-mix(in srgb, var(--deep) 22%, transparent);background:var(--card,#fff);color:var(--ink);font:inherit;font-size:.82rem;font-weight:800;border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:background .15s, color .15s, border-color .15s, transform .1s;-webkit-tap-highlight-color:transparent}
+.fchip i{font-style:normal;font-size:.7rem;font-weight:900;min-width:20px;height:20px;line-height:20px;border-radius:999px;text-align:center;padding:0 5px;background:color-mix(in srgb, var(--accent) 35%, transparent);color:var(--deep)}
+.fchip:hover{border-color:var(--deep)}
+.fchip:active{transform:scale(.95)}
+.fchip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.fchip.on i{background:rgba(255,255,255,.25);color:#fff}
+.newtag{position:absolute;top:-9px;right:12px;z-index:3;background:var(--rose,#ff9ab8);color:#fff;font-family:var(--hand);font-size:1rem;font-weight:700;line-height:1;padding:5px 10px 6px;border-radius:999px;transform:rotate(4deg);box-shadow:0 3px 8px -3px rgba(200,60,110,.5)}
+@media (prefers-reduced-motion:no-preference){.newtag{animation:newpop .5s cubic-bezier(.3,1.6,.5,1) both}}
+@keyframes newpop{from{transform:scale(.3) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(4deg);opacity:1}}
+
+/* ===== Réglages en onglets ===== */
+.regtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px -4px 14px;padding:4px;position:sticky;top:-21px;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}
+.regtabs::-webkit-scrollbar{display:none}
+.regtab{flex:0 0 auto;appearance:none;border:0;background:transparent;font:inherit;font-size:.85rem;font-weight:800;color:var(--muted);padding:9px 14px;min-height:42px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s,color .15s}
+.regtab:hover{background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--ink)}
+.regtab.on{background:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--deep)}
+.regpane{display:grid;gap:14px}
+.regpane[hidden]{display:none}
+.regpane > h3.subhead.first{margin-top:0}
+
+/* ===== Suite des cartes au défilement ===== */
+.wall-more{display:flex;justify-content:center;gap:8px;padding:28px 0 36px}
+.wall-more span{width:9px;height:9px;border-radius:50%;background:var(--deep);opacity:.35}
+@media (prefers-reduced-motion:no-preference){.wall-more span{animation:wmdot 1s ease-in-out infinite}.wall-more span:nth-child(2){animation-delay:.15s}.wall-more span:nth-child(3){animation-delay:.3s}}
+@keyframes wmdot{50%{opacity:1;transform:translateY(-5px)}}
+
+/* ===== Réactions : emoji au choix ===== */
+.react.pickbtn{opacity:.7;border-style:dashed;padding:4px 7px;color:var(--deep)}
+.react.pickbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.reacts.mini .react.pickbtn svg{width:14px;height:14px}
+.react.pickbtn:hover{opacity:1;border-color:var(--deep)}
+.emoji-overlay{position:fixed;inset:0;z-index:200;background:rgba(40,45,35,.28);display:flex;align-items:flex-end;justify-content:center;animation:epfade .15s ease-out}
+@media (min-width:640px){.emoji-overlay{align-items:center;padding:20px}}
+.emoji-pop{width:100%;max-width:420px;max-height:min(72vh,560px);display:flex;flex-direction:column;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);padding:12px 12px calc(10px + env(safe-area-inset-bottom,0px));animation:epup .22s cubic-bezier(.2,.9,.3,1.1)}
+@media (min-width:640px){.emoji-pop{border-radius:24px}}
+@keyframes epfade{from{opacity:0}}
+@keyframes epup{from{transform:translateY(40px);opacity:0}}
+.ep-head,.ep-tabs,.ep-hint{flex-shrink:0}
+.ep-head{display:flex;gap:8px;align-items:center}
+.ep-input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);min-height:44px}
+.ep-input:focus{outline:none;border-color:var(--deep);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent)}
+.ep-ok{appearance:none;border:0;border-radius:999px;background:var(--deep);color:#fff;font:inherit;font-weight:800;padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.ep-ok:disabled{opacity:.35;cursor:default}
+.ep-x{appearance:none;border:0;background:none;font-size:1.6rem;line-height:1;width:40px;height:44px;cursor:pointer;color:var(--muted)}
+.ep-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ep-tabs::-webkit-scrollbar{display:none}
+.ep-tab{flex:1 0 auto;appearance:none;border:0;background:none;font-size:1.25rem;padding:6px 8px;border-radius:12px;cursor:pointer;opacity:.5;transition:opacity .15s, background .15s}
+.ep-tab.on{opacity:1;background:color-mix(in srgb, var(--accent) 35%, transparent)}
+.ep-body{overflow-y:auto;flex:1;overscroll-behavior:contain;padding:2px}
+.ep-body h4{margin:10px 4px 4px;font-size:.72rem;letter-spacing:.06em;text-transform:lowercase;color:var(--muted);font-weight:800}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+.ep-e{appearance:none;border:0;background:none;font-size:1.6rem;line-height:1;height:46px;border-radius:12px;cursor:pointer;transition:transform .1s, background .1s;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.ep-e:hover{background:color-mix(in srgb, var(--accent) 25%, transparent)}
+.ep-e:active{transform:scale(1.25)}
+.ep-hint{margin:6px 4px 0;font-size:.75rem;color:var(--muted)}
+
+/* ===== Boutons modernisés (garde l'esthétique : pilule, majuscules douces, sauge) ===== */
+button, .btn, a, [role="button"], summary, label.check, .seenbox{-webkit-tap-highlight-color:transparent}
+:is(button, .btn, a, summary, [role="button"], input, select, textarea):focus-visible{outline:3px solid color-mix(in srgb, var(--deep) 55%, transparent);outline-offset:2px}
+html[data-skin="coloc"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;line-height:1.15;
+  background:var(--card,#fff);color:var(--ink);border:1.5px solid color-mix(in srgb, var(--deep) 16%, transparent);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 2px 8px -3px rgba(40,50,35,.18);
+  transition:transform .14s cubic-bezier(.3,1.4,.5,1), box-shadow .18s, background .18s, border-color .18s, color .18s}
+html[data-skin="coloc"] .btn.small{min-height:36px;gap:6px}
+html[data-skin="coloc"] .btn:hover{transform:translateY(-1.5px);border-color:color-mix(in srgb, var(--deep) 35%, transparent);box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 18px -8px rgba(40,50,35,.35)}
+html[data-skin="coloc"] .btn:active{transform:translateY(0) scale(.96);box-shadow:0 1px 4px -2px rgba(40,50,35,.3);transition-duration:.06s}
+html[data-skin="coloc"] .btn.primary{background:var(--deep);color:#fff;border-color:transparent;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 60%);
+  box-shadow:0 1px 0 rgba(255,255,255,.22) inset, 0 6px 16px -6px color-mix(in srgb, var(--deep) 75%, transparent)}
+html[data-skin="coloc"] .btn.primary:hover{box-shadow:0 1px 0 rgba(255,255,255,.22) inset, 0 10px 22px -8px color-mix(in srgb, var(--deep) 85%, transparent)}
+html[data-skin="coloc"] .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;min-height:40px}
+html[data-skin="coloc"] .btn.ghost:hover{background:color-mix(in srgb, var(--accent) 18%, transparent);transform:none}
+html[data-skin="coloc"] .btn:disabled, html[data-skin="coloc"] .btn[aria-disabled="true"]{opacity:.45;transform:none;cursor:default;box-shadow:none}
+html[data-skin="coloc"] .icon-btn{min-height:36px;padding:6px 10px;border-radius:12px;transition:background .15s, transform .1s}
+html[data-skin="coloc"] .icon-btn:hover{background:color-mix(in srgb, var(--accent) 22%, transparent)}
+html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
+.react{transition:transform .12s cubic-bezier(.3,1.6,.5,1), opacity .15s, background .15s, border-color .15s}
+.react:active{transform:scale(1.18)}
+@media (pointer:coarse){ .reacts:not(.mini) .react{min-height:36px;padding:5px 10px} }
+.sheet-actions{gap:10px}
+@media (prefers-reduced-motion:reduce){ html[data-skin="coloc"] .btn, .react, .tb, .fchip, .mtile{transition:none !important} }
 </style>
 
 </head>
@@ -1146,7 +1277,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "21/12 à 00h28";
+const APP_VERSION = "21/12 à 00h50";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1558,16 +1689,69 @@ function syncFromData(){
 const trialOn = k => !((state.settings.trial || {})[k] === false);
 const REACTS = ["♡","😂","😭","🔥","🥹"];
 /* La première réaction est enregistrée sous « ♡ » (pour garder les anciennes) mais s'affiche en vrai cœur */
-const reactLabel = e => e === "♡" ? "❤️" : e;
+const reactLabel = e => e === "♡" ? "❤️" : esc(e);
 function reactsHTML(kind, id, obj, replyId){
   if(!trialOn("reacts")) return "";
   const R = obj.reacts || {};
   const used = REACTS.filter(e => R[e] && Object.keys(R[e]).length);
+  const custom = Object.keys(R).filter(e => !REACTS.includes(e) && Object.keys(R[e] || {}).length).sort((a, b) => Math.min(...Object.values(R[a])) - Math.min(...Object.values(R[b])));
+  const pick = '<button type="button" class="react pickbtn" data-act="react-pick" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' aria-label="Choisir un autre emoji" title="Choisir un autre emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="8"/><path d="M8 14.2c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5"/><path d="M8.6 9.6h.01M13.4 9.6h.01"/><path d="M19.5 2.5v5M17 5h5"/></svg></button>';
   const btn = e => { const who = Object.keys(R[e] || {}), mine = who.includes(state.me);
-    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+e+'" title="'+esc(mine ? "Touche pour retirer ta réaction" + (who.length > 1 ? " (" + who.join(", ") + ")" : "") : who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+reactLabel(e)+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
-  if(replyId) return '<span class="reacts mini">'+used.map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
-  return '<div class="reacts">'+REACTS.map(btn).join("")+'</div>';
+    return '<button type="button" class="react'+(mine ? ' mine' : '')+(who.length ? ' on' : '')+'" data-act="react" data-kind="'+kind+'" data-id="'+esc(id)+'"'+(replyId ? ' data-rid="'+esc(replyId)+'"' : '')+' data-e="'+esc(e)+'" title="'+esc(mine ? "Touche pour retirer ta réaction" + (who.length > 1 ? " (" + who.join(", ") + ")" : "") : who.length ? who.join(", ") : "Réagir")+'" aria-pressed="'+mine+'">'+reactLabel(e)+(who.length ? '<b>'+who.length+'</b>' : '')+'</button>'; };
+  if(replyId) return '<span class="reacts mini">'+used.concat(custom).map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+pick+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
+  return '<div class="reacts">'+REACTS.concat(custom).map(btn).join("")+pick+'</div>';
 }
+/* ---------- Sélecteur d'emoji pour les réactions ---------- */
+const EMOJI_SETS = [
+  ["🕘", "Récents", null],
+  ["😊", "Visages", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤗 🤭 🫢 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 😌 😔 😪 😴 😷 🤒 🥴 😵‍💫 🤯 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 💀 🤡 👻 👽 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾"],
+  ["💖", "Cœurs", "❤️ 🩷 🧡 💛 💚 🩵 💙 💜 🤎 🖤 🩶 🤍 💖 💗 💓 💞 💕 💘 💝 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 💌 💋 🫶 😻 🥰 😍 💐 🌹"],
+  ["👏", "Gestes", "👍 👎 👏 🙌 🫶 🤲 🙏 🤝 ✌️ 🤞 🫰 🤟 🤘 👌 🤌 👋 🤙 💪 🫡 👀 🫣 🙈 🙉 🙊 💁‍♀️ 🙆‍♀️ 🙅‍♀️ 🤷‍♀️ 🤦‍♀️ 💃 🕺 👯‍♀️"],
+  ["🐱", "Animaux", "🐱 🐈 🐈‍⬛ 🐶 🐰 🐻 🐼 🐨 🦊 🐸 🐷 🐮 🐯 🦁 🐵 🐧 🐥 🦆 🦉 🦋 🐝 🐞 🐢 🐙 🦄 🐳 🐬 🦭 🦔 🐾 🌸 🌷 🌻 🌼 🍀 🌿 🌵 🍄 🌈 ☀️ 🌙 ⭐ ✨ ❄️ ☃️ 🔥 🌊"],
+  ["🍰", "Miam", "🍕 🍔 🍟 🌮 🍣 🍜 🍝 🥐 🥖 🧀 🥗 🍿 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍦 🍓 🍒 🍑 🥭 🍉 🍋 🍎 🥑 ☕ 🍵 🧋 🍷 🥂 🍾 🍹 🍺"],
+  ["🎬", "Loisirs", "🎬 🎥 📺 🍿 🎞️ 🎭 🎤 🎧 🎵 🎶 🎹 🎸 🥁 🎻 📚 📖 🔖 ✍️ 🎨 🖌️ 🧶 🎮 🕹️ 🎲 🧩 ⚽ 🏀 🎾 🧘‍♀️ 🚴‍♀️ 🏊‍♀️ ✈️ 🧳 🏖️ 🏔️ 🗺️ 🇮🇹 🇫🇷"],
+  ["🎁", "Objets", "🎁 🎀 🎉 🎊 🎈 🪅 🕯️ 💡 📸 📷 📱 💻 ⏰ 🛋️ 🛏️ 🧸 🪴 🧦 👗 👠 💄 💅 👑 💎 🔮 🪄 📝 📌 📎 ✂️ 🗝️ 🔑"],
+  ["💯", "Symboles", "💯 ✅ ❌ ❓ ❗ ‼️ ⁉️ 💤 💢 💥 💫 💦 💨 🕳️ 💬 💭 🗯️ ♾️ ⚡ ☁️ 🆒 🆕 🆗 🔝 🔜 ⏳ 🎯 🏆 🥇 🌟"]
+];
+function emojiRecents(){ try{ return JSON.parse(LS.get(storeKey("emojiRecent")) || "[]").slice(0, 24); }catch(e){ return []; } }
+function pushEmojiRecent(e){ const r = [e, ...emojiRecents().filter(x => x !== e)].slice(0, 24); try{ LS.set(storeKey("emojiRecent"), JSON.stringify(r)); }catch(_){} }
+/* Garde le premier vrai emoji de ce qu'on a tapé (ou rien) */
+function firstEmoji(txt){
+  txt = String(txt || "").trim(); if(!txt) return "";
+  const parts = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter("fr", {granularity: "grapheme"}).segment(txt)].map(x => x.segment) : Array.from(txt);
+  const g = parts.find(p => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(p));
+  return g && g.length <= 16 ? g : "";
+}
+function emojiPicker(onPick){
+  closeEmojiPicker();
+  const rec = emojiRecents();
+  const sets = EMOJI_SETS.map(([ic, name, list]) => [ic, name, list === null ? rec : list.split(" ")]).filter(([, , l]) => l.length);
+  const pop = document.createElement("div"); pop.id = "emojiPop"; pop.className = "emoji-overlay";
+  pop.innerHTML = '<div class="emoji-pop" role="dialog" aria-modal="true" aria-label="Choisir un emoji">'
+    + '<div class="ep-head"><input type="text" class="ep-input" inputmode="text" maxlength="40" placeholder="Tape ou colle n\'importe quel emoji…" aria-label="Emoji au choix"><button type="button" class="ep-ok" disabled>OK</button><button type="button" class="ep-x" aria-label="Fermer">×</button></div>'
+    + '<div class="ep-tabs" role="tablist">'+sets.map(([ic, name], i) => '<button type="button" class="ep-tab'+(i === 0 ? ' on' : '')+'" data-i="'+i+'" title="'+esc(name)+'" aria-label="'+esc(name)+'">'+ic+'</button>').join("")+'</div>'
+    + '<div class="ep-body">'+sets.map(([ic, name, l], i) => '<section data-i="'+i+'"><h4>'+esc(name)+'</h4><div class="ep-grid">'+l.map(e => '<button type="button" class="ep-e" data-e="'+esc(e)+'">'+esc(e)+'</button>').join("")+'</div></section>').join("")+'</div>'
+    + '<p class="ep-hint">Astuce : sur le clavier, la touche 😊 donne accès à tous les emojis.</p></div>';
+  document.body.appendChild(pop);
+  const inp = pop.querySelector(".ep-input"), ok = pop.querySelector(".ep-ok"), body = pop.querySelector(".ep-body");
+  const done = e => { if(!e) return; pushEmojiRecent(e); closeEmojiPicker(); onPick(e); };
+  inp.addEventListener("input", () => { const e = firstEmoji(inp.value); ok.disabled = !e; ok.textContent = e ? e + " OK" : "OK"; });
+  inp.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); done(firstEmoji(inp.value)); } });
+  ok.addEventListener("click", () => done(firstEmoji(inp.value)));
+  pop.addEventListener("click", ev => {
+    if(ev.target === pop || ev.target.closest(".ep-x")){ closeEmojiPicker(); return; }
+    const b = ev.target.closest(".ep-e"); if(b){ done(b.dataset.e); return; }
+    const t = ev.target.closest(".ep-tab"); if(t){ const sec = body.querySelector('section[data-i="'+t.dataset.i+'"]'); if(sec) body.scrollTo({top: sec.offsetTop - body.offsetTop, behavior: "smooth"}); }
+  });
+  body.addEventListener("scroll", () => {
+    let cur = 0; body.querySelectorAll("section").forEach(sec => { if(sec.offsetTop - body.offsetTop - 30 <= body.scrollTop) cur = +sec.dataset.i; });
+    pop.querySelectorAll(".ep-tab").forEach(t => t.classList.toggle("on", +t.dataset.i === cur));
+  }, {passive: true});
+  document.addEventListener("keydown", emojiEsc);
+  if(matchMedia("(pointer:fine)").matches) inp.focus();
+}
+function emojiEsc(e){ if(e.key === "Escape") closeEmojiPicker(); }
+function closeEmojiPicker(){ const p = document.getElementById("emojiPop"); if(p) p.remove(); document.removeEventListener("keydown", emojiEsc); }
 /* ---------- Annonces : un petit mot « il y a du nouveau » qui s'affiche chez l'autre ---------- */
 function unreadAnnounces(){
   const read = Math.max(((state.data && state.data.announceRead) || {})[state.me] || 0, +(LS.get(storeKey("annRead." + state.me)) || 0));
@@ -1739,6 +1923,7 @@ async function loadServer(useEtag, force){
   }
   state.data = data;
   state.sha = f.sha; state.etag = f.etag;
+  IDB.set(cacheKey("data"), {bytes: f.bytes, sha: f.sha, etag: f.etag || null});
   return true;
 }
 function commit(mut, msg){
@@ -1757,7 +1942,9 @@ async function pump(){
     for(let attempt = 0; attempt < 5 && !ok; attempt++){
       try{
         state.data.rev = (state.data.rev || 0) + 1;
-        state.sha = await putFile(state.repo, state.token, DATA_PATH, await encryptJSON(state.key, state.data), state.sha, "mise à jour");
+        const enc = await encryptJSON(state.key, state.data);
+        state.sha = await putFile(state.repo, state.token, DATA_PATH, enc, state.sha, "mise à jour");
+        IDB.set(cacheKey("data"), {bytes: enc, sha: state.sha, etag: null});
         try{ LS.set(storeKey("rev"), String(state.data.rev)); }catch(_){}
         state.etag = null; ok = true;
       }catch(e){
@@ -1890,7 +2077,7 @@ async function uploadPhoto(file){
   const id = uid();
   let lastErr;
   for(let i = 0; i < 3; i++){
-    try{ await putFile(state.repo, state.token, "photos/"+id+".enc", await encryptBytes(state.key, bytes), null, "photo"); lastErr = null; break; }
+    try{ const enc = await encryptBytes(state.key, bytes); await putFile(state.repo, state.token, "photos/"+id+".enc", enc, null, "photo"); IDB.set(cacheKey("ph:"+id), enc); lastErr = null; break; }
     catch(e){ lastErr = e; if(e.status === 401 || e.status === 403) break; await new Promise(r => setTimeout(r, 900 * (i + 1))); }
   }
   if(lastErr) throw lastErr;
@@ -1924,9 +2111,10 @@ function hydratePhotos(){
     if(state.photoLoading.has(id)) return;
     state.photoLoading.add(id);
     try{
-      const f = await getFile(state.repo, state.token, "photos/"+id+".enc");
-      if(f.status === 200){
-        const bytes = await decryptAny(f.bytes);
+      let enc = await IDB.get(cacheKey("ph:"+id));
+      if(!enc){ const f = await getFile(state.repo, state.token, "photos/"+id+".enc"); if(f.status === 200){ enc = f.bytes; IDB.set(cacheKey("ph:"+id), enc); } }
+      if(enc){
+        const bytes = await decryptAny(enc);
         state.photos.set(id, URL.createObjectURL(new Blob([bytes], {type:"image/jpeg"})));
         document.querySelectorAll('img[data-photo="'+CSS.escape(id)+'"]').forEach(n => n.src = state.photos.get(id));
       }
@@ -1979,13 +2167,73 @@ function renderGate(){
 const gateMsg = (t) => { const m = $("#g-msg"); if(m) m.textContent = t; };
 const gateBusy = (on, label) => { const b = $("#g-go"); if(b){ b.disabled = on; if(label) b.textContent = label; } };
 
+/* ---------- Copie locale (chiffrée) pour ouvrir instantanément ---------- */
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    if(!self.indexedDB) return rej(new Error("idb"));
+    const r = indexedDB.open("coin-cache", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction("kv", mode), rq = fn(t.objectStore("kv"));
+    t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+  return {
+    get: k => tx("readonly", s => s.get(k)).catch(() => undefined),
+    set: (k, v) => tx("readwrite", s => s.put(v, k)).catch(() => {}),
+    clear: () => tx("readwrite", s => s.clear()).catch(() => {})
+  };
+})();
+const cacheKey = k => state.repo.owner+"/"+state.repo.repo+":"+k;
 async function fetchConfig(){
   const res = await gh(state.repo, null, "/contents/"+CONFIG_PATH+"?ref="+DATA_BRANCH);
   if(res.status === 404) return null;
   if(!res.ok) throw new GhError(res.status);
   const j = await res.json();
   state.configSha = j.sha;
-  return JSON.parse(TD.decode(unb64(j.content)));
+  const cfg = JSON.parse(TD.decode(unb64(j.content)));
+  try{ LS.set(storeKey("cfg"), JSON.stringify({sha: j.sha, cfg})); }catch(e){}
+  return cfg;
+}
+/* Ouvre tout de suite avec la dernière copie (chiffrée) gardée sur l'appareil, puis met à jour en arrière-plan */
+async function fastOpen(savedKey){
+  try{
+    const cc = JSON.parse(LS.get(storeKey("cfg")) || "null"); if(!cc || !cc.cfg) return false;
+    const saved = LS.get(storeKey("me")); if(!saved) return false;
+    const cached = await IDB.get(cacheKey("data")); if(!cached || !cached.bytes) return false;
+    const key = await crypto.subtle.importKey("raw", unb64(savedKey), {name:"AES-GCM"}, true, ["encrypt","decrypt"]);
+    const data = await decryptJSON(key, cached.bytes);
+    state.config = cc.cfg; state.configSha = cc.sha;
+    await unlock(key);
+    state.data = data; state.sha = cached.sha || null; state.etag = cached.etag || null;
+    syncFromData();
+    if(!people().includes(saved)){ state.data = null; return false; }
+    state.me = saved; state.fromCache = true;
+    state.phase = "app"; state.route = parseHash(); render();
+    refreshAfterFastOpen(cc.sha);
+    return true;
+  }catch(e){ state.data = null; state.key = null; state.token = null; return false; }
+}
+async function refreshAfterFastOpen(oldSha){
+  try{
+    const cfg = await fetchConfig();
+    if(!cfg){ location.reload(); return; }
+    if(state.configSha !== oldSha){
+      state.config = cfg;
+      try{ await unlock(state.key); }
+      catch(e){ LS.del(storeKey("key")); state.key = null; state.token = null; state.data = null; state.phase = "login"; state.gateNote = "Le mot de passe a changé : entre le nouveau."; renderGate(); return; }
+    }
+    const changed = await loadServer(true);
+    state.fromCache = false; state.syncError = false;
+    if(changed){ syncFromData(); renderWhenFree(); }
+  }catch(e){
+    if(e && e.status === 401){ state.phase = "renew"; renderGate(); return; }
+    if(await checkKeyChanged(e)) return;
+    state.syncError = true;
+  }
+  state.lastSync = Date.now(); renderSync();
 }
 async function unlock(key){
   const token = TD.decode(await decryptBytes(key, unb64(state.config.token)));
@@ -2008,6 +2256,7 @@ const storeKey = k => "coin."+state.repo.owner+"/"+state.repo.repo+"."+k;
 async function boot(){
   state.repo = detectRepo();
   if(!state.repo){ state.phase = "norepo"; renderGate(); return; }
+  { const sk = LS.get(storeKey("key")); if(sk && await fastOpen(sk)) return; }
   renderGate();
   try{ state.config = await fetchConfig(); }
   catch(e){ state.phase = "error"; state.errorMsg = e.status === 404 ? "Dépôt introuvable : vérifie qu'il est public." : "GitHub ne répond pas. Vérifie ta connexion."; renderGate(); return; }
@@ -2163,7 +2412,7 @@ function parseHash(){
   return {page:"home"};
 }
 function go(route){
-  state.route = route; state.mood = null;
+  state.route = route; state.mood = null; state.filter = null;
   const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : route.page === "tops" ? "tops" : "";
   if(("#"+h) !== location.hash){
     if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search);
@@ -2197,7 +2446,7 @@ function applyPageTheme(th, pattern){
 }
 function renderSync(){
   const el = $("#sync"); if(!el) return;
-  el.textContent = state.busy || state.pending.length ? "Enregistrement…" : state.syncError ? "Hors ligne, nouvel essai bientôt" : "À jour";
+  el.textContent = state.busy || state.pending.length ? "Enregistrement…" : state.syncError ? "Hors ligne, nouvel essai bientôt" : state.fromCache ? "Mise à jour…" : "À jour";
   el.dataset.state = state.busy || state.pending.length ? "busy" : state.syncError ? "err" : "ok";
 }
 function topbar(){
@@ -2238,7 +2487,8 @@ function restoreDrafts(list){
     if(d.focus){ inp.focus(); try{ inp.setSelectionRange(d.s, d.e); }catch(e){} }
   });
 }
-function refreshLiveModal(){
+function refreshLiveModal(){ refreshLiveModal0(); setupWallMore(); }
+function refreshLiveModal0(){
   const mw = document.querySelector(".sheet .modal-wall[data-live]"); if(!mw) return;
   const it = state.items.find(i => i.id === mw.dataset.live);
   if(!it){ return; }
@@ -2250,8 +2500,46 @@ function render(){
     refreshLiveModal(); restoreDrafts(drafts); focusPendingItem();
   }
 }
+/* ---------- Barre d'onglets en bas (téléphone) ---------- */
+const TB_IC = {
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M2.5 9h19M12 9v11"/><path d="M12 9C9 9 7 7.5 7.6 6c.7-1.6 3.2-1 4.4 3 1.2-4 3.7-4.6 4.4-3 .6 1.5-1.4 3-4.4 3z"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+function renderTabbar(){
+  let tb = document.getElementById("tabbar");
+  if(state.phase !== "app"){ if(tb) tb.remove(); document.body.classList.remove("has-tabbar"); return; }
+  if(!tb){ tb = document.createElement("nav"); tb.id = "tabbar"; tb.className = "tabbar"; tb.setAttribute("aria-label", "Navigation"); document.body.appendChild(tb); }
+  document.body.classList.add("has-tabbar");
+  const pg = state.route.page, gifts = state.items.filter(isWrapped).length;
+  const readTs = notifReadTs(), nUn = notifications().filter(n => n.at > readTs).length + unreadAnnounces().length;
+  const b = (act, ic, label, on, badge) => '<button type="button" class="tb'+(on ? ' on' : '')+'" data-act="'+act+'"'+(on ? ' aria-current="page"' : '')+'><span class="tbi">'+ic+(badge ? '<b class="tbb">'+(badge > 9 ? "9+" : badge)+'</b>' : '')+'</span><span class="tbl">'+label+'</span></button>';
+  tb.innerHTML = b("home", TB_IC.home, "Accueil", pg === "home")
+    + b("open-gifts", TB_IC.gift, "Cadeaux", pg === "gifts", gifts)
+    + '<button type="button" class="tb tb-add" data-act="add" aria-label="Ajouter"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tbl">Ajouter</span></button>'
+    + b("notifs-all", TB_IC.bell, "Nouveau", false, nUn)
+    + b("more-menu", TB_IC.more, "Plus", ["fav","watch","journal","tops","search"].includes(pg));
+}
+function moreMenu(){
+  const tile = (act, ic, label, extra) => '<button type="button" class="mtile" data-act="'+act+'"'+(extra || '')+'><span class="mic">'+ic+'</span><span>'+label+'</span></button>';
+  openModal('<h2 class="msheet-t">Plus</h2><div class="mgrid">'
+    + tile("open-domains-list", "🗂️", "Domaines")
+    + tile("open-watch", "🍿", "À regarder")
+    + tile("open-fav", "♥", "Favoris")
+    + (trialOn("search") ? tile("open-search", "🔍", "Rechercher") : '')
+    + (trialOn("journal") ? tile("open-journal", "📖", "Journal") : '')
+    + (trialOn("tops") ? tile("open-tops", "🏆", "Tops") : '')
+    + tile("announce", "📣", "Annoncer")
+    + tile("hug", "💖", "Câlin")
+    + tile("reglages", "⚙️", "Réglages")
+    + tile("settings", "✏️", "Personnaliser")
+    + '</div><div class="mfoot"><span>Connectée : <b>'+esc(state.me || "")+'</b></span><button type="button" class="btn small ghost" data-act="switch-me">Changer</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter</button></div>',
+  sheet => sheet.classList.add("msheet"));
+}
 function renderInner(){
   if(state.phase !== "app") return;
+  state.walls = {};
   try{ const s = state.settings, look = JSON.stringify({title: s.title, script: s.script, skin: s.skin, colors: s.colors, fontDisplay: s.fontDisplay, fontBody: s.fontBody, fontHand: s.fontHand, fontScale: s.fontScale}); if(LS.get("coin.look") !== look) LS.set("coin.look", look); }catch(e){}
   if(!state.previewLook) applyAppearance(state.settings);
   document.title = state.settings.title || DEFAULT_SETTINGS.title;
@@ -2271,7 +2559,7 @@ function renderInner(){
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
-  renderMovebar(); renderSync(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow();
+  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow();
   document.querySelectorAll(".week").forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
@@ -3019,6 +3307,38 @@ function letterHTML(s){
     + '</section>';
 }
 
+/* ---------- Filtres des domaines + « Nouveau » ---------- */
+let _prevVisit = null;
+function prevVisit(){
+  if(_prevVisit === null){
+    const k = storeKey("lastVisit"); _prevVisit = +LS.get(k) || Date.now(); LS.set(k, String(Date.now()));
+    const bump = () => { try{ LS.set(k, String(Date.now())); }catch(e){} };
+    addEventListener("pagehide", bump); document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") bump(); });
+  }
+  return _prevVisit;
+}
+const isNewForMe = it => !!(it.author && it.author !== state.me && (it.createdAt || 0) > prevVisit() && !isWrapped(it));
+const avgRate = it => { const v = Object.values(it.rates || {}).filter(n => n > 0); return v.length ? v.reduce((a,b) => a+b, 0) / v.length : 0; };
+function applyFilter(items){
+  const f = state.filter, me = state.me, other = otherPerson();
+  if(!f) return items;
+  if(f === "unseen") return items.filter(i => i.author !== me && !(i.seenBy || []).includes(me));
+  if(f === "other") return items.filter(i => other && i.author === other);
+  if(f === "fav") return items.filter(i => (i.favBy || []).includes(me));
+  if(f === "new") return items.filter(isNewForMe);
+  if(f === "top") return items.filter(i => avgRate(i) > 0).sort((a,b) => avgRate(b) - avgRate(a) || itemKey(a) - itemKey(b));
+  return items;
+}
+function filterbarHTML(pool){
+  const other = otherPerson(), me = state.me, cnt = f => { const o = state.filter; state.filter = f; const n = applyFilter(pool).length; state.filter = o; return n; };
+  const opts = [["", "Tout"], ["new", "✨ Nouveau"], ["unseen", "Pas encore vu"], ["other", "De "+(other || "l'autre")], ["fav", "Mes ♥"], ["top", "★ Mieux notés"]];
+  const chips = opts.map(([f, label]) => {
+    const n = f ? cnt(f) : pool.length;
+    if(f && !n && state.filter !== f) return "";
+    return '<button type="button" class="fchip'+((state.filter || "") === f ? ' on' : '')+'" data-act="filter" data-f="'+f+'" aria-pressed="'+((state.filter || "") === f)+'">'+esc(label)+(f ? '<i>'+n+'</i>' : '')+'</button>';
+  }).join("");
+  return pool.length > 1 ? '<div class="filterbar" role="toolbar" aria-label="Filtrer">'+chips+'</div>' : '';
+}
 function moodbarHTML(pool){
   pool = pool.filter(i => !isWrapped(i));
   const used = new Set(); pool.forEach(i => (i.moods||[]).forEach(m => used.add(m)));
@@ -3043,10 +3363,11 @@ function renderDomain(c){
     + '</header>';
   const all = state.items.filter(i => i.cat === c.id);
   const lists = listsOf(c.id);
-  let h = moodbarHTML(all);
-  if(state.mood){
-    const f = all.filter(i => (i.moods||[]).includes(state.mood)).sort((a,b)=>itemKey(a)-itemKey(b));
-    h += f.length ? wallHTML(f, "mood") : emptyHTML("Rien avec ce mood", "Essaie un autre mood.");
+  let h = filterbarHTML(all) + moodbarHTML(all);
+  if(state.mood || state.filter){
+    let f = all.filter(i => !state.mood || (i.moods||[]).includes(state.mood)).sort((a,b)=>itemKey(a)-itemKey(b));
+    f = applyFilter(f);
+    h += f.length ? wallHTML(f, "mood") : emptyHTML(state.mood ? "Rien avec ce mood" : "Rien ici", state.mood ? "Essaie un autre mood." : "Essaie un autre filtre.");
     $("#main").innerHTML = h; return;
   }
   h += '<h2 class="section">'+esc(word)+(lists.length ? ' <small>'+lists.length+'</small>' : '')+'</h2><div class="shelf">';
@@ -3076,10 +3397,11 @@ function renderList(l){
     + '<div class="hero-actions"><button class="btn primary" data-act="add">'+PAW+' Ajouter ici</button><button class="btn small" data-act="edit-list" data-id="'+esc(l.id)+'">Modifier la '+esc(listWordOne(c))+'</button></div>'
     + '<div class="listreplies">'+repliesHTML("list", l)+'</div>'
     + '</header>';
-  let h = moodbarHTML(items);
+  let h = filterbarHTML(items) + moodbarHTML(items);
   let shown = items.sort((a,b)=>itemKey(a)-itemKey(b));
   if(state.mood) shown = shown.filter(i => (i.moods||[]).includes(state.mood));
-  h += shown.length ? wallHTML(shown, state.mood ? "mood" : "list") : emptyHTML("Encore vide", "Ajoute un titre ici, ou glisse-en un depuis « Pas encore rangés ».");
+  shown = applyFilter(shown);
+  h += shown.length ? wallHTML(shown, (state.mood || state.filter) ? "mood" : "list") : emptyHTML("Encore vide", "Ajoute un titre ici, ou glisse-en un depuis « Pas encore rangés ».");
   if(items.length) h += '<div class="unlist" data-drop="unlist">Glisse une carte ici pour la sortir de la '+esc(listWordOne(c))+'.</div>';
   $("#main").innerHTML = h;
 }
@@ -3125,9 +3447,36 @@ function renderMovebar(){
     '<span class="target" data-drop="cat:'+esc(c.id)+'" style="--tc:'+themeOf(c).accent+'">'+esc(c.name)+'</span>').join("");
 }
 function emptyHTML(t, p){ return '<div class="empty"><h3>'+esc(t)+'</h3><p>'+esc(p)+'</p><button class="btn primary" data-act="add">'+PAW+' Ajouter</button></div>'; }
+/* Chargement au fil du défilement : 24 cartes d'abord, la suite quand on approche du bas */
+const WALL_STEP = 24;
 function wallHTML(items, ctx){
   state.grid = items; state.gridCtx = ctx;
-  return '<div class="wall">' + items.map((it, idx) => cardHTML(it, idx, ctx)).join("") + '</div>';
+  state.walls = state.walls || {}; state.wallN = state.wallN || {};
+  const wk = (location.hash || "#") + "|" + ctx + "|" + (state.mood || "") + "|" + (state.filter || "");
+  let n = Math.max(WALL_STEP, state.wallN[wk] || 0);
+  if(state.focusItem){ const fi = items.findIndex(i => i.id === state.focusItem); if(fi >= n) n = fi + WALL_STEP; }
+  if(items.length <= n + 6) n = items.length;
+  const tok = "w" + (state.wallSeq = (state.wallSeq || 0) + 1);
+  if(items.length > n) state.walls[tok] = {items, ctx, wk, n};
+  return '<div class="wall" data-wall="'+tok+'">' + items.slice(0, n).map((it, idx) => cardHTML(it, idx, ctx)).join("") + '</div>'
+    + (items.length > n ? '<div class="wall-more" data-wall-more="'+tok+'" aria-hidden="true"><span></span><span></span><span></span></div>' : '');
+}
+let wallIO = null;
+function loadMoreWall(sent){
+  const tok = sent.dataset.wallMore, w = state.walls && state.walls[tok], wall = document.querySelector('.wall[data-wall="'+tok+'"]');
+  if(!w || !wall){ sent.remove(); return; }
+  let to = Math.min(w.items.length, w.n + WALL_STEP); if(w.items.length - to <= 6) to = w.items.length;
+  wall.insertAdjacentHTML("beforeend", w.items.slice(w.n, to).map((it, k) => cardHTML(it, w.n + k, w.ctx)).join(""));
+  w.n = to; state.wallN[w.wk] = to;
+  hydratePhotos(); markRichOverflow();
+  if(to >= w.items.length){ wallIO && wallIO.unobserve(sent); sent.remove(); delete state.walls[tok]; }
+  else if(wallIO){ wallIO.unobserve(sent); requestAnimationFrame(() => wallIO.observe(sent)); }
+}
+function setupWallMore(){
+  const sents = document.querySelectorAll(".wall-more"); if(!sents.length) return;
+  if(!("IntersectionObserver" in window)){ sents.forEach(s => { while(s.isConnected) loadMoreWall(s); }); return; }
+  if(!wallIO) wallIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) loadMoreWall(e.target); }), {rootMargin: "900px 0px"});
+  sents.forEach(s => wallIO.observe(s));
 }
 function repliesHTML(kind, obj){
   const reps = Array.isArray(obj.replies) ? obj.replies : [];
@@ -3154,6 +3503,7 @@ function cardHTML(it, idx, ctx){
   let h = '<article class="card'+(isMot?' mot':'')+(fresh?' revealed':'')+((state.richOpen || new Set()).has(it.id) ? ' rich-open' : '')+'" style="--c:'+th.accent+';--r:'+rot+'deg" draggable="true" data-drag="item:'+esc(it.id)+'"'
     + ((ctx === "domain" || ctx === "list") ? ' data-drop="item:'+esc(it.id)+'"' : '') + '>'
     + '<span class="tape" aria-hidden="true"></span>'
+    + (isNewForMe(it) ? '<span class="newtag">nouveau</span>' : '')
     + (where ? '<div class="cat">'+esc(where)+'</div>' : '');
   let poster = safeImg(posterOf(it));
   const vert = isVertical(it.url);
@@ -3212,10 +3562,11 @@ function photoField(sheet, initial, saveBtnSel){
   input.addEventListener("change", async () => {
     const f = input.files && input.files[0]; if(!f) return;
     const save = sheet.querySelector(saveBtnSel);
+    const label0 = save ? save.textContent : "";
     if(save){ save.disabled = true; save.textContent = "Envoi de l'image…"; }
     try{ id = await uploadPhoto(f); draw(); }
     catch(e){ if(e.status === 401){ state.phase = "renew"; closeModal(); renderGate(); return; } toast(photoErrorText(e)); draw(); prev.insertAdjacentHTML("afterbegin", '<p class="help ph-err" role="alert">'+esc(photoErrorText(e))+'</p>'); input.value = ""; try{ console.warn("photo", e); }catch(_){} }
-    if(save){ save.disabled = false; save.textContent = "Enregistrer"; }
+    if(save){ save.disabled = false; save.textContent = label0 || "Enregistrer"; }
   });
   return () => id;
 }
@@ -3227,23 +3578,17 @@ function itemForm(it, preset){
   const defCat = r.page === "domain" ? r.id : r.page === "list" ? (listById(r.id)||{}).cat : (sortedCats()[0]||{}).id;
   it = it || {cat: (preset && preset.cat) || defCat, list: r.page === "list" ? r.id : null, moods: state.mood ? [state.mood] : []};
   const sel = new Set(it.moods || []);
+  const moreOpen = editing && !!(it.list || it.artist || it.photoId || it.note || it.trailer || (it.moods||[]).length);
   const html = '<h2>'+(editing ? "Modifier" : "Ajouter un petit truc")+'</h2><form id="itemForm">'
-    + '<div class="row" style="align-items:flex-start">'
-    + '<div class="field" style="flex:1 1 180px"><label for="f-cat">Domaine</label><select id="f-cat">'
+    + '<div class="field"><label for="f-cat">Domaine</label><select id="f-cat">'
       + sortedCats().map(c => '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'</option>').join("") + '</select></div>'
-    + '<div class="field" style="flex:1 1 180px"><label for="f-list" id="f-list-lbl">Rangé dans</label><select id="f-list"></select></div></div>'
+    + '<div class="media-only">'
+    + '<div class="field"><label for="f-url">Lien</label><input type="url" id="f-url" value="'+esc(it.url||"")+'" placeholder="https://… (facultatif)"><span class="help">Musique : colle un lien Spotify ou Tidal, l\'autre pourra l\'ouvrir sur son appli à elle.</span></div>'
+    + '</div>'
     + '<div class="field"><label for="f-title">Titre</label><input type="text" id="f-title" maxlength="200" value="'+esc(it.title||"")+'" placeholder="Le nom du film, du morceau… (facultatif)"></div>'
     + '<div class="media-only">'
-    + '<div class="field"><label for="f-artist">Artiste, réalisateur, auteur…</label><input type="text" id="f-artist" maxlength="120" value="'+esc(it.artist||"")+'" placeholder="(facultatif)"></div>'
-    + '<div class="field"><span class="lbl">Affiche ou pochette</span>'
-    +   '<div class="row"><select id="f-pkind" aria-label="Type">'+Object.entries(POSTER_KINDS).map(([k,v]) => '<option value="'+k+'">'+v.label+'</option>').join("")+'</select>'
-    +   '<button type="button" class="btn small" id="f-psearch">Chercher avec le titre</button></div>'
-    +   '<div id="f-pres" class="pres"></div><div id="f-pcur"></div>'
-    +   '<span class="help">Des affiches te sont proposées pendant que tu tapes le titre. « Titre (musique) » cherche le morceau, « Album entier » cherche l\'album. Pour un livre, tu peux taper le titre et l\'auteur. Pour un lien YouTube, un short ou un TikTok, la miniature s\'affiche toute seule.</span></div>'
-    + '<div class="field trailer-field"><label for="f-trailer">Bande-annonce (facultatif)</label><input type="url" id="f-trailer" value="'+esc(it.trailer||"")+'" placeholder="https://www.youtube.com/watch?v=…"><span class="help">Laisse vide : je la trouve toute seule avec la clé TMDB. Colle un lien YouTube si tu veux en choisir une précise.</span></div>'
-    + '<div class="field"><label for="f-url">Lien</label><input type="url" id="f-url" value="'+esc(it.url||"")+'" placeholder="https://… (facultatif)"><span class="help">Musique : colle un lien Spotify ou Tidal, l\'autre pourra l\'ouvrir sur son appli à elle.</span></div>'
-    + '<div class="field"><label for="f-why">Pourquoi</label><textarea id="f-why" maxlength="4000" placeholder="Ce que j\'en ai pensé, pourquoi j\'ai envie de te le partager… (facultatif)">'+esc(it.why||"")+'</textarea></div>'
-    + '<div class="field"><label for="f-note">Pourquoi ça m\'a fait penser à toi</label><textarea id="f-note" maxlength="4000" placeholder="(facultatif)">'+esc(it.note||"")+'</textarea></div>'
+    + '<div id="f-pres" class="pres"></div><div id="f-pcur"></div>'
+    + '<div class="field"><label for="f-why">Ton petit mot</label><textarea id="f-why" maxlength="4000" placeholder="Ce que j\'en ai pensé, pourquoi j\'ai envie de te le partager… (facultatif)">'+esc(it.why||"")+'</textarea></div>'
     + '</div>'
     + '<div class="text-only field"><span class="lbl">Texte</span>'
     +   '<div class="rtb" role="toolbar" aria-label="Mise en forme">'
@@ -3257,11 +3602,23 @@ function itemForm(it, preset){
     +   '<div class="redit rich" id="f-rich" contenteditable="true" data-ph="Raconte… Tu peux mettre en forme le texte et glisser des images au milieu.">'+(it.rich ? richHTML(it.rich) : '')+'</div>'
     +   '<span class="help" id="f-rhelp">Les images importées sont chiffrées comme les photos.</span>'
     + '</div>'
+    + '<details class="moreopts"'+(moreOpen ? ' open' : '')+'><summary><span>Plus d\'options</span><small class="media-only-i">rangement, artiste, affiche, photo, mood…</small><small class="text-only-i">rangement, image de couverture, mood…</small></summary><div class="moreopts-in">'
+    + '<div class="field"><label for="f-list" id="f-list-lbl">Rangé dans</label><select id="f-list"></select></div>'
+    + '<div class="media-only">'
+    + '<div class="field"><label for="f-artist">Artiste, réalisateur, auteur…</label><input type="text" id="f-artist" maxlength="120" value="'+esc(it.artist||"")+'" placeholder="(facultatif)"></div>'
+    + '<div class="field"><span class="lbl">Affiche ou pochette</span>'
+    +   '<div class="row"><select id="f-pkind" aria-label="Type">'+Object.entries(POSTER_KINDS).map(([k,v]) => '<option value="'+k+'">'+v.label+'</option>').join("")+'</select>'
+    +   '<button type="button" class="btn small" id="f-psearch">Chercher avec le titre</button></div>'
+    +   '<span class="help">Des affiches te sont proposées pendant que tu tapes le titre. « Titre (musique) » cherche le morceau, « Album entier » cherche l\'album. Pour un livre, tu peux taper le titre et l\'auteur. Pour un lien YouTube, un short ou un TikTok, la miniature s\'affiche toute seule.</span></div>'
+    + '<div class="field trailer-field"><label for="f-trailer">Bande-annonce (facultatif)</label><input type="url" id="f-trailer" value="'+esc(it.trailer||"")+'" placeholder="https://www.youtube.com/watch?v=…"><span class="help">Laisse vide : je la trouve toute seule avec la clé TMDB. Colle un lien YouTube si tu veux en choisir une précise.</span></div>'
+    + '<div class="field"><label for="f-note">Pourquoi ça m\'a fait penser à toi</label><textarea id="f-note" maxlength="4000" placeholder="(facultatif)">'+esc(it.note||"")+'</textarea></div>'
+    + '</div>'
     + '<div class="field"><span class="lbl">Mood</span><div class="row" id="f-moods"></div><div class="row"><input type="text" id="f-newmood" maxlength="40" placeholder="Nouveau mood"><button type="button" class="btn small" id="f-addmood">Ajouter</button></div></div>'
     + photoInputHTML('<span class="media-only-i">Photo perso</span><span class="text-only-i">Image de couverture (facultatif)</span>', "f-photo")
     + '<label class="check indaily"><input type="checkbox" id="f-indaily"'+(it.inDaily === false ? '' : ' checked')+'> Mettre cette photo dans les photos du jour <span class="help">(décoche si c\'est juste pour décorer)</span></label>'
+    + '</div></details>'
     + '<div class="sheet-actions">'+(editing ? '<button type="button" class="btn ghost" id="f-del">Supprimer</button>' : '')
-    + '<button type="button" class="btn" data-act="close">Annuler</button><button type="submit" class="btn primary" id="f-save">Enregistrer</button></div></form>';
+    + '<button type="button" class="btn" data-act="close">Annuler</button><button type="submit" class="btn primary" id="f-save">'+(editing ? "Enregistrer" : "Envoyer à "+esc(otherPerson() || "l'autre")+" 🎁")+'</button></div></form>';
   openModal(html, sheet => {
     const catSel = sheet.querySelector("#f-cat"), listSel = sheet.querySelector("#f-list");
     const drawLists = keep => {
@@ -3738,6 +4095,39 @@ function passwordForm(){
   });
 }
 
+/* Réglages rangés en onglets : on regroupe les sections (h3.subhead) après coup */
+const REG_TABS = [["look","🎨","Apparence"],["content","🎬","Contenu"],["notif","🔔","Notifs"],["sec","🔒","Sécurité"],["trial","🧪","Essais"]];
+function regTabOf(title){
+  if(/texte|couleur|police/i.test(title)) return "look";
+  if(/notif/i.test(title)) return "notif";
+  if(/s[ée]curit/i.test(title)) return "sec";
+  if(/essai/i.test(title)) return "trial";
+  return "content";
+}
+function regTabs(sheet){
+  const form = sheet.querySelector("#regForm"); if(!form) return;
+  const panes = {}; REG_TABS.forEach(([k]) => { const d = document.createElement("div"); d.className = "regpane"; d.dataset.pane = k; d.setAttribute("role", "tabpanel"); panes[k] = d; });
+  let cur = null;
+  [...form.children].forEach(ch => {
+    if(ch.classList.contains("sheet-actions")) return;
+    if(ch.matches("h3.subhead")) cur = regTabOf(ch.textContent);
+    if(cur) panes[cur].appendChild(ch);
+  });
+  const bar = document.createElement("div"); bar.className = "regtabs"; bar.setAttribute("role", "tablist");
+  const last = LS.get(storeKey("regTab")) || "look";
+  bar.innerHTML = REG_TABS.filter(([k]) => panes[k].children.length).map(([k, ic, label]) => '<button type="button" role="tab" class="regtab" data-tab="'+k+'"><span>'+ic+'</span>'+label+'</button>').join("");
+  form.prepend(bar);
+  const actions = form.querySelector(".sheet-actions");
+  REG_TABS.forEach(([k]) => { if(panes[k].children.length){ panes[k].querySelector("h3.subhead") && panes[k].querySelector("h3.subhead").classList.add("first"); form.insertBefore(panes[k], actions); } });
+  const show = k => {
+    if(!form.querySelector('.regpane[data-pane="'+k+'"]')) k = "look";
+    bar.querySelectorAll(".regtab").forEach(b => { const on = b.dataset.tab === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    form.querySelectorAll(".regpane").forEach(p => { p.hidden = p.dataset.pane !== k; });
+    LS.set(storeKey("regTab"), k);
+  };
+  bar.addEventListener("click", e => { const b = e.target.closest(".regtab"); if(b){ show(b.dataset.tab); b.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"}); } });
+  show(last);
+}
 function reglagesForm(){
   const s0 = {...DEFAULT_LOOK, ...state.settings};
   const look = {skin: "coloc", fontDisplay: FONTS.display[s0.fontDisplay] ? s0.fontDisplay : DEFAULT_LOOK.fontDisplay, fontBody: FONTS.body[s0.fontBody] ? s0.fontBody : DEFAULT_LOOK.fontBody, fontHand: FONTS.hand[s0.fontHand] ? s0.fontHand : DEFAULT_LOOK.fontHand, fontScale: +s0.fontScale || 1, colors: {...siteColors()}};
@@ -3770,6 +4160,7 @@ function reglagesForm(){
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
     + '<div class="sheet-actions"><button type="button" class="btn" id="r-cancel">Annuler</button><button type="submit" class="btn primary">Appliquer</button></div></form>', sheet => {
+    regTabs(sheet);
     const ff = sheet.querySelector("#r-fontfile"), fmsg = sheet.querySelector("#r-fontmsg");
     ff.addEventListener("change", async () => {
       const files = [...(ff.files || [])]; if(!files.length) return;
@@ -3852,6 +4243,7 @@ document.addEventListener("click", e => {
   if(act === "reload"){ location.reload(); return; }
   if(act === "iam"){ state.me = el.dataset.n; LS.set(storeKey("me"), state.me); state.phase = "app"; state.route = parseHash(); render(); return; }
   if(state.phase !== "app") return;
+  if(el.closest(".msheet") && el.classList.contains("mtile")) closeModal();
   if(["home","open-domain","open-list","open-fav"].includes(act)) e.preventDefault();
   if(act === "home"){ go({page:"home"}); return; }
   if(act === "open-domain"){ if(el.closest(".sheet")) closeModal(); go({page:"domain", id:el.dataset.id}); return; }
@@ -3860,6 +4252,8 @@ document.addEventListener("click", e => {
   if(act === "open-fav"){ go({page:"fav"}); return; }
   if(act === "open-gifts"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"gifts"}); return; }
   if(act === "open-watch"){ e.preventDefault(); go({page:"watch"}); return; }
+  if(act === "more-menu"){ moreMenu(); return; }
+  if(act === "open-domains-list"){ if(el.closest(".sheet")) closeModal(); if(state.route.page !== "home") go({page:"home"}); setTimeout(() => { const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); }, 120); return; }
   if(act === "scroll-domains"){ e.preventDefault(); const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); return; }
   if(act === "day"){ openDay(+el.dataset.t); return; }
   if(act === "show-item"){
@@ -3870,6 +4264,7 @@ document.addEventListener("click", e => {
     if(state.openReplies.has("item:" + it.id)){ const inp = document.querySelector('.sheet .replyform[data-reply="item:'+it.id+'"] textarea'); if(inp && !IS_MOBILE) inp.focus(); }
     return;
   }
+  if(act === "filter"){ const f = el.dataset.f || null; state.filter = state.filter === f ? null : f; render(); return; }
   if(act === "mood"){ const m = el.dataset.m; state.mood = (!m || state.mood === m) ? null : m; render(); return; }
   if(act === "add"){ if(!state.cats.length){ toast("Crée d'abord un domaine."); domainForm(null); } else itemForm(null); return; }
   if(act === "edit"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) itemForm(it); return; }
@@ -3901,6 +4296,16 @@ document.addEventListener("click", e => {
   if(act === "push-on"){ const inp = document.querySelector("#r-relay"), msg = document.querySelector("#r-pushmsg"); const v = inp ? inp.value.trim().replace(/\/+$/, "") : "";
     (async () => { if(v && !/^https:\/\//.test(v)){ msg.textContent = "L'adresse doit commencer par https://"; return; } if(v !== (state.settings.pushRelay || "")) await W.setSettings({pushRelay: v}); await enablePush(msg); })().catch(err => { msg.textContent = "Ça n'a pas marché : " + (err && err.message || err); }); return; }
   if(act === "push-off"){ disablePush(document.querySelector("#r-pushmsg")).catch(() => {}); return; }
+  if(act === "react-pick"){
+    const d = {...el.dataset};
+    emojiPicker(emo => {
+      const it0 = state.items.find(i => i.id === d.id);
+      const obj0 = d.kind === "list" ? listById(d.id) : it0, tgt = d.rid ? ((obj0 && obj0.replies) || []).find(r => r.id === d.rid) : obj0;
+      if(tgt && ((tgt.reacts || {})[emo] || {})[state.me]){ toast("Déjà mis ♡"); return; }
+      W.react(d.kind, d.id, d.rid || null, emo, state.me).then(() => { if(!d.rid) pushFor("react", {it: it0, emo}); }).catch(() => {});
+    });
+    return;
+  }
   if(act === "react-open"){ el.closest(".reacts").classList.toggle("open"); return; }
   if(act === "open-search"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"search"}); return; }
   if(act === "open-journal"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"journal"}); return; }
@@ -3934,7 +4339,7 @@ document.addEventListener("click", e => {
   if(act === "intro-edit"){ state.editIntro = true; render(); const i = document.getElementById("i-sub"); if(i) i.focus(); return; }
   if(act === "intro-cancel"){ state.editIntro = false; render(); return; }
   if(act === "switch-me"){ state.phase = "who"; renderGate(); return; }
-  if(act === "logout"){ LS.del(storeKey("key")); state.key = null; state.token = null; state.data = null; state.phase = "login"; history.replaceState(null, "", location.pathname); renderGate(); return; }
+  if(act === "logout"){ LS.del(storeKey("key")); IDB.clear(); state.key = null; state.token = null; state.data = null; state.phase = "login"; history.replaceState(null, "", location.pathname); renderGate(); return; }
   if(act === "replies"){
     const k = el.dataset.key; state.openReplies.has(k) ? state.openReplies.delete(k) : state.openReplies.add(k);
     const inModal = !!el.closest(".sheet");
@@ -4120,6 +4525,7 @@ async function getSW(){
   return swReg;
 }
 if(PUSH_SUPPORTED && !window.__T) getSW();
+else if("serviceWorker" in navigator && !window.__T) navigator.serviceWorker.register("sw.js", {scope: "./"}).catch(() => {});
 async function ensureVapid(){
   if(state.data.vapid && state.data.vapid.pub && state.data.vapid.priv) return state.data.vapid;
   const kp = await crypto.subtle.generateKey({name:"ECDSA", namedCurve:"P-256"}, true, ["sign","verify"]);
