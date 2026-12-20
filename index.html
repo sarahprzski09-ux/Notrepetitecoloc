@@ -158,7 +158,8 @@ h2.section small{font-family:var(--body);font-size:.85rem;color:var(--muted);fon
 .replies p{margin:0;font-family:var(--hand);font-size:1.2rem;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
 .replies p b{font-family:var(--body);font-size:.78rem;font-weight:800;color:var(--muted);margin-right:4px}
 .replyform{display:flex;gap:6px}
-.replyform input{flex:1 1 auto;min-width:0;padding:6px 10px;font-size:.9rem}
+.replyform{align-items:flex-end}
+.replyform input,.replyform textarea{flex:1 1 auto;min-width:0;padding:8px 10px;font:inherit;font-size:.95rem;line-height:1.35;border-radius:12px;resize:none;min-height:2.9em;max-height:45vh;overflow-y:auto}
 
 /* Glisser-déposer */
 .drop-before{box-shadow:-6px 0 0 var(--ink) !important}
@@ -1125,7 +1126,7 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
 
 </script>
 <script>
-const APP_VERSION = "20/12 à 20h12";
+const APP_VERSION = "20/12 à 20h40";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2074,12 +2075,12 @@ document.addEventListener("submit", async e => {
   const rf = f.closest && f.closest("form[data-reply]");
   if(rf){
     e.preventDefault();
-    const inp = rf.querySelector("input"); const text = inp.value.trim(); if(!text) return;
+    const inp = rf.querySelector("textarea, input"); const text = inp.value.trim(); if(!text) return;
     const [kind, id] = rf.dataset.reply.split(":");
     inp.value = "";
     W.reply(kind, id, {id: uid(), by: state.me, text, at: Date.now()}).then(() => pushFor("reply", {it: kind === "item" ? state.items.find(i => i.id === id) : null, text})).catch(() => {
       toast("Ta réponse n'est pas partie : je te l'ai remise, réessaie.");
-      const back = document.querySelector('form[data-reply="'+rf.dataset.reply+'"] input'); if(back && !back.value) back.value = text;
+      const back = document.querySelector('form[data-reply="'+rf.dataset.reply+'"] textarea, form[data-reply="'+rf.dataset.reply+'"] input'); if(back && !back.value) back.value = text;
     });
   }
 });
@@ -2213,6 +2214,7 @@ function restoreDrafts(list){
     const inp = [...scope.querySelectorAll('form[data-reply="'+d.key+'"] input, form[data-reply="'+d.key+'"] textarea')].find(i => !!i.closest(".sheet") === d.inModal);
     if(!inp) return;
     if(!inp.value) inp.value = d.value;
+    if(inp.tagName === "TEXTAREA" && typeof growReply === "function") growReply(inp);
     if(d.focus){ inp.focus(); try{ inp.setSelectionRange(d.s, d.e); }catch(e){} }
   });
 }
@@ -2385,7 +2387,7 @@ function dailyBubble(it){
     + (text ? '<p class="dtext">'+esc(text)+'</p>' : '')
     + (it.author ? '<span class="dby">'+esc(it.author)+'</span>' : '')
     + (shown.length ? '<div class="dreps">'+(reps.length > shown.length ? '<button class="dmore" data-act="show-item" data-id="'+esc(it.id)+'">Voir les '+reps.length+' réponses</button>' : '')+shown.map(r => replyP(r, "item", it.id)).join("")+'</div>' : '')
-    + '<form class="replyform dform" data-reply="item:'+esc(it.id)+'"><input type="text" maxlength="500" placeholder="'+(text || shown.length ? 'Répondre…' : 'Un petit mot sur cette photo ?')+'" aria-label="Répondre à la photo du jour" id="reply-daily"><button class="btn small primary" type="submit" aria-label="Envoyer">↵</button></form>'
+    + '<form class="replyform dform" data-reply="item:'+esc(it.id)+'"><textarea rows="2" maxlength="1500" placeholder="'+(text || shown.length ? 'Répondre…' : 'Un petit mot sur cette photo ?')+'" aria-label="Répondre à la photo du jour" id="reply-daily"></textarea><button class="btn small primary" type="submit" aria-label="Envoyer">↵</button></form>'
     + '</div>';
 }
 const BELL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
@@ -3113,7 +3115,7 @@ function repliesHTML(kind, obj){
   let h = '<button class="icon-btn" data-act="replies" data-key="'+esc(key)+'">'+(reps.length ? 'Mots ('+reps.length+')' : 'Répondre')+'</button>';
   if(open){
     h += '<div class="replies">' + reps.map(r => replyP(r, kind, obj.id)).join("")
-      + '<form class="replyform" data-reply="'+esc(key)+'"><input type="text" maxlength="500" placeholder="Un petit mot…" aria-label="Ton petit mot" id="reply-'+esc(key.replace(":","-"))+'"><button class="btn small" type="submit">Envoyer</button></form></div>';
+      + '<form class="replyform" data-reply="'+esc(key)+'"><textarea rows="2" maxlength="1500" placeholder="Un petit mot…" aria-label="Ton petit mot" id="reply-'+esc(key.replace(":","-"))+'"></textarea><button class="btn small" type="submit">Envoyer</button></form></div>';
   }
   return h;
 }
@@ -3845,7 +3847,7 @@ document.addEventListener("click", e => {
     if(el.dataset.replies || el.closest(".notifs, .nlist, .dbubble")) state.openReplies.add("item:" + it.id);
     openModal('<div class="modal-wall" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div><div class="sheet-actions">'+(isWrapped(it) ? '' : '<button class="btn" data-act="goto-item" data-id="'+esc(it.id)+'">Voir à sa place →</button>')+'<button class="btn primary" data-act="close">Fermer</button></div>');
     hydratePhotos(); markRichOverflow();
-    if(state.openReplies.has("item:" + it.id)){ const inp = document.querySelector('.sheet .replyform[data-reply="item:'+it.id+'"] input'); if(inp && !IS_MOBILE) inp.focus(); }
+    if(state.openReplies.has("item:" + it.id)){ const inp = document.querySelector('.sheet .replyform[data-reply="item:'+it.id+'"] textarea'); if(inp && !IS_MOBILE) inp.focus(); }
     return;
   }
   if(act === "mood"){ const m = el.dataset.m; state.mood = (!m || state.mood === m) ? null : m; render(); return; }
@@ -3918,7 +3920,7 @@ document.addEventListener("click", e => {
     const inModal = !!el.closest(".sheet");
     render();
     const scope = inModal ? document.querySelector(".sheet") : document;
-    const inp = scope && scope.querySelector('.replyform[data-reply="'+k+'"] input'); if(inp) inp.focus(); return;
+    const inp = scope && scope.querySelector('.replyform[data-reply="'+k+'"] textarea'); if(inp) inp.focus(); return;
   }
 });
 document.addEventListener("change", e => {
@@ -4396,6 +4398,15 @@ function openRecap(who){
   });
 }
 
+
+/* Champ de réponse : s'agrandit avec le texte ; Entrée envoie sur ordinateur (Maj+Entrée pour aller à la ligne) */
+function growReply(t){ t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, innerHeight * .45) + "px"; }
+document.addEventListener("input", e => { const t = e.target; if(t && t.tagName === "TEXTAREA" && t.closest("form[data-reply]")) growReply(t); });
+document.addEventListener("focusin", e => { const t = e.target; if(t && t.tagName === "TEXTAREA" && t.closest("form[data-reply]")) growReply(t); });
+document.addEventListener("keydown", e => {
+  const t = e.target; if(!t || t.tagName !== "TEXTAREA" || !t.closest("form[data-reply]")) return;
+  if(e.key === "Enter" && !e.shiftKey && !IS_MOBILE && !e.isComposing){ e.preventDefault(); t.closest("form").requestSubmit ? t.closest("form").requestSubmit() : t.closest("form").dispatchEvent(new Event("submit", {bubbles: true, cancelable: true})); }
+});
 })();
 
 </script>
