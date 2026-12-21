@@ -1130,7 +1130,12 @@ html[data-skin="coloc"] .card img.poster.vertical{max-height:none}
   body.has-tabbar{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
   body.has-tabbar .clinks, body.has-tabbar .cnav > .btn[data-act="add"], body.has-tabbar .topbar .icon-btn{display:none !important}
   body.has-tabbar .backfab, body.has-tabbar .tophome{display:none !important}
-  body.has-tabbar:has(#modalRoot .overlay) .tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
+  body.has-tabbar:has(#modalRoot .overlay):not(:has(#modalRoot .sheet.keep-tabbar)) .tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
+  body.has-tabbar .sheet.keep-tabbar{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 24px)}
+  body:has(.sheet.notifsheet) #tabbar .tb.on:not([data-act="notifs-all"]), body:has(.sheet.msheet) #tabbar .tb.on:not([data-act="more-menu"]){color:var(--muted)}
+  body:has(.sheet.notifsheet) #tabbar .tb.on:not([data-act="notifs-all"]) .tbi, body:has(.sheet.msheet) #tabbar .tb.on:not([data-act="more-menu"]) .tbi{background:none}
+  body:has(.sheet.notifsheet) #tabbar [data-act="notifs-all"], body:has(.sheet.msheet) #tabbar [data-act="more-menu"]{color:var(--deep)}
+  body:has(.sheet.notifsheet) #tabbar [data-act="notifs-all"] .tbi, body:has(.sheet.msheet) #tabbar [data-act="more-menu"] .tbi{background:color-mix(in srgb, var(--accent) 45%, transparent)}
   .tabbar{transition:transform .25s ease, opacity .2s}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:60;
     background:color-mix(in srgb, var(--card,#fff) 88%, transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
@@ -1254,6 +1259,58 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 @media (pointer:coarse){ .reacts:not(.mini) .react{min-height:36px;padding:5px 10px} }
 .sheet-actions{gap:10px}
 @media (prefers-reduced-motion:reduce){ html[data-skin="coloc"] .btn, .react, .tb, .fchip, .mtile{transition:none !important} }
+
+/* ===== Accueil téléphone ===== */
+.mh-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 4px;position:relative}
+.ctitle.mh-title{justify-items:center;text-align:center;font-size:clamp(2.9rem,14vw,4.2rem);margin:22px 0 0;line-height:1;row-gap:.06em}
+.cscript.mh-script{position:static;display:block;margin-top:4px;transform:rotate(-4deg);font-size:2.6rem;left:auto;top:auto}
+.mh-sub{margin:10px 0 0;color:var(--muted);font-size:.95rem;max-width:30ch}
+.mh-daily{position:relative;margin:18px -16px 4px;padding-top:6px}
+.mh-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 16px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mh-strip::-webkit-scrollbar{display:none}
+.mh-slide{flex:0 0 86%;scroll-snap-align:center;margin:0;background:#fff;border-radius:6px;padding:10px 10px 12px;box-shadow:0 10px 26px -12px rgba(40,50,35,.45),0 2px 6px rgba(40,50,35,.08);position:relative;cursor:pointer;transform:rotate(-1.2deg);transition:transform .2s}
+.mh-slide:nth-child(even){transform:rotate(1.2deg)}
+.mh-slide:active{transform:scale(.98)}
+.mh-slide .ptape{position:absolute;top:-10px;left:50%;width:90px;height:22px;margin-left:-45px;background:color-mix(in srgb, var(--rose,#ff9ab8) 55%, transparent);transform:rotate(-3deg);z-index:2}
+.mh-photo{display:block;width:100%;aspect-ratio:1/1;max-height:44vh;object-fit:cover;border-radius:3px;background:#eef2ea}
+.mh-when{position:absolute;top:20px;left:20px;background:rgba(255,255,255,.9);color:var(--deep);font-family:var(--hand);font-size:1.05rem;padding:3px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.mh-slide figcaption{display:grid;gap:3px;padding:10px 4px 0;text-align:left}
+.mh-slide figcaption strong{font-size:1.02rem}
+.mh-txt{font-family:var(--hand);font-size:1.12rem;line-height:1.2;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mh-by{font-size:.78rem;font-weight:700;color:var(--muted)}
+.mh-slide.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;margin:10px auto;width:86%;border:2px dashed var(--line);font:inherit;color:var(--muted);text-align:center;transform:none;padding:20px}
+.mh-slide.empty svg{width:44px;height:44px;color:var(--deep)}
+.mh-dots{display:flex;justify-content:center;gap:6px;margin-top:-2px}
+.mh-dots i{width:7px;height:7px;border-radius:99px;background:color-mix(in srgb, var(--deep) 25%, transparent);transition:width .2s, background .2s}
+.mh-dots i.on{width:20px;background:var(--deep)}
+.perch.mh-cat{position:absolute;top:-38px;right:20px;left:auto;transform:none;width:84px;z-index:3;pointer-events:none}
+.perch.mh-cat svg{width:100%;height:auto}
+.mh-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.mh-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}
+.mh-tile{display:grid;grid-template-rows:auto 1fr auto;min-height:108px;padding:12px 14px;border-radius:20px;text-decoration:none;color:var(--ink);box-shadow:0 2px 10px -5px rgba(40,50,35,.25);transition:transform .14s}
+.mh-tile:active{transform:scale(.96)}
+.mh-tile .mh-ic{font-size:1.4rem}
+.mh-tile b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;align-self:end}
+.mh-tile small{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.t-gift{background:#f6cfdb}.t-gift b{color:#b23a63}
+.t-new{background:#f4e6b6}.t-new b{color:#9a6b00}
+.t-watch{background:#dbe6d2}.t-watch b{color:#56704b}
+.t-fav{background:#fff}.t-fav b{color:#c23a75}
+.mh-sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
+.mh-sec h2{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:1.6rem}
+.mh-doms{background:#fff;border-radius:20px;padding:2px 12px;box-shadow:0 2px 10px -5px rgba(40,50,35,.25)}
+.mh-dom{display:flex;align-items:center;gap:12px;padding:12px 2px;min-height:58px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.mh-dom:last-child{border-bottom:0}
+.mh-dom:active{background:color-mix(in srgb, var(--dc) 14%, transparent)}
+.mh-dic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb, var(--dc) 30%, #fff);color:var(--dd)}
+.mh-dic svg{width:22px;height:22px}
+.mh-dn{flex:1;min-width:0;display:grid}
+.mh-dn strong{font-size:1rem}
+.mh-dn em{font-style:normal;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh-badge{font-size:.72rem;font-weight:900;background:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--deep);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.mh-badge.g{background:var(--rose,#ff9ab8);color:#fff}
+.mh-n{font-weight:800;color:var(--muted);font-size:.85rem;min-width:1.2em;text-align:right}
+.mh-chev{color:var(--muted);font-size:1.3rem;line-height:1}
 </style>
 
 </head>
@@ -1277,7 +1334,7 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 
 </script>
 <script>
-const APP_VERSION = "21/12 à 00h50";
+const APP_VERSION = "21/12 à 01h26";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1898,7 +1955,7 @@ function notifsModal(){
   const all = notifications().slice(0, 40), read = notifReadTs();
   openModal('<h2>Les nouvelles de la coloc</h2>'
     + (all.length ? '<div class="nlist">'+all.map(n => notifLine(n).replace('class="notif ', 'class="notif '+(n.at > read ? 'new ' : 'old '))).join("")+'</div>' : '<p class="help">Rien pour l\'instant : quand l\'autre coche « Vu » ou répond à quelque chose, ça apparaîtra ici.</p>')
-    + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="close">Fermer</button></div>');
+    + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="close">Fermer</button></div>', sheet => sheet.classList.add("keep-tabbar", "notifsheet"));
   markNotifsRead();
 }
 function markNotifsRead(){
@@ -2535,7 +2592,7 @@ function moreMenu(){
     + tile("reglages", "⚙️", "Réglages")
     + tile("settings", "✏️", "Personnaliser")
     + '</div><div class="mfoot"><span>Connectée : <b>'+esc(state.me || "")+'</b></span><button type="button" class="btn small ghost" data-act="switch-me">Changer</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter</button></div>',
-  sheet => sheet.classList.add("msheet"));
+  sheet => sheet.classList.add("msheet", "keep-tabbar"));
 }
 function renderInner(){
   if(state.phase !== "app") return;
@@ -2555,7 +2612,7 @@ function renderInner(){
   else if(r.page === "journal") renderJournal();
   else if(r.page === "tops") renderTops();
   else if(r.page === "watch") renderPick("Ma liste à regarder", "Ce qu'on t'a conseillé et que tu n'as pas encore coché « vu ».", toWatch(), "Tu as tout vu. Impressionnant.");
-  else if(skinNow() === "coloc") renderHomeColoc();
+  else if(skinNow() === "coloc") (isPhoneHome() ? renderHomePhone() : renderHomeColoc());
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
@@ -2760,6 +2817,81 @@ function renderHomeColoc(){
   $("#main").innerHTML = h;
 }
 
+/* ---------- Accueil téléphone : titre-logo centré, photos du jour en vedette, tuiles, domaines en liste ---------- */
+const PHONE_MQ = window.matchMedia ? matchMedia("(max-width:720px)") : null;
+const isPhoneHome = () => !!(PHONE_MQ && PHONE_MQ.matches);
+if(PHONE_MQ){ const onMq = () => { if(state.phase === "app" && state.route.page === "home") render(); }; PHONE_MQ.addEventListener ? PHONE_MQ.addEventListener("change", onMq) : PHONE_MQ.addListener(onMq); }
+function dailyPicks(){
+  const out = [], seen = new Set(), labels = ["aujourd'hui", "hier", "avant-hier"];
+  for(let b = 0; b < 7 && out.length < 5; b++){
+    const it = dailyPick(b); if(!it || seen.has(it.id)) continue;
+    seen.add(it.id);
+    const d = new Date(); d.setDate(d.getDate() - b);
+    out.push({it, label: labels[b] || d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric"})});
+  }
+  return out;
+}
+function renderHomePhone(){
+  applyPageTheme(null);
+  document.body.setAttribute("style", "");
+  const s = state.settings;
+  const title = (s.title || DEFAULT_SETTINGS.title).trim(), words = title.split(/\s+/);
+  const half = Math.ceil(words.length / 2), lines = words.length > 2 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : words;
+  const gifts = state.items.filter(isWrapped), tw = toWatch();
+  const readTs = notifReadTs(), nUnread = notifications().filter(n => n.at > readTs).length + unreadAnnounces().length;
+  const other = otherPerson() || "l'autre";
+  const picks = dailyPicks();
+  $("#head").innerHTML = '<header class="mh-head">'
+    + '<h1 class="ctitle mh-title">'+lines.map(w => '<span>'+esc(w)+'</span>').join("")+'</h1>'
+    + '<span class="cscript mh-script">'+esc(s.script || "à deux")+'</span>'
+    + (s.subtitle ? '<p class="mh-sub">'+esc(s.subtitle)+'</p>' : '')
+    + '</header>';
+  let h = announcePopHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
+  if(picks.length){
+    h += '<div class="mh-strip">' + picks.map(({it, label}, k) => {
+      const text = it.note || it.why || (it.rich ? richText(it.rich).slice(0, 140) : "");
+      const nrep = (it.replies || []).length;
+      return '<figure class="mh-slide'+(k === 0 ? ' today' : '')+'" data-act="show-item" data-id="'+esc(it.id)+'" role="button" tabindex="0">'
+        + '<span class="ptape" aria-hidden="true"></span>'
+        + photoTag(it.photoId, "mh-photo", it.title || "Photo du jour")
+        + '<span class="mh-when">'+(k === 0 ? '♡ photo du jour' : esc(label))+'</span>'
+        + '<figcaption>'+(it.title ? '<strong>'+esc(it.title)+'</strong>' : '')+(text ? '<span class="mh-txt">'+esc(text)+'</span>' : '')
+        + '<span class="mh-by">'+(it.author ? 'de '+esc(it.author) : '')+(nrep ? ' · 💬 '+nrep : '')+'</span></figcaption></figure>';
+    }).join("") + '</div>'
+      + (picks.length > 1 ? '<div class="mh-dots" aria-hidden="true">'+picks.map((p, k) => '<i'+(k === 0 ? ' class="on"' : '')+'></i>').join("")+'</div>' : '');
+  } else {
+    h += '<button class="mh-slide empty" data-act="add-photo">'+ICONS.camera+'<span>Ajoute une photo : chaque jour, l\'une d\'elles s\'affichera ici.</span></button>';
+  }
+  h += '<div class="perch mh-cat">'+CAT_SVG("cat")+'</div></section>';
+  h += '<div class="mh-actions"><button class="btn small announce-btn" data-act="announce">📣 Annoncer une nouveauté</button>'
+    + '<button class="btn small hug-btn" data-act="hug" aria-label="Envoyer un câlin à '+esc(other)+'" title="Envoyer un câlin">💖 Câlin</button></div>';
+  h += '<section class="mh-tiles">'
+    + '<a class="mh-tile t-gift" href="#cadeaux" data-act="open-gifts"><span class="mh-ic">🎁</span><b>'+gifts.length+'</b><small>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</small></a>'
+    + '<a class="mh-tile t-new" href="#" data-act="notifs-all"><span class="mh-ic">🔔</span><b>'+nUnread+'</b><small>'+(nUnread > 1 ? "nouveautés" : "nouveauté")+'</small></a>'
+    + '<a class="mh-tile t-watch" href="#a-regarder" data-act="open-watch"><span class="mh-ic">🍿</span><b>'+tw.length+'</b><small>à regarder</small></a>'
+    + '<a class="mh-tile t-fav" href="#favoris" data-act="open-fav"><span class="mh-ic">♥</span><b>'+state.items.filter(i => (i.favBy || []).includes(state.me)).length+'</b><small>mes favoris</small></a>'
+    + '</section>';
+  h += letterHTML(s);
+  h += '<div class="mh-sec" id="domaines"><h2>Nos domaines</h2><button class="icon-btn" data-act="new-domain">+ nouveau</button></div><nav class="mh-doms">';
+  for(const c of sortedCats()){
+    const th = themeOf(c), n = state.items.filter(i => i.cat === c.id).length, g = state.items.filter(i => i.cat === c.id && isWrapped(i)).length;
+    const nw = state.items.filter(i => i.cat === c.id && isNewForMe(i)).length;
+    h += '<a class="mh-dom" href="#d-'+esc(c.id)+'" data-act="open-domain" data-id="'+esc(c.id)+'" style="--dc:'+th.accent+';--dd:'+th.deep+'">'
+      + '<span class="mh-dic">'+ICONS[iconOf(c)]+'</span><span class="mh-dn"><strong>'+esc(c.name)+'</strong>'+(c.desc ? '<em>'+esc(c.desc)+'</em>' : '')+'</span>'
+      + (g ? '<span class="mh-badge g">'+g+' 🎁</span>' : nw ? '<span class="mh-badge">'+nw+' nouv.</span>' : '')
+      + '<span class="mh-n">'+n+'</span><span class="mh-chev" aria-hidden="true">›</span></a>';
+  }
+  h += '</nav>';
+  h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
+  const latest = [...state.items].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
+  if(latest.length) h += '<div class="mh-sec"><h2>Derniers petits trucs</h2></div>' + wallHTML(latest, "home");
+  $("#main").innerHTML = h;
+  const strip = document.querySelector(".mh-strip"), dots = document.querySelectorAll(".mh-dots i");
+  if(strip && dots.length) strip.addEventListener("scroll", () => {
+    const k = Math.round(strip.scrollLeft / (strip.firstElementChild.getBoundingClientRect().width + 12));
+    dots.forEach((d, i) => d.classList.toggle("on", i === k));
+  }, {passive: true});
+}
 function renderHome(){
   applyPageTheme(null);
   const s = state.settings;
@@ -3249,10 +3381,10 @@ function isMedia(it){
 }
 
 /* ---------- Photo du jour ---------- */
-function dailyPick(){
+function dailyPick(back){
   const pool = state.items.filter(i => i.photoId && i.inDaily !== false).sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if(!pool.length) return null;
-  const d = new Date();
+  const d = new Date(); if(back) d.setDate(d.getDate() - back);
   let h = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
   h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h ^= h >>> 16;
   return pool[Math.abs(h) % pool.length];
@@ -4244,6 +4376,11 @@ document.addEventListener("click", e => {
   if(act === "iam"){ state.me = el.dataset.n; LS.set(storeKey("me"), state.me); state.phase = "app"; state.route = parseHash(); render(); return; }
   if(state.phase !== "app") return;
   if(el.closest(".msheet") && el.classList.contains("mtile")) closeModal();
+  if(el.closest("#tabbar")){
+    const openSheet = document.querySelector("#modalRoot .sheet");
+    if(openSheet && ((act === "notifs-all" && openSheet.classList.contains("notifsheet")) || (act === "more-menu" && openSheet.classList.contains("msheet")))){ closeModal(); return; }
+    if(act !== "notifs-all" && act !== "more-menu") closeModal();
+  }
   if(["home","open-domain","open-list","open-fav"].includes(act)) e.preventDefault();
   if(act === "home"){ go({page:"home"}); return; }
   if(act === "open-domain"){ if(el.closest(".sheet")) closeModal(); go({page:"domain", id:el.dataset.id}); return; }
@@ -4431,7 +4568,7 @@ applyAppearance(state.settings);
 try{ const l = document.createElement("link"); l.rel = "icon"; l.href = "data:image/svg+xml," + encodeURIComponent(CAT_SVG("").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(l); }catch(e){}
 if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "Ce navigateur est trop ancien pour ouvrir le coin. Essaie avec Chrome, Firefox ou Safari à jour."; renderGate(); }
 else boot();
-if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render};
+if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render, dailyPicks: () => dailyPicks(), dailyPick: b => dailyPick(b)};
 /* Guirlande lumineuse : des festons qui pendent devant, au-dessus de chaque ligne du titre */
 function buildGarland(h1){
   h1.querySelectorAll(".garl-layer").forEach(n => n.remove());
