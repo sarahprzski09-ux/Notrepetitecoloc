@@ -1311,6 +1311,12 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 .mh-badge.g{background:var(--rose,#ff9ab8);color:#fff}
 .mh-n{font-weight:800;color:var(--muted);font-size:.85rem;min-width:1.2em;text-align:right}
 .mh-chev{color:var(--muted);font-size:1.3rem;line-height:1}
+
+/* Les petites confirmations passent au-dessus de la barre du bas */
+.toast{z-index:300;text-align:center;box-shadow:0 10px 26px -10px rgba(0,0,0,.45)}
+@media (max-width:720px){ body.has-tabbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))} }
+@media (prefers-reduced-motion:no-preference){ .toast{animation:toastin .25s cubic-bezier(.3,1.4,.5,1)} }
+@keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}}
 </style>
 
 </head>
@@ -1334,7 +1340,7 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 
 </script>
 <script>
-const APP_VERSION = "21/12 à 01h26";
+const APP_VERSION = "21/12 à 01h37";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
