@@ -1421,11 +1421,21 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 canvas.confetti{z-index:55}
 
 /* ===== Tirer pour actualiser ===== */
-.ptr{position:fixed;left:50%;top:0;z-index:250;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);display:grid;place-items:center;transform:translate(-50%,-70px);transition:transform .25s ease;color:var(--deep);font-weight:900;font-size:1.2rem;pointer-events:none}
+.ptr{position:fixed;left:50%;top:0;z-index:250;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 18px -6px rgba(0,0,0,.3);display:grid;place-items:center;transform:translate3d(-50%,-60px,0);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.3,1.2), opacity .25s, background .2s;color:var(--deep);pointer-events:none;will-change:transform}
+.ptr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ptr circle{fill:none;stroke-width:3}
+.ptr .ptr-bg{stroke:color-mix(in srgb, var(--deep) 14%, transparent)}
+.ptr .ptr-ring{stroke:var(--deep);stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:88;transition:stroke .2s}
+.ptr-ic{position:relative;font-weight:900;font-size:1.05rem;line-height:1;transition:transform .15s}
 .ptr.ready{background:var(--deep);color:#fff}
-.ptr.spin .ptr-ic{animation:ptrspin .8s linear infinite;display:block}
-.ptr.spin .ptr-ic::before{content:""}
-@keyframes ptrspin{to{transform:rotate(360deg)}}
+.ptr.ready .ptr-ring{stroke:#fff}
+.ptr.ready .ptr-bg{stroke:rgba(255,255,255,.25)}
+.ptr.spin svg{animation:ptrspin .9s linear infinite}
+.ptr.spin .ptr-ring{stroke-dashoffset:60}
+body.ptr-drag .ptr, body.ptr-drag .ptr-ic, body.ptr-drag .ptr-ring{transition:none}
+.wrap{transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+body.ptr-drag .wrap{transition:none}
+@keyframes ptrspin{to{transform:rotate(270deg)}}
 @media (max-width:720px){ html{overscroll-behavior-y:contain} }
 
 /* Bulles d'annonce / nouveauté : au-dessus de la barre du bas, et masquées quand une fenêtre est ouverte */
@@ -1455,7 +1465,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 23h24";
+const APP_VERSION = "29/12 à 23h44";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3261,39 +3271,67 @@ function syncConfetti(){
 }
 document.addEventListener("visibilitychange", syncConfetti);
 
-/* ---------- Tirer vers le bas pour actualiser (téléphone) ---------- */
+/* ---------- Tirer vers le bas pour actualiser (téléphone) : suit le doigt, avec un élastique ---------- */
 (function pullToRefresh(){
-  let y0 = null, x0 = 0, dy = 0, el = null, busy = false, dir = null;
-  const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) < 3;
+  const MAX = 120, READY = 62;
+  let y0 = null, x0 = 0, dir = null, el = null, ring = null, busy = false, d = 0, raf = 0, buzzed = false;
+  const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) < 4;
   const ok = () => state.phase === "app" && !document.querySelector("#modalRoot .overlay, #emojiPop, .lightbox") && atTop();
-  const reset = () => { y0 = null; dir = null; if(el){ el.style.transform = "translate(-50%,-70px)"; const e0 = el; el = null; setTimeout(() => e0.remove(), 250); } };
+  const wrap = () => document.querySelector(".wrap");
+  const make = () => {
+    el = document.createElement("div"); el.className = "ptr";
+    el.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ptr-bg" cx="20" cy="20" r="14"/><circle class="ptr-ring" cx="20" cy="20" r="14"/></svg><span class="ptr-ic">↓</span>';
+    document.body.appendChild(el); ring = el.querySelector(".ptr-ring");
+  };
+  const paint = () => {
+    raf = 0; if(!el) return;
+    const k = Math.min(1, d / READY);
+    el.style.transform = "translate3d(-50%," + (d * .9 - 52) + "px,0)";
+    el.style.opacity = Math.min(1, d / 24);
+    ring.style.strokeDashoffset = String(88 * (1 - k));
+    el.querySelector(".ptr-ic").style.transform = "rotate(" + (k >= 1 ? 180 : k * 150) + "deg)";
+    el.classList.toggle("ready", k >= 1);
+    const w = wrap(); if(w) w.style.transform = d ? "translate3d(0," + (d * .45) + "px,0)" : "";
+    if(k >= 1 && !buzzed){ buzzed = true; try{ navigator.vibrate && navigator.vibrate(8); }catch(e){} }
+    if(k < 1) buzzed = false;
+  };
+  const schedule = () => { if(!raf) raf = requestAnimationFrame(paint); };
+  const settle = (keep) => {
+    document.body.classList.remove("ptr-drag");
+    const w = wrap(); if(w){ w.style.transform = keep ? "translate3d(0,26px,0)" : ""; }
+    if(!keep && el){ el.style.transform = "translate3d(-50%,-60px,0)"; el.style.opacity = "0"; const e0 = el; el = null; setTimeout(() => e0.remove(), 300); }
+  };
   addEventListener("touchstart", e => {
     y0 = null; dir = null;
     if(busy || e.touches.length !== 1 || !ok()) return;
     const t = e.target; if(t && t.closest && t.closest("input, textarea, select, .regtabs, .announce-pop")) return;
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
   }, {passive: true});
   addEventListener("touchmove", e => {
     if(y0 === null) return;
-    const tx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
-    if(!dir){ if(Math.abs(tx) < 8 && Math.abs(dy) < 8) return; dir = Math.abs(dy) > Math.abs(tx) * 1.2 ? "v" : "h"; }
-    if(dir === "h"){ reset(); return; }
-    if(dy <= 0 || !atTop()){ if(el) el.style.transform = "translate(-50%,-70px)"; return; }
-    if(!el){ el = document.createElement("div"); el.className = "ptr"; el.innerHTML = '<span class="ptr-ic">↓</span>'; document.body.appendChild(el); }
-    const d = Math.min(110, dy * .6);
-    el.style.transform = "translate(-50%," + (d - 60) + "px) rotate(" + (d * 3) + "deg)";
-    el.classList.toggle("ready", d > 56);
+    const tx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if(!dir){ if(Math.abs(tx) < 6 && Math.abs(dy) < 6) return; dir = (dy > 0 && Math.abs(dy) > Math.abs(tx)) ? "v" : "h"; if(dir === "h"){ y0 = null; return; } }
+    if(!atTop() && !el){ y0 = null; return; }
+    if(!el){ make(); document.body.classList.add("ptr-drag"); }
+    d = dy <= 0 ? 0 : MAX * (1 - Math.exp(-dy / 170));   /* élastique : facile au début, freine ensuite */
+    schedule();
   }, {passive: true});
-  addEventListener("touchcancel", reset);
-  addEventListener("touchend", async () => {
-    if(y0 === null || !el){ y0 = null; dir = null; return; }
-    const ready = el.classList.contains("ready"); y0 = null; dir = null;
-    if(!ready){ reset(); return; }
-    busy = true; el.classList.add("spin"); el.querySelector(".ptr-ic").textContent = "↻"; el.style.transform = "translate(-50%,14px)";
+  const end = async () => {
+    if(y0 === null){ dir = null; return; }
+    y0 = null; dir = null;
+    if(!el){ return; }
+    if(d < READY){ d = 0; paint(); settle(false); return; }
+    busy = true; document.body.classList.remove("ptr-drag");
+    el.classList.add("spin"); el.style.transform = "translate3d(-50%,12px,0)"; ring.style.strokeDashoffset = "60";
+    const w = wrap(); if(w) w.style.transform = "translate3d(0,26px,0)";
+    const t0 = Date.now();
     try{ await poll(); }catch(e){}
+    await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));
     toast(state.syncError ? "Pas de réseau pour l'instant" : "À jour ♡");
-    const e0 = el; el = null; e0.style.transform = "translate(-50%,-70px)"; setTimeout(() => { e0.remove(); busy = false; }, 300);
-  });
+    d = 0; settle(false); busy = false;
+  };
+  addEventListener("touchend", end);
+  addEventListener("touchcancel", () => { if(!busy){ y0 = null; d = 0; if(el){ paint(); settle(false); } } });
 })();
 
 /* ---------- « Rien qu'à nous » : récap, journal, tops, avec la vue à deux ou par personne ---------- */
