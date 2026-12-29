@@ -1455,7 +1455,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 20h38";
+const APP_VERSION = "29/12 à 20h40";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3069,7 +3069,7 @@ function letterForm(edit){
     + '<form id="letForm"><div class="field"><span class="lbl">Ouvre quand…</span><div class="lthemes">'+LETTER_THEMES.map(([e, t]) => '<button type="button" class="chip lth" data-e="'+esc(e)+'" data-t="'+esc(t)+'">'+e+' '+esc(t)+'</button>').join("")+'</div></div>'
     + '<div class="field"><label for="l-theme">Ou ton thème à toi</label><div class="row lrow"><button type="button" class="l-emo" id="l-emo" aria-label="Choisir l\'emoji du sceau">'+esc(emoji)+'</button><input type="text" id="l-theme" maxlength="70" placeholder="tu manges une pizza toute seule" value="'+esc(theme)+'"></div></div>'
     + '<div class="field"><span class="lbl">Couleur du sceau</span><div class="lseals">'+SEALS.map(c => '<button type="button" class="lseal'+(c === color ? ' on' : '')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>').join("")+'</div></div>'
-    + '<div class="field"><label for="l-text">Ta lettre</label><textarea id="l-text" rows="9" maxlength="5000" placeholder="Eh toi ! Si tu lis ça, c'est que…">'+esc(edit ? edit.text : "")+'</textarea></div>'
+    + '<div class="field"><label for="l-text">Ta lettre</label><textarea id="l-text" rows="9" maxlength="5000" placeholder="Eh toi ! Si tu lis ça, c’est que…">'+esc(edit ? edit.text : "")+'</textarea></div>'
     + '<div class="lprev" id="l-prev"></div>'
     + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="submit" class="btn primary">'+(edit ? 'Enregistrer' : 'Sceller et envoyer 💌')+'</button></div></form>', sheet => {
     sheet.classList.add("lettersheet");
@@ -3115,7 +3115,7 @@ function myLetter(id){
 }
 /* Petite bulle « nouveauté » expliquée une fois à chacune */
 const FEATURES = [{k: "letters", ic: "💌", title: "Nouveau : les lettres « Ouvre quand… »", text: "Des lettres scellées à ouvrir seulement au bon moment : quand on a le mal du pays, besoin de rire, du mal à dormir… Chacune écrit les siennes pour l'autre, choisit le thème (ou invente le sien), l'emoji et la couleur du sceau. L'autre voit l'enveloppe, et ne l'ouvre que le jour où c'est vraiment le moment.", act: "letter-new", cta: "Écrire ma première lettre"},
-  {k: "duo", ic: "🛋️", title: "Nouveau : le moment à 2", text: "Sur un film ou une série, touche « Moment à 2 » pour proposer de le regarder ensemble. Si l'autre accepte, il rejoint votre liste à deux, dans « À regarder ».", act: "open-watch", cta: "Voir la liste à deux"}];
+  {k: "duo2", ic: "🛋️", title: "Nouveau : le moment à 2", text: "Sur chaque film et chaque série, il y a maintenant un bouton « 🛋️ Moment à 2 ». Il envoie à l'autre une invitation à le regarder ensemble. Si elle dit oui, il rejoint votre liste à deux, dans « À regarder », et une fois vu, un « On l'a vu ensemble » le coche pour vous deux. Fais un petit tour dans les films et les séries pour choisir ceux que tu aimerais voir à deux !", act: "open-films", cta: "Voir les films"}];
 function featureIntroHTML(){
   const seen = ((state.data.featSeen || {})[state.me]) || {};
   const f = FEATURES.find(x => !seen[x.k]); if(!f) return "";
@@ -4791,7 +4791,7 @@ document.addEventListener("click", e => {
   if(act === "letter-mine"){ myLetter(el.dataset.id); return; }
   if(act === "letter-edit"){ const l = letters().find(x => x.id === el.dataset.id); if(l) letterForm(l); return; }
   if(act === "letter-del"){ if(confirm("Supprimer cette lettre ? Elle n'a pas encore été ouverte.")){ W.delLetter(el.dataset.id).catch(() => {}); closeModal(); } return; }
-  if(act === "feat-ok" || act === "feat-go"){ W.featSeen(state.me, el.dataset.k).catch(() => {}); if(act === "feat-go"){ const g = el.dataset.go; if(g === "letter-new") letterForm(); else if(g === "open-watch") go({page:"watch"}); } return; }
+  if(act === "feat-ok" || act === "feat-go"){ W.featSeen(state.me, el.dataset.k).catch(() => {}); if(act === "feat-go"){ const g = el.dataset.go; if(g === "letter-new") letterForm(); else if(g === "open-watch") go({page:"watch"}); else if(g === "open-films"){ const c = sortedCats().find(x => /film|cin[ée]/i.test(x.name || "")) || sortedCats().find(x => FILM_CAT_RE.test(x.name || "")); if(c) go({page:"domain", id: c.id}); else go({page:"watch"}); } } return; }
   if(act === "open-domains-list"){ if(el.closest(".sheet")) closeModal(); if(state.route.page !== "home") go({page:"home"}); setTimeout(() => { const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); }, 120); return; }
   if(act === "scroll-domains"){ e.preventDefault(); const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); return; }
   if(act === "day"){ openDay(+el.dataset.t); return; }
