@@ -1474,6 +1474,8 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 .stk-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sc);margin-left:4px}
 .pcol{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin-right:14px}
 .pcol input{width:42px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+
+.ap-count{margin-left:auto;font-size:.72rem;font-weight:900;background:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--deep);border-radius:99px;padding:2px 8px}
 </style>
 
 </head>
@@ -1497,7 +1499,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "30/12 à 00h06";
+const APP_VERSION = "30/12 à 00h21";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1923,9 +1925,16 @@ function reactsHTML(kind, id, obj, replyId){
 }
 /* ---------- Réactions en stickers collés sur la carte ---------- */
 const PERSON_COLORS = ["#6f9a5e", "#e8789f", "#e0a83a", "#7a8fd6", "#9b6fc9", "#d9694a", "#3f9aa3", "#8a6b4f"];
-function personColor(p){
-  const set = (state.settings.personColors || {})[p]; if(set) return set;
+function defaultPersonColor(p){
+  if(/^sarah/i.test(p)) return "#e8789f";
+  if(/^c[ée]lia/i.test(p)) return "#6f9a5e";
   const i = Math.max(0, people().indexOf(p)); return PERSON_COLORS[i % PERSON_COLORS.length];
+}
+function personColor(p){
+  const set = (state.settings.personColors || {})[p];
+  /* les anciennes couleurs par défaut (inversées) comptent comme « pas choisies » */
+  if(set && !((/^sarah/i.test(p) && set === "#6f9a5e") || (/^c[ée]lia/i.test(p) && set === "#e8789f"))) return set;
+  return defaultPersonColor(p);
 }
 /* Emplacements autour des bords de la carte, en pourcentage */
 const STK_SLOTS = [[-3, -4], [78, -5], [86, 28], [-5, 30], [86, 62], [36, -6], [-5, 62], [58, -6], [87, 88], [-4, 90]];
@@ -2008,9 +2017,10 @@ function unreadAnnounces(){
 }
 function announcePopHTML(preview){
   const list = preview || unreadAnnounces(); if(!list.length) return "";
-  return '<aside class="announce-pop" role="dialog" aria-label="Annonce"><div class="ap-head"><span class="ap-ic" aria-hidden="true">📣</span><b>'+(list.length > 1 ? list.length + " annonces" : "Petite annonce") + ' de '+esc(list[list.length-1].by)+'</b></div>'
-    + list.slice(-3).map(a => '<div class="ap-msg"><time>'+esc(fmtWhen(a.at))+'</time><p>'+esc(a.text)+'</p></div>').join("")
-    + '<button type="button" class="btn small primary" data-act="'+(preview ? 'announce-preview-close' : 'announce-read')+'">'+(preview ? 'Fermer l\'aperçu' : 'Compris ♡')+'</button>'+(preview ? '<span class="ap-prev">Aperçu : c\'est ce que verra '+esc(otherPerson() || "l'autre")+'</span>' : '')+'</aside>';
+  const one = preview ? list : [list[0]], more = preview ? 0 : list.length - 1;
+  return '<aside class="announce-pop" role="dialog" aria-label="Annonce"><div class="ap-head"><span class="ap-ic" aria-hidden="true">📣</span><b>Petite annonce de '+esc(one[one.length-1].by)+'</b>'+(list.length > 1 && !preview ? '<span class="ap-count">'+(1)+' / '+list.length+'</span>' : '')+'</div>'
+    + one.map(a => '<div class="ap-msg"><time>'+esc(fmtWhen(a.at))+'</time><p>'+esc(a.text)+'</p></div>').join("")
+    + '<button type="button" class="btn small primary" data-act="'+(preview ? 'announce-preview-close' : 'announce-read')+'" data-at="'+(preview ? '' : one[0].at)+'">'+(preview ? 'Fermer l\'aperçu' : more ? 'Compris ♡ · annonce suivante →' : 'Compris ♡')+'</button>'+(preview ? '<span class="ap-prev">Aperçu : c\'est ce que verra '+esc(otherPerson() || "l'autre")+'</span>' : '')+'</aside>';
 }
 function announceForm(){
   const other = otherPerson() || "l'autre";
@@ -4977,7 +4987,7 @@ function reglagesForm(){
       sheet.querySelectorAll(".r-bday").forEach(i => { const m = i.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if(m && +m[1] <= 31 && +m[2] <= 12) birthdays[i.dataset.p] = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); else if(!i.value.trim()) birthdays[i.dataset.p] = "none"; });
       const sm = sheet.querySelector("#r-since").value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
       const colocSince = sm ? sm[3] + "-" + sm[2].padStart(2, "0") + "-" + sm[1].padStart(2, "0") : (state.settings.colocSince || "");
-      const personColors = {...(state.settings.personColors || {})}; sheet.querySelectorAll(".r-pcol").forEach(i => { personColors[i.dataset.p] = i.value; });
+      const personColors = {...(state.settings.personColors || {})}; sheet.querySelectorAll(".r-pcol").forEach(i => { if(i.value.toLowerCase() !== defaultPersonColor(i.dataset.p)) personColors[i.dataset.p] = i.value; else delete personColors[i.dataset.p]; });
       W.setSettings({...look, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
@@ -5108,7 +5118,7 @@ document.addEventListener("click", e => {
   }
   if(act === "announce"){ e.preventDefault(); announceForm(); return; }
   if(act === "announce-preview-close"){ const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(() => pop.remove(), 250); } if(state.annDraft) announceForm(); return; }
-  if(act === "announce-read"){ const last = Math.max(...unreadAnnounces().map(a => a.at), 0); if(last){ try{ LS.set(storeKey("annRead." + state.me), String(last)); }catch(_){} W.readAnnounce(state.me, last).catch(() => {}); } const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(render, 250); } else render(); return; }
+  if(act === "announce-read"){ const last = +el.dataset.at || Math.max(...unreadAnnounces().map(a => a.at), 0); if(last){ try{ LS.set(storeKey("annRead." + state.me), String(last)); }catch(_){} W.readAnnounce(state.me, last).catch(() => {}); } const pop = el.closest(".announce-pop"); if(pop){ pop.classList.add("bye"); setTimeout(render, 250); } else render(); return; }
   if(act === "notifs-read"){ markNotifsRead(); render(); return; }
   if(act === "notifs-all"){ e.preventDefault && e.preventDefault(); notifsModal(); return; }
   if(act === "trailer"){ const it = state.items.find(i => i.id === el.dataset.id); if(it){ el.disabled = true; el.textContent = "Je cherche…"; playTrailer(it).finally(() => { if(el.isConnected){ el.disabled = false; el.textContent = "▶ Bande-annonce"; } }); } return; }
