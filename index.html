@@ -1452,6 +1452,28 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 .ca-stats small{font-size:.7rem;font-weight:800;color:var(--muted)}
 .ca-first{font-size:.85rem}
 .linkish{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--deep);text-decoration:underline;cursor:pointer}
+
+/* ===== Réactions en stickers ===== */
+.stickers{position:absolute;inset:0;pointer-events:none;z-index:6}
+.stk-g{position:absolute;display:flex;gap:2px;transform:rotate(var(--rot));pointer-events:none}
+.stk{pointer-events:auto;appearance:none;border:0;background:none;padding:0;cursor:pointer;font-size:2.35rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  filter:drop-shadow(2.5px 0 0 var(--sc)) drop-shadow(-2.5px 0 0 var(--sc)) drop-shadow(0 2.5px 0 var(--sc)) drop-shadow(0 -2.5px 0 var(--sc)) drop-shadow(0 4px 5px rgba(0,0,0,.25));
+  transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.stk-g.two .stk{font-size:1.7rem;filter:drop-shadow(2px 0 0 var(--sc)) drop-shadow(-2px 0 0 var(--sc)) drop-shadow(0 2px 0 var(--sc)) drop-shadow(0 -2px 0 var(--sc)) drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.stk-g.two .stk:nth-child(2){transform:rotate(9deg) translateY(4px)}
+.stk:active{transform:scale(1.12)}
+@media (prefers-reduced-motion:no-preference){
+  .stk.land{animation:stkland .75s cubic-bezier(.3,.7,.3,1) both}
+  .stk.peel{animation:stkpeel .45s ease-in forwards}
+}
+@keyframes stkland{0%{transform:translateY(-90px) scale(2.3) rotate(-18deg);opacity:0}45%{transform:translateY(-30px) scale(2) rotate(-10deg);opacity:1}75%{transform:scale(.82,1.14)}88%{transform:scale(1.08,.94)}100%{transform:none}}
+@keyframes stkpeel{35%{transform:rotate(-30deg) scale(1.15) translate(6px,-10px)}100%{transform:rotate(-60deg) scale(.5) translate(40px,-70px);opacity:0}}
+.reactrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.react-go{min-height:38px}
+.stk-legend{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;color:var(--muted)}
+.stk-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sc);margin-left:4px}
+.pcol{display:inline-flex;align-items:center;gap:8px;font-weight:800;margin-right:14px}
+.pcol input{width:42px;height:34px;border:0;padding:0;background:none;cursor:pointer}
 </style>
 
 </head>
@@ -1475,7 +1497,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 23h54";
+const APP_VERSION = "30/12 à 00h06";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1899,8 +1921,37 @@ function reactsHTML(kind, id, obj, replyId){
   if(replyId) return '<span class="reacts mini">'+used.concat(custom).map(btn).join("")+'<span class="react-more">'+REACTS.filter(e => !used.includes(e)).map(btn).join("")+pick+'</span><button type="button" class="react add" data-act="react-open" aria-label="Réagir">☺︎</button></span>';
   return '<div class="reacts">'+REACTS.concat(custom).map(btn).join("")+pick+'</div>';
 }
+/* ---------- Réactions en stickers collés sur la carte ---------- */
+const PERSON_COLORS = ["#6f9a5e", "#e8789f", "#e0a83a", "#7a8fd6", "#9b6fc9", "#d9694a", "#3f9aa3", "#8a6b4f"];
+function personColor(p){
+  const set = (state.settings.personColors || {})[p]; if(set) return set;
+  const i = Math.max(0, people().indexOf(p)); return PERSON_COLORS[i % PERSON_COLORS.length];
+}
+/* Emplacements autour des bords de la carte, en pourcentage */
+const STK_SLOTS = [[-3, -4], [78, -5], [86, 28], [-5, 30], [86, 62], [36, -6], [-5, 62], [58, -6], [87, 88], [-4, 90]];
+function stickersHTML(it){
+  if(!trialOn("reacts") || isWrapped(it)) return "";
+  const R = it.reacts || {};
+  const groups = Object.keys(R).map(e => ({e, who: Object.entries(R[e] || {}).sort((a, b) => a[1] - b[1])})).filter(g => g.who.length).sort((a, b) => a.who[0][1] - b.who[0][1]);
+  if(!groups.length) return "";
+  const start = hashStr(it.id) % STK_SLOTS.length;
+  return '<div class="stickers" aria-label="Réactions">' + groups.map((g, i) => {
+    const [x, y] = STK_SLOTS[(start + i * 3) % STK_SLOTS.length], lap = Math.floor(i / STK_SLOTS.length) * 6;
+    const rot = (hashStr(it.id + g.e) % 29) - 14, two = g.who.length > 1;
+    return '<span class="stk-g'+(two ? ' two' : '')+'" style="left:'+(x + lap)+'%;top:'+(y + lap)+'%;--rot:'+rot+'deg">' + g.who.map(([p, ts]) => {
+      const mine = p === state.me, land = state.justStuck === it.id + "|" + g.e + "|" + p;
+      return '<button type="button" class="stk'+(mine ? ' mine' : '')+(land ? ' land' : '')+'" style="--sc:'+esc(personColor(p))+'" data-act="stk" data-id="'+esc(it.id)+'" data-e="'+esc(g.e)+'" data-p="'+esc(p)+'" title="'+esc(mine ? "Ton sticker : touche pour le décoller" : "Collé par " + p)+'" aria-label="'+esc(reactLabel(g.e).replace(/<[^>]+>/g, "") + " de " + p)+'">'+reactLabel(g.e)+'</button>';
+    }).join("") + '</span>';
+  }).join("") + '</div>';
+}
+function reactBtnHTML(it){
+  if(!trialOn("reacts") || isWrapped(it)) return "";
+  const legend = people().length > 1 && !LS.get(storeKey("stkLegendOff")) ? '<span class="stk-legend">'+people().map(p => '<i style="--sc:'+esc(personColor(p))+'"></i>'+esc(p === state.me ? "toi" : p)).join(" ")+'</span>' : '';
+  return '<div class="reactrow"><button type="button" class="btn small react-go" data-act="stk-add" data-id="'+esc(it.id)+'">☺︎ Réagir</button>'+legend+'</div>';
+}
 /* ---------- Sélecteur d'emoji pour les réactions ---------- */
 const EMOJI_SETS = [
+  ["⭐", "Les plus utilisées", "❤️ 😂 😭 🔥 🥹 🥰 🤯 👏 😍 🫶 💀 🙈"],
   ["🕘", "Récents", null],
   ["😊", "Visages", "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤗 🤭 🫢 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 😌 😔 😪 😴 😷 🤒 🥴 😵‍💫 🤯 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 💀 🤡 👻 👽 🤖 💩 😺 😸 😹 😻 😼 😽 🙀 😿 😾"],
   ["💖", "Cœurs", "❤️ 🩷 🧡 💛 💚 🩵 💙 💜 🤎 🖤 🩶 🤍 💖 💗 💓 💞 💕 💘 💝 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 💌 💋 🫶 😻 🥰 😍 💐 🌹"],
@@ -4222,7 +4273,7 @@ function cardHTML(it, idx, ctx){
   }
   h += duoHTML(it);
   if((it.moods||[]).length) h += '<div class="moods">' + it.moods.map(m => '<button class="chip" data-act="mood" data-m="'+esc(m)+'">'+esc(capFirst(m))+'</button>').join("") + '</div>';
-  h += reactsHTML("item", it.id, it);
+  h += stickersHTML(it) + reactBtnHTML(it);
   h += '<footer><span class="who">'+(it.author ? 'de '+esc(it.author)+' · ' : '')+esc(fmtDate(it.createdAt))+'</span>'
     + '<button class="icon-btn fav" data-act="fav" data-id="'+esc(it.id)+'" aria-pressed="'+!!mine+'" aria-label="'+(mine?'Retirer des favoris':'Ajouter aux favoris')+'">'+HEART+'</button>'
     + '<button class="icon-btn" data-act="edit" data-id="'+esc(it.id)+'">Modifier</button>'
@@ -4845,11 +4896,12 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
     + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
+    + '<div class="field"><span class="lbl">Couleur de chacune (contour de vos stickers)</span><div class="row">'+people().map(p => '<label class="pcol"><input type="color" class="r-pcol" data-p="'+esc(p)+'" value="'+esc(personColor(p))+'"><span>'+esc(p)+'</span></label>').join("")+'</div></div>'
     + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="field"><label for="r-since">Début de la coloc (son anniversaire, avec un petit récap)</label><input type="text" id="r-since" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="'+(colocStart() ? esc(colocStart().toLocaleDateString("fr-FR")) : '')+'"></div><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
-    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu », lecture, films, séries, musique)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["anniv","Confettis les jours d'anniversaire"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
+    + [["reacts","Réactions en stickers sur les cartes"],["rates","Notes croisées (★ après « Vu », lecture, films, séries, musique)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["anniv","Confettis les jours d'anniversaire"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -4925,7 +4977,8 @@ function reglagesForm(){
       sheet.querySelectorAll(".r-bday").forEach(i => { const m = i.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if(m && +m[1] <= 31 && +m[2] <= 12) birthdays[i.dataset.p] = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); else if(!i.value.trim()) birthdays[i.dataset.p] = "none"; });
       const sm = sheet.querySelector("#r-since").value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
       const colocSince = sm ? sm[3] + "-" + sm[2].padStart(2, "0") + "-" + sm[1].padStart(2, "0") : (state.settings.colocSince || "");
-      W.setSettings({...look, birthdays, colocSince, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
+      const personColors = {...(state.settings.personColors || {})}; sheet.querySelectorAll(".r-pcol").forEach(i => { personColors[i.dataset.p] = i.value; });
+      W.setSettings({...look, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
   });
@@ -5007,6 +5060,23 @@ document.addEventListener("click", e => {
   if(act === "push-on"){ const inp = document.querySelector("#r-relay"), msg = document.querySelector("#r-pushmsg"); const v = inp ? inp.value.trim().replace(/\/+$/, "") : "";
     (async () => { if(v && !/^https:\/\//.test(v)){ msg.textContent = "L'adresse doit commencer par https://"; return; } if(v !== (state.settings.pushRelay || "")) await W.setSettings({pushRelay: v}); await enablePush(msg); })().catch(err => { msg.textContent = "Ça n'a pas marché : " + (err && err.message || err); }); return; }
   if(act === "push-off"){ disablePush(document.querySelector("#r-pushmsg")).catch(() => {}); return; }
+  if(act === "stk-add"){
+    const id = el.dataset.id;
+    emojiPicker(emo => {
+      if(emo === "❤️") emo = "♡";
+      const it0 = state.items.find(i => i.id === id); if(!it0) return;
+      if(((it0.reacts || {})[emo] || {})[state.me]){ toast("Tu l'as déjà collé ♡"); return; }
+      state.justStuck = id + "|" + emo + "|" + state.me; setTimeout(() => { state.justStuck = null; }, 1500);
+      W.react("item", id, null, emo, state.me).then(() => pushFor("react", {it: it0, emo})).catch(() => {});
+    });
+    return;
+  }
+  if(act === "stk"){
+    if(el.dataset.p !== state.me){ toast("Collé par " + el.dataset.p + " ♡"); return; }
+    el.classList.add("peel");
+    setTimeout(() => { W.react("item", el.dataset.id, null, el.dataset.e, state.me).catch(() => {}); }, 420);
+    return;
+  }
   if(act === "react-pick"){
     const d = {...el.dataset};
     emojiPicker(emo => {
