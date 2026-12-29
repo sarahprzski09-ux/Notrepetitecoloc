@@ -1317,6 +1317,32 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 @media (max-width:720px){ body.has-tabbar .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))} }
 @media (prefers-reduced-motion:no-preference){ .toast{animation:toastin .25s cubic-bezier(.3,1.4,.5,1)} }
 @keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}}
+
+/* ===== Rien qu'à nous ===== */
+.us{display:grid;gap:10px;margin-bottom:6px}
+.us-card{background:#fff;border-radius:20px;box-shadow:0 2px 10px -5px rgba(40,50,35,.25);overflow:hidden}
+.us-main{appearance:none;border:0;background:none;font:inherit;color:inherit;width:100%;display:flex;align-items:center;gap:12px;padding:14px 14px 10px;text-align:left;cursor:pointer;min-height:60px}
+.us-main:active{background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.us-main > span:nth-child(2){flex:1;display:grid;gap:2px}
+.us-main b{font-size:1.05rem}
+.us-main small{font-size:.8rem;color:var(--muted)}
+.us-main small em{font-style:normal;color:#c23a75;font-weight:800}
+.us-ic{font-size:1.6rem;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb, var(--accent) 22%, #fff);flex:0 0 auto}
+.us-go{color:var(--muted);font-size:1.4rem}
+.us-card:not(:has(.us-who)) .us-main{padding-bottom:14px}
+.us-who{display:flex;gap:6px;padding:0 14px 14px 70px;flex-wrap:wrap}
+.us-chip{appearance:none;font:inherit;font-size:.78rem;font-weight:800;border-radius:999px;padding:6px 12px;min-height:32px;border:1.5px solid color-mix(in srgb, var(--deep) 20%, transparent);background:var(--paper);color:var(--deep);cursor:pointer}
+.us-chip:active{transform:scale(.95)}
+.us-recap{background:linear-gradient(150deg,var(--deep),color-mix(in srgb, var(--deep) 55%, var(--rose,#ff9ab8)));color:#fff}
+.us-recap .us-main small, .us-recap .us-go{color:rgba(255,255,255,.85)}
+.us-recap .us-ic{background:rgba(255,255,255,.18)}
+.us-recap .us-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+@media (prefers-reduced-motion:no-preference){ .us-recap .us-ic{animation:usspark 2.4s ease-in-out infinite} }
+@keyframes usspark{50%{transform:rotate(-10deg) scale(1.08)}}
+.us-desk{margin:14px 0 0}
+.sheet.recapsheet h1,.sheet.recapsheet h2,.sheet.recapsheet h3{color:#fff}
+.us-desk .mh-sec h2{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:2rem;margin:0}
+.us-desk .us{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 </style>
 
 </head>
@@ -1340,7 +1366,7 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 
 </script>
 <script>
-const APP_VERSION = "21/12 à 01h37";
+const APP_VERSION = "29/12 à 19h48";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2593,6 +2619,7 @@ function moreMenu(){
     + (trialOn("search") ? tile("open-search", "🔍", "Rechercher") : '')
     + (trialOn("journal") ? tile("open-journal", "📖", "Journal") : '')
     + (trialOn("tops") ? tile("open-tops", "🏆", "Tops") : '')
+    + (trialOn("recap") && recapAvailable() ? tile("open-recap", "✨", "Récap "+recapYear()) : '')
     + tile("announce", "📣", "Annoncer")
     + tile("hug", "💖", "Câlin")
     + tile("reglages", "⚙️", "Réglages")
@@ -2802,6 +2829,7 @@ function renderHomeColoc(){
     + '<a class="num" href="#cadeaux" data-act="open-gifts"><b>'+gifts.length+'</b><span>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</span></a>'
     + '<div class="num"><b>'+shares+'</b><span>'+(shares > 1 ? "partages" : "partage")+' de colocataires</span></div></section>';
   h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
+  h += '<div class="us-desk">'+usHTML()+'</div>';
   h += '<div class="chead" id="domaines"><h2>Nos domaines</h2><button class="btn small" data-act="new-domain">+ Nouveau domaine</button></div><div class="ccards">';
   for(const c of cats){
     const th = themeOf(c), n = state.items.filter(i => i.cat === c.id).length, g = state.items.filter(i => i.cat === c.id && isWrapped(i)).length;
@@ -2836,6 +2864,24 @@ function dailyPicks(){
     out.push({it, label: labels[b] || d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric"})});
   }
   return out;
+}
+/* ---------- « Rien qu'à nous » : récap, journal, tops, avec la vue à deux ou par personne ---------- */
+function usHTML(){
+  const ppl = people(), me = state.me, parts = [];
+  const whoChips = (act, extra) => '<div class="us-who">'+['', ...ppl].map(p => '<button type="button" class="us-chip" data-act="'+act+'" data-who="'+esc(p)+'"'+(extra || '')+'>'+(p ? (p === me ? 'Moi' : esc(p)) : 'Nous deux')+'</button>').join("")+'</div>';
+  if(trialOn("recap") && recapAvailable()){
+    parts.push('<div class="us-card us-recap"><button type="button" class="us-main" data-act="open-recap"><span class="us-ic">✨</span><span><b>Votre récap '+recapYear()+'</b><small>Toute votre année en quelques pages</small></span><span class="us-go">›</span></button>'+whoChips("open-recap")+'</div>');
+  }
+  if(trialOn("journal")){
+    const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    const month = state.items.filter(i => (i.createdAt || 0) >= m0).length;
+    parts.push('<div class="us-card"><button type="button" class="us-main" data-act="open-journal-who" data-who=""><span class="us-ic">📖</span><span><b>Notre journal</b><small>'+(month ? plural(month, "partage", "partages")+' ce mois-ci' : 'Tout ce qu\'on s\'est partagé, mois par mois')+'</small></span><span class="us-go">›</span></button>'+whoChips("open-journal-who")+'</div>');
+  }
+  if(trialOn("tops")){
+    const tops = state.data.tops || [], todo = tops.filter(t => !((t.picks || {})[me] || []).length).length;
+    parts.push('<div class="us-card"><button type="button" class="us-main" data-act="open-tops"><span class="us-ic">🏆</span><span><b>Nos tops</b><small>'+(tops.length ? plural(tops.length, "top", "tops")+(todo ? ' · <em>'+todo+' à remplir</em>' : '') : 'Vos classements, côte à côte')+'</small></span><span class="us-go">›</span></button></div>');
+  }
+  return parts.length ? '<div class="mh-sec us-head"><h2>Rien qu\'à nous</h2></div><section class="us">'+parts.join("")+'</section>' : '';
 }
 function renderHomePhone(){
   applyPageTheme(null);
@@ -2877,6 +2923,7 @@ function renderHomePhone(){
     + '<a class="mh-tile t-watch" href="#a-regarder" data-act="open-watch"><span class="mh-ic">🍿</span><b>'+tw.length+'</b><small>à regarder</small></a>'
     + '<a class="mh-tile t-fav" href="#favoris" data-act="open-fav"><span class="mh-ic">♥</span><b>'+state.items.filter(i => (i.favBy || []).includes(state.me)).length+'</b><small>mes favoris</small></a>'
     + '</section>';
+  h += usHTML();
   h += letterHTML(s);
   h += '<div class="mh-sec" id="domaines"><h2>Nos domaines</h2><button class="icon-btn" data-act="new-domain">+ nouveau</button></div><nav class="mh-doms">';
   for(const c of sortedCats()){
@@ -4458,7 +4505,8 @@ document.addEventListener("click", e => {
   if(act === "top-pick"){ topPicker(el.dataset.id); return; }
   if(act === "top-del"){ if(el.dataset.armed !== "1"){ el.dataset.armed = "1"; el.textContent = "Supprimer ?"; setTimeout(() => { if(el.isConnected){ el.dataset.armed = ""; el.textContent = "×"; } }, 3000); return; } W.delTop(el.dataset.id).catch(() => {}); return; }
   if(act === "open-tops"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"tops"}); return; }
-  if(act === "open-recap"){ openRecap(); return; }
+  if(act === "open-recap"){ openRecap(el.dataset.who === undefined ? undefined : (el.dataset.who || null)); return; }
+  if(act === "open-journal-who"){ e.preventDefault(); state.jWho = el.dataset.who || null; go({page:"journal"}); return; }
   if(act === "favwho"){ state.favWho = el.dataset.who; render(); return; }
   if(act === "jwho"){ state.jWho = el.dataset.who || null; render(); return; }
   if(act === "hug"){
