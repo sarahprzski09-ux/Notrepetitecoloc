@@ -1455,7 +1455,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 21h37";
+const APP_VERSION = "29/12 à 23h22";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3124,13 +3124,13 @@ function featureIntroHTML(){
 }
 
 /* ---------- Effets de saison (hors décembre, où il neige) ---------- */
-const FX_LIST = [["auto", "Selon la saison"], ["etincelles", "Étincelles"], ["papillons", "Petits papillons"], ["poussiere", "Poussière de lumière"], ["none", "Aucun"]];
+const FX_LIST = [["auto", "Selon la saison"], ["etincelles", "Étincelles"], ["bokeh", "Bokeh pastel"], ["papillons", "Petits papillons"], ["notes", "Notes de musique"], ["lanternes", "Lanternes"], ["poussiere", "Poussière de lumière"], ["feuilles", "Feuilles d'automne"], ["none", "Aucun"]];
 function fxNow(){
   const m = new Date().getMonth(), pick = state.settings.fx || "auto";
   if(m === 11 && trialOn("neige")) return null;
   if(pick === "none") return null;
   if(pick !== "auto") return pick;
-  return m <= 1 ? "etincelles" : m <= 5 ? "papillons" : m <= 10 ? "poussiere" : null;
+  return ["etincelles", "bokeh", "papillons", "papillons", "papillons", "notes", "lanternes", "lanternes", "poussiere", "feuilles", "feuilles", null][m];
 }
 let fx = null;
 const FXR = (a, b) => a + Math.random() * (b - a);
@@ -3151,6 +3151,38 @@ const FX_DRAW = {
       const flap = Math.abs(Math.sin(t / 90 + p.ph)); c.save(); c.translate(p.x, p.y); c.rotate(Math.cos(p.a) < 0 ? -.3 : .3); c.fillStyle = p.col; c.globalAlpha = .92;
       for(const sd of [-1, 1]){ c.save(); c.scale(sd * (.25 + flap * .75), 1); c.beginPath(); c.ellipse(5, -3, 6, 4.5, -.5, 0, 6.28); c.ellipse(4, 4, 4, 3.2, .5, 0, 6.28); c.fill(); c.restore(); }
       c.globalAlpha = 1; c.fillStyle = "#5b4a45"; c.fillRect(-.8, -5, 1.6, 10); c.restore();
+    }
+  },
+  bokeh(f, c, t){
+    if(!f.st.length) for(let i = 0; i < Math.min(14, Math.max(7, Math.round(f.W * f.H / 45000))); i++) f.st.push({x: FXR(0, f.W), y: FXR(0, f.H), r: FXR(22, 54), vx: FXR(-.12, .12), vy: FXR(-.1, .1), ph: FXR(0, 6.28), col: ["255,170,200","170,200,240","250,220,140","190,220,180","210,190,245"][i % 5]});
+    for(const p of f.st){
+      p.x += p.vx; p.y += p.vy; if(p.x < -60) p.x = f.W + 60; if(p.x > f.W + 60) p.x = -60; if(p.y < -60) p.y = f.H + 60; if(p.y > f.H + 60) p.y = -60;
+      const a = .16 + .08 * Math.sin(t / 1500 + p.ph), gr = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      gr.addColorStop(0, "rgba(" + p.col + "," + a + ")"); gr.addColorStop(.75, "rgba(" + p.col + "," + (a * .8) + ")"); gr.addColorStop(1, "rgba(" + p.col + ",0)"); c.fillStyle = gr; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.28); c.fill();
+    }
+  },
+  feuilles(f, c, t){
+    if(!f.st.length) for(let i = 0; i < Math.min(12, Math.max(6, Math.round(f.W / 70))); i++) f.st.push({x: FXR(0, f.W), y: FXR(-f.H, f.H), v: FXR(.35, .7), ph: FXR(0, 6.28), r: FXR(0, 6.28), s: FXR(.8, 1.25), col: ["#d9824a","#c9622f","#e3a646","#b5532c"][i % 4]});
+    for(const p of f.st){
+      p.y += p.v; p.r += .02; const x = p.x + Math.sin(t / 800 + p.ph) * 18; if(p.y > f.H + 20){ p.y = -20; p.x = FXR(0, f.W); }
+      c.save(); c.translate(x, p.y); c.rotate(p.r); c.scale(p.s * Math.cos(t / 500 + p.ph), p.s); c.fillStyle = p.col; c.beginPath(); c.moveTo(0, -9); c.quadraticCurveTo(7, -2, 0, 9); c.quadraticCurveTo(-7, -2, 0, -9); c.fill();
+      c.strokeStyle = "rgba(90,40,20,.5)"; c.lineWidth = .7; c.beginPath(); c.moveTo(0, -7); c.lineTo(0, 10); c.stroke(); c.restore();
+    }
+  },
+  notes(f, c, t){
+    if(Math.random() < .025 * Math.max(1, f.W / 400) && f.st.length < 14) f.st.push({x: FXR(15, f.W - 15), y: f.H + 10, v: FXR(.35, .6), ph: FXR(0, 6.28), ch: ["♪","♫","♩","♬"][Math.floor(FXR(0,4))], s: FXR(14, 22), col: ["#56704b","#e58fae","#8a7bc8"][Math.floor(FXR(0,3))]});
+    f.st = f.st.filter(p => p.y > -20);
+    for(const p of f.st){ p.y -= p.v; const x = p.x + Math.sin(t / 500 + p.ph) * 8; c.globalAlpha = Math.min(1, (p.y + 20) / 70) * .85; c.fillStyle = p.col; c.font = p.s + "px serif"; c.fillText(p.ch, x, p.y); }
+    c.globalAlpha = 1;
+  },
+  lanternes(f, c, t){
+    if(!f.st.length) for(let i = 0; i < Math.min(7, Math.max(4, Math.round(f.W / 180))); i++) f.st.push({x: FXR(20, f.W - 20), y: FXR(0, f.H + 60), v: FXR(.18, .32), ph: FXR(0, 6.28), s: FXR(.7, 1.1)});
+    for(const p of f.st){
+      p.y -= p.v; if(p.y < -40){ p.y = f.H + 40; p.x = FXR(20, f.W - 20); }
+      const x = p.x + Math.sin(t / 1600 + p.ph) * 10, fl = .8 + .2 * Math.sin(t / 150 + p.ph);
+      const glow = c.createRadialGradient(x, p.y, 0, x, p.y, 34 * p.s); glow.addColorStop(0, "rgba(255,200,110," + (.35 * fl) + ")"); glow.addColorStop(1, "rgba(255,200,110,0)"); c.fillStyle = glow; c.beginPath(); c.arc(x, p.y, 34 * p.s, 0, 6.28); c.fill();
+      c.save(); c.translate(x, p.y); c.scale(p.s, p.s); const gr = c.createLinearGradient(0, -14, 0, 14); gr.addColorStop(0, "#f7b267"); gr.addColorStop(1, "#ffe3a3"); c.fillStyle = gr;
+      c.beginPath(); c.moveTo(-8, -13); c.lineTo(8, -13); c.lineTo(11, 12); c.lineTo(-11, 12); c.closePath(); c.fill(); c.fillStyle = "rgba(255,250,220," + fl + ")"; c.beginPath(); c.ellipse(0, 9, 4, 2.4, 0, 0, 6.28); c.fill(); c.restore();
     }
   },
   poussiere(f, c, t){
@@ -4731,7 +4763,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
-    + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier-février, papillons de mars à juin, poussière de lumière de juillet à novembre.</p></div>'
+    + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
     + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
