@@ -1476,6 +1476,9 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 .pcol input{width:42px;height:34px;border:0;padding:0;background:none;cursor:pointer}
 
 .ap-count{margin-left:auto;font-size:.72rem;font-weight:900;background:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--deep);border-radius:99px;padding:2px 8px}
+
+.updbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:400;appearance:none;border:0;border-radius:999px;background:var(--deep);color:#fff;font:inherit;font-size:.85rem;font-weight:700;padding:10px 16px;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;cursor:pointer;white-space:nowrap;animation:toastin .3s ease}
+.updbar b{background:#fff;color:var(--deep);border-radius:999px;padding:3px 10px;font-weight:900}
 </style>
 
 </head>
@@ -1499,7 +1502,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "30/12 à 00h21";
+const APP_VERSION = "30/12 à 00h54";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -3365,6 +3368,32 @@ function syncConfetti(){
 }
 document.addEventListener("visibilitychange", syncConfetti);
 
+/* ---------- Nouvelle version du site : on prévient et on recharge ---------- */
+let newVersionSeen = null;
+async function checkNewVersion(){
+  try{
+    if(window.__T) return null;
+    const r = await fetch(location.pathname + "?v=" + Date.now(), {cache: "no-store"}); if(!r.ok) return null;
+    const m = (await r.text()).match(/APP_VERSION\s*=\s*"([^"]+)"/);
+    if(m && m[1] !== APP_VERSION){ newVersionSeen = m[1]; showUpdateBar(); return m[1]; }
+  }catch(e){}
+  return null;
+}
+function showUpdateBar(){
+  if(document.getElementById("updbar") || !newVersionSeen) return;
+  const b = document.createElement("button"); b.id = "updbar"; b.type = "button"; b.className = "updbar";
+  b.innerHTML = '✨ Nouvelle version de la coloc <b>Mettre à jour</b>';
+  b.addEventListener("click", hardReload); document.body.appendChild(b);
+}
+async function hardReload(){
+  try{ const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : []; await Promise.all(regs.map(r => r.update().catch(() => {}))); }catch(e){}
+  try{ if(self.caches) for(const k of await caches.keys()) if(k.startsWith("coloc-shell-")) await caches.delete(k); }catch(e){}
+  location.replace(location.pathname + "?v=" + Date.now() + location.hash);
+}
+setTimeout(checkNewVersion, 4000);
+setInterval(() => { if(!document.hidden) checkNewVersion(); }, 10 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkNewVersion(); });
+
 /* ---------- Tirer vers le bas pour actualiser (téléphone) : suit le doigt, avec un élastique ---------- */
 (function pullToRefresh(){
   const MAX = 140, READY = 80;
@@ -3419,6 +3448,8 @@ document.addEventListener("visibilitychange", syncConfetti);
     el.classList.add("spin"); el.style.transform = "translate3d(-50%,12px,0)"; ring.style.strokeDashoffset = "60";
     const w = wrap(); if(w) w.style.transform = "translate3d(0,26px,0)";
     const t0 = Date.now();
+    const nv = await checkNewVersion();
+    if(nv){ toast("Nouvelle version, je recharge…"); setTimeout(hardReload, 500); return; }
     try{ await poll(); }catch(e){}
     await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));
     toast(state.syncError ? "Pas de réseau pour l'instant" : "À jour ♡");

@@ -1,6 +1,6 @@
 /* Notre petite coloc : reçoit les notifications, ouvre l'appli au toucher,
    et garde une copie de la page et des polices pour ouvrir vite (aucune donnée perso ici : elles sont chiffrées ailleurs). */
-const SHELL = "coloc-shell-v1";
+const SHELL = "coloc-shell-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for(const k of await caches.keys()) if(k.startsWith("coloc-shell-") && k !== SHELL) await caches.delete(k);
@@ -21,7 +21,8 @@ self.addEventListener("fetch", e => {
       const res = await fetch(req); if(res.ok) cache.put(key, res.clone()); return res;
     }
     /* La page : d'abord le réseau (pour avoir la dernière version), la copie si le réseau traîne ou manque */
-    const net = fetch(req, {cache: "no-store"}).then(res => { if(res.ok) cache.put(key, res.clone()); return res; });
+    const fresh = new URL(url); fresh.searchParams.set("_", Date.now());
+    const net = fetch(fresh.href, {cache: "no-store", credentials: "same-origin"}).then(res => { if(res.ok) cache.put(key, res.clone()); return res; });
     const timeout = new Promise(r => setTimeout(r, 2500));
     net.catch(() => {});
     try{
