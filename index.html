@@ -1343,6 +1343,95 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 .sheet.recapsheet h1,.sheet.recapsheet h2,.sheet.recapsheet h3{color:#fff}
 .us-desk .mh-sec h2{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:2rem;margin:0}
 .us-desk .us{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+
+/* ===== Moment à 2 ===== */
+.duo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb, var(--accent) 16%, transparent);border:1.5px dashed color-mix(in srgb, var(--deep) 25%, transparent)}
+.duo-ask{appearance:none;border:0;background:none;font:inherit;color:var(--deep);font-weight:900;display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;cursor:pointer;width:100%;padding:0;min-height:40px;align-items:center}
+.duo-ask span{grid-row:span 2;font-size:1.5rem}
+.duo-ask small{font-weight:600;color:var(--muted);font-size:.78rem}
+.duo:has(.duo-ask){padding:8px 12px}
+.duo-t{flex:1 1 180px;font-weight:800;font-size:.9rem;display:grid}
+.duo-t small{font-weight:600;color:var(--muted);font-size:.76rem}
+.duo.invite{background:#fde4ec;border-color:#f3a5bf;border-style:solid}
+.duo.ok{background:color-mix(in srgb, var(--accent) 35%, #fff);border-style:solid}
+.duo.done{border-style:solid;background:#fff}
+.duo.muted{opacity:.85}
+.wtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:2px}
+.wtabs::-webkit-scrollbar{display:none}
+.wtab{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:800;font-size:.85rem;padding:9px 14px;border-radius:999px;background:#fff;border:1.5px solid color-mix(in srgb, var(--deep) 18%, transparent);display:inline-flex;gap:7px;align-items:center}
+.wtab b{background:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--deep);border-radius:99px;padding:0 7px;font-size:.75rem}
+.wsec{margin:18px 0 26px;scroll-margin-top:16px}
+.wsec > h2{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:1.7rem;margin:0 0 10px}
+.wsub{color:var(--muted);font-size:.85rem;margin:6px 0 10px;font-weight:700}
+.wempty{background:#fff;border-radius:18px;padding:16px;color:var(--muted);border:1.5px dashed var(--line);margin:0}
+
+/* ===== Lettres « Ouvre quand… » ===== */
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.env{appearance:none;border:0;font:inherit;cursor:pointer;position:relative;aspect-ratio:1.05/1;border-radius:10px;background:linear-gradient(160deg,#fffaf1,#f5ead8);box-shadow:0 8px 18px -10px rgba(60,40,20,.45),0 1px 0 #fff inset;overflow:hidden;text-align:left;padding:0;color:var(--ink);transition:transform .15s}
+.env:active{transform:scale(.97)}
+.env-flap{position:absolute;inset:0 0 auto 0;height:44%;background:linear-gradient(160deg,#f7eddc,#ecdcc2);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.08));z-index:1}
+.env-seal{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:42px;height:42px;border-radius:50%;background:var(--seal);display:grid;place-items:center;font-size:1.25rem;box-shadow:0 0 0 3px color-mix(in srgb, var(--seal) 70%, #000) inset,0 3px 6px rgba(0,0,0,.25)}
+.env-txt{position:absolute;left:0;right:0;bottom:0;padding:0 10px 10px;gap:1px;display:grid;z-index:3;text-align:center}
+.env-txt small{font-size:.62rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.env-txt b{font-family:var(--hand);font-weight:400;font-size:1.05rem;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.env-txt i{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:700}
+.env.sealed .env-txt{padding-top:0}
+.env.sealed{outline:2px solid transparent}
+.env.opened{opacity:.78}
+.env.opened .env-flap{transform-origin:top;transform:scaleY(-.35) translateY(-8%);opacity:.6}
+.env.opened .env-seal{top:16%;width:30px;height:30px;font-size:.9rem;opacity:.75}
+@media (prefers-reduced-motion:no-preference){ .env.sealed .env-seal{animation:sealpulse 2.8s ease-in-out infinite} }
+@keyframes sealpulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.lthemes{display:flex;flex-wrap:wrap;gap:6px}
+.lth.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.lrow{flex-wrap:nowrap;gap:8px}
+.l-emo{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:14px;width:52px;min-height:44px;font-size:1.5rem;cursor:pointer;flex:0 0 auto}
+.lrow input{flex:1;min-width:0}
+.lseals{display:flex;gap:10px;flex-wrap:wrap}
+.lseal{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.lseal.on{box-shadow:0 0 0 3px var(--deep)}
+.lprev{max-width:220px;margin:4px auto 0}
+.lprev .env{width:100%;pointer-events:none}
+.sheet.lettersheet textarea#l-text{font-family:var(--hand);font-size:1.15rem;line-height:1.35;background:repeating-linear-gradient(#fffdf8 0 30px,#efe6d6 30px 31px)}
+.lask{text-align:center;padding:10px 6px}
+.lask .env-seal.big{position:static;transform:none;margin:6px auto 14px;width:84px;height:84px;font-size:2.4rem}
+.lask h2{margin:0 0 8px}
+.lread{position:relative;min-height:340px;display:grid;place-items:center;overflow:hidden;padding:20px 4px 6px}
+.lread-env{position:absolute;left:50%;top:30px;width:240px;height:160px;margin-left:-120px;border-radius:10px;background:linear-gradient(160deg,#fffaf1,#f0e2c9);box-shadow:0 10px 24px -10px rgba(60,40,20,.5);transition:transform .7s .5s ease, opacity .5s 1.1s}
+.lread-env .env-flap{transform-origin:top;transition:transform .5s ease}
+.lread-env .env-seal{transition:transform .35s ease, opacity .35s}
+.lpaper{position:relative;z-index:2;width:100%;max-width:440px;background:#fffdf8;background-image:repeating-linear-gradient(transparent 0 31px,#efe6d6 31px 32px);border-radius:6px;padding:22px 22px 18px;box-shadow:0 10px 30px -14px rgba(0,0,0,.4);transform:translateY(60px);opacity:0;transition:transform .7s .8s cubic-bezier(.2,.9,.3,1.1), opacity .4s .8s}
+.lpaper small{display:block;font-size:.7rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--seal);margin-bottom:8px}
+.ltext{font-family:var(--hand);font-size:1.25rem;line-height:32px;color:var(--ink);white-space:normal;max-height:52vh;overflow:auto}
+.lsign{font-family:var(--hand);font-size:1.3rem;text-align:right;margin:10px 0 0;color:var(--seal)}
+.lread.go .lread-env .env-seal{transform:translate(-50%,-50%) scale(1.4);opacity:0}
+.lread.go .lread-env .env-flap{transform:scaleY(-1)}
+.lread.go .lread-env{transform:translateY(120px) scale(.9);opacity:0}
+.lread.go .lpaper{transform:none;opacity:1}
+.lpaper.flat{transform:none;opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){ .lread *{transition:none !important} }
+.us-letters .us-ic{background:#fde4ec}
+
+/* ===== Anniversaire ===== */
+.bday{position:relative;margin:4px 0 14px;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(135deg,#ffd6e4,#fff1c9);box-shadow:0 8px 20px -12px rgba(190,60,110,.5);text-align:center;display:grid;gap:4px;justify-items:center}
+.bday-ic{font-size:2.2rem}
+.bday b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.6rem;color:#b23a63;line-height:1}
+.bday p{margin:0;font-size:.9rem}
+.bday .row{justify-content:center;margin-top:6px}
+canvas.confetti{z-index:55}
+
+/* ===== Tirer pour actualiser ===== */
+.ptr{position:fixed;left:50%;top:0;z-index:250;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);display:grid;place-items:center;transform:translate(-50%,-70px);transition:transform .25s ease;color:var(--deep);font-weight:900;font-size:1.2rem;pointer-events:none}
+.ptr.ready{background:var(--deep);color:#fff}
+.ptr.spin .ptr-ic{animation:ptrspin .8s linear infinite;display:block}
+.ptr.spin .ptr-ic::before{content:""}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+@media (max-width:720px){ html{overscroll-behavior-y:contain} }
+
+/* Bulles d'annonce / nouveauté : au-dessus de la barre du bas, et masquées quand une fenêtre est ouverte */
+body:has(#modalRoot .overlay) .announce-pop{display:none}
+@media (max-width:720px){ body.has-tabbar .announce-pop{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 140px);overflow:auto} }
+.feat-pop .row{gap:8px;margin-top:10px}
 </style>
 
 </head>
@@ -1366,7 +1455,7 @@ html[data-skin="coloc"] .icon-btn:active{transform:scale(.95)}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 19h48";
+const APP_VERSION = "29/12 à 20h01";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1942,6 +2031,14 @@ function notifications(){
     }
     (it.replies || []).forEach(r => { if(isOther(r.by) && r.at) ev.push({type:"reply", who: r.by, at: r.at, label, id: it.id, text: r.text}); });
   });
+  state.items.forEach(it => { const d = it.duo; if(!d || !d.status) return; const label = it.title || "un film";
+    if(d.status === "pending" && norm(d.to) === norm(me) && isOther(d.by)) ev.push({type:"duo", who: d.by, at: d.at, label, id: it.id, v: "ask"});
+    if(norm(d.by) === norm(me) && d.status !== "pending"){ if(d.okAt && isOther(d.to)) ev.push({type:"duo", who: d.to, at: d.okAt, label, id: it.id, v: "ok"}); if(d.noAt && d.status === "no") ev.push({type:"duo", who: d.to, at: d.noAt, label, id: it.id, v: "no"}); }
+  });
+  ((state.data && state.data.letters) || []).forEach(l => {
+    if(norm(l.to) === norm(me) && isOther(l.from)) ev.push({type:"letter", who: l.from, at: l.at, label: l.theme, id: l.id, v: "new"});
+    if(norm(l.from) === norm(me) && l.openedAt) ev.push({type:"letter", who: l.to, at: l.openedAt, label: l.theme, id: l.id, v: "open"});
+  });
   ((state.data && state.data.tops) || []).forEach(t => {
     if(isOther(t.by)) ev.push({type:"top", who: t.by, at: t.at, label: t.title});
     Object.entries(t.pickAt || {}).forEach(([who, at]) => { if(isOther(who)) ev.push({type:"topdone", who, at, label: t.title}); });
@@ -1950,6 +2047,8 @@ function notifications(){
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "duo") return '<button type="button" class="notif duo-n" data-act="open-watch"><span class="nic" aria-hidden="true">🛋️</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "ask" ? 'te propose de regarder ensemble' : n.v === "ok" ? 'veut bien regarder avec toi' : 'préfère pas cette fois pour')+' « '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
+  if(n.type === "letter") return '<button type="button" class="notif letter-n" data-act="open-letters"><span class="nic" aria-hidden="true">💌</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "new" ? 't\'a écrit une lettre' : 'a ouvert ta lettre')+' « Ouvre quand '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "top" || n.type === "topdone"){
     return '<button type="button" class="notif top-n" data-act="open-tops"><span class="nic" aria-hidden="true">🏆</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.type === "top" ? "propose un top : " : "a fait son top ")+'« '+esc(n.label)+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   }
@@ -2136,6 +2235,10 @@ const W = {
   announce: a => commit(d => { d.announces = [...(d.announces || []), a].slice(-30); }, "mise à jour"),
   readAnnounce: (who, ts) => commit(d => { d.announceRead = {...(d.announceRead || {}), [who]: Math.max(ts, (d.announceRead || {})[who] || 0)}; }, "mise à jour"),
   readNotifs: (who, ts) => commit(d => { d.notifRead = {...(d.notifRead || {}), [who]: Math.max(ts, (d.notifRead || {})[who] || 0)}; }, "notifications lues"),
+  addLetter: l => commit(d => { d.letters = [...(d.letters || []), l]; }, "mise à jour"),
+  updLetter: (id, patch) => commit(d => { const x = (d.letters || []).find(l => l.id === id); if(x) Object.assign(x, patch); }, "mise à jour"),
+  delLetter: id => commit(d => { d.letters = (d.letters || []).filter(l => l.id !== id); }, "mise à jour"),
+  featSeen: (who, k) => commit(d => { d.featSeen = {...(d.featSeen || {})}; d.featSeen[who] = {...(d.featSeen[who] || {}), [k]: Date.now()}; }, "mise à jour"),
   setSettings: patch => commit(d => { d.settings = {...(d.settings||{}), ...patch}; }, "réglages")
 };
 
@@ -2497,12 +2600,13 @@ function parseHash(){
   if(h === "recherche") return {page:"search"};
   if(h === "journal") return {page:"journal"};
   if(h === "tops") return {page:"tops"};
+  if(h === "lettres") return {page:"letters"};
   if(h === "notifs"){ let n = 0; const t = setInterval(() => { if(state.phase === "app" && state.data){ clearInterval(t); history.replaceState(null, "", location.pathname + location.search); notifsModal(); } else if(++n > 120) clearInterval(t); }, 500); return {page:"home"}; }
   return {page:"home"};
 }
 function go(route){
   state.route = route; state.mood = null; state.filter = null;
-  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : route.page === "tops" ? "tops" : "";
+  const h = route.page === "domain" ? "d-"+route.id : route.page === "list" ? "l-"+route.id : route.page === "fav" ? "favoris" : route.page === "gifts" ? "cadeaux" : route.page === "watch" ? "a-regarder" : route.page === "search" ? "recherche" : route.page === "journal" ? "journal" : route.page === "tops" ? "tops" : route.page === "letters" ? "lettres" : "";
   if(("#"+h) !== location.hash){
     if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search);
   }
@@ -2616,6 +2720,7 @@ function moreMenu(){
     + tile("open-domains-list", "🗂️", "Domaines")
     + tile("open-watch", "🍿", "À regarder")
     + tile("open-fav", "♥", "Favoris")
+    + tile("open-letters", "💌", "Lettres")
     + (trialOn("search") ? tile("open-search", "🔍", "Rechercher") : '')
     + (trialOn("journal") ? tile("open-journal", "📖", "Journal") : '')
     + (trialOn("tops") ? tile("open-tops", "🏆", "Tops") : '')
@@ -2644,12 +2749,13 @@ function renderInner(){
   else if(r.page === "search") renderSearch();
   else if(r.page === "journal") renderJournal();
   else if(r.page === "tops") renderTops();
-  else if(r.page === "watch") renderPick("Ma liste à regarder", "Ce qu'on t'a conseillé et que tu n'as pas encore coché « vu ».", toWatch(), "Tu as tout vu. Impressionnant.");
+  else if(r.page === "watch") renderWatch();
+  else if(r.page === "letters") renderLetters();
   else if(skinNow() === "coloc") (isPhoneHome() ? renderHomePhone() : renderHomeColoc());
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
-  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow();
+  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow(); syncConfetti();
   document.querySelectorAll(".week").forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
@@ -2825,7 +2931,7 @@ function renderHomeColoc(){
 
   const cats = sortedCats();
   const shares = state.items.length;
-  let h = announcePopHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
+  let h = birthdayHTML() + announcePopHTML() + featureIntroHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
     + '<a class="num" href="#cadeaux" data-act="open-gifts"><b>'+gifts.length+'</b><span>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</span></a>'
     + '<div class="num"><b>'+shares+'</b><span>'+(shares > 1 ? "partages" : "partage")+' de colocataires</span></div></section>';
   h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
@@ -2865,12 +2971,243 @@ function dailyPicks(){
   }
   return out;
 }
+/* ---------- Moment à 2 : proposer de regarder un film ou une série ensemble ---------- */
+const isDuoable = it => !isWrapped(it) && FILM_CAT_RE.test((catById(it.cat) || {}).name || "");
+const duoOf = it => (it && it.duo && it.duo.status) ? it.duo : null;
+function duoHTML(it){
+  if(!isDuoable(it) || !otherPerson()) return "";
+  const d = duoOf(it), me = state.me, other = otherPerson(), id = esc(it.id);
+  if(!d || d.status === "no" && d.by !== me){
+    return '<div class="duo"><button type="button" class="duo-ask" data-act="duo-ask" data-id="'+id+'"><span>🛋️</span>Moment à 2<small>propose à '+esc(other)+' de le regarder ensemble</small></button></div>';
+  }
+  if(d.status === "no") return '<div class="duo muted"><span class="duo-t">🛋️ '+esc(d.to)+' préfère pas cette fois</span><button type="button" class="btn small ghost" data-act="duo-ask" data-id="'+id+'">Reproposer</button><button type="button" class="btn small ghost" data-act="duo-clear" data-id="'+id+'">OK</button></div>';
+  if(d.status === "pending" && d.by === me) return '<div class="duo wait"><span class="duo-t">🛋️ Invitation envoyée à '+esc(d.to)+'<small>en attente de sa réponse</small></span><button type="button" class="btn small ghost" data-act="duo-clear" data-id="'+id+'">Annuler</button></div>';
+  if(d.status === "pending") return '<div class="duo invite"><span class="duo-t">🛋️ <b>'+esc(d.by)+'</b> te propose de le regarder ensemble</span><div class="row"><button type="button" class="btn small primary" data-act="duo-yes" data-id="'+id+'">Oui, ensemble ♡</button><button type="button" class="btn small ghost" data-act="duo-no" data-id="'+id+'">Pas pour moi</button></div></div>';
+  if(d.status === "ok") return '<div class="duo ok"><span class="duo-t">🛋️ À regarder ensemble<small>dans votre liste à deux</small></span><button type="button" class="btn small" data-act="duo-done" data-id="'+id+'">✓ On l\'a vu ensemble</button></div>';
+  if(d.status === "done") return '<div class="duo done"><span class="duo-t">🛋️ Vu ensemble'+(d.doneAt ? ' le '+esc(new Date(d.doneAt).toLocaleDateString("fr-FR", {day:"numeric", month:"long"})) : '')+' ♡</span></div>';
+  return "";
+}
+const duoTogether = () => state.items.filter(i => (duoOf(i) || {}).status === "ok").sort((a,b) => (b.duo.okAt || 0) - (a.duo.okAt || 0));
+const duoInvites = () => state.items.filter(i => { const d = duoOf(i); return d && d.status === "pending" && d.to === state.me; });
+const duoWaiting = () => state.items.filter(i => { const d = duoOf(i); return d && d.status === "pending" && d.by === state.me; });
+function watchCount(){ const solo = toWatch().filter(i => !duoOf(i) || ["no","done"].includes(i.duo.status)); return solo.length + duoTogether().length + duoInvites().length; }
+function renderWatch(){
+  applyPageTheme(null);
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home" aria-label="Retour à l\'accueil">← Accueil</a><h1>À regarder</h1><p class="sub">Ensemble ou chacune de son côté.</p></header>';
+  const tog = duoTogether(), inv = duoInvites(), wait = duoWaiting();
+  const solo = toWatch().filter(i => !duoOf(i) || ["no","done"].includes(i.duo.status));
+  let h = '<div class="wtabs" role="tablist">'
+    + '<a class="wtab" href="#w-ensemble">🛋️ Ensemble <b>'+tog.length+'</b></a>'
+    + (inv.length + wait.length ? '<a class="wtab" href="#w-invit">💌 Invitations <b>'+(inv.length + wait.length)+'</b></a>' : '')
+    + '<a class="wtab" href="#w-moi">🍿 Ma liste <b>'+solo.length+'</b></a></div>';
+  h += '<section class="wsec" id="w-ensemble"><h2>🛋️ À regarder ensemble</h2>'
+    + (tog.length ? wallHTML(tog, "fav") : '<p class="wempty">Rien pour l\'instant. Sur un film ou une série, touche « Moment à 2 » pour proposer de le regarder ensemble.</p>') + '</section>';
+  if(inv.length || wait.length){
+    h += '<section class="wsec" id="w-invit"><h2>💌 Invitations</h2>'
+      + (inv.length ? '<h3 class="wsub">Pour toi, à accepter'+(inv.some(isWrapped) ? ' (ouvre d\'abord le cadeau s\'il est encore emballé)' : '')+'</h3>' + wallHTML(inv, "fav") : '')
+      + (wait.length ? '<h3 class="wsub">Envoyées, en attente de réponse</h3>' + wallHTML(wait, "fav") : '') + '</section>';
+  }
+  h += '<section class="wsec" id="w-moi"><h2>🍿 Ma liste à moi</h2><p class="wsub">Ce qu\'on t\'a conseillé et que tu n\'as pas encore coché « vu ».</p>'
+    + (solo.length ? wallHTML(solo, "fav") : '<p class="wempty">Tu as tout vu. Impressionnant.</p>') + '</section>';
+  $("#main").innerHTML = h;
+}
+function duoAct(act, id){
+  const it = state.items.find(i => i.id === id); if(!it) return;
+  const me = state.me, other = otherPerson(), lab = itemLabel(it);
+  if(act === "duo-ask"){
+    W.updItem(id, {duo: {status: "pending", by: me, to: other, at: Date.now()}}).then(() => notifyOther({title: "🛋️ Moment à 2 ?", body: me + " te propose de regarder « " + lab + " » ensemble", tag: "duo-" + id, url: "./#a-regarder"})).catch(() => {});
+    toast("Invitation envoyée à " + other + " ♡");
+  } else if(act === "duo-yes"){
+    W.updItem(id, {duo: {...it.duo, status: "ok", okAt: Date.now()}}).then(() => notifyOther({title: "🛋️ C'est oui !", body: me + " veut bien regarder « " + lab + " » avec toi", tag: "duo-ok-" + id, url: "./#a-regarder"})).catch(() => {});
+    toast("Ajouté à votre liste à deux 🛋️");
+  } else if(act === "duo-no"){
+    W.updItem(id, {duo: {...it.duo, status: "no", noAt: Date.now()}}).catch(() => {});
+    toast("C'est noté, pas cette fois");
+  } else if(act === "duo-done"){
+    const seen = new Set([...(it.seenBy || []), ...people()]), at = Date.now();
+    const seenAt = {...(it.seenAt || {})}; people().forEach(p => { if(!seenAt[p]) seenAt[p] = at; });
+    W.updItem(id, {duo: {...it.duo, status: "done", doneAt: at}, seenBy: [...seen], seenAt}).catch(() => {});
+    toast("Vu ensemble ♡ Pense à mettre ta note !");
+  } else if(act === "duo-clear"){
+    W.updItem(id, {duo: null}).catch(() => {});
+  }
+}
+
+/* ---------- Lettres « Ouvre quand… » ---------- */
+const LETTER_THEMES = [
+  ["🏡", "tu as le mal du pays"], ["😂", "tu as besoin de rire"], ["🌧️", "tu es triste"], ["💪", "tu doutes de toi"],
+  ["🌙", "tu n'arrives pas à dormir"], ["🍵", "tu es stressée"], ["💭", "tu penses à moi"], ["🎉", "tu as une bonne nouvelle"],
+  ["🎂", "c'est ton anniversaire"], ["🎲", "tu t'ennuies"], ["🫂", "tu as besoin d'un câlin"], ["✈️", "tu es loin"]
+];
+const SEALS = ["#c23a5a", "#56704b", "#b8862b", "#6c5bb5", "#2f6f8f", "#d4688e"];
+const letters = () => (state.data && state.data.letters) || [];
+const lettersForMe = () => letters().filter(l => l.to === state.me);
+const sealedForMe = () => lettersForMe().filter(l => !l.openedAt);
+function envelopeHTML(l, mine){
+  const sealed = !l.openedAt;
+  return '<button type="button" class="env'+(sealed ? ' sealed' : ' opened')+'" data-act="'+(mine ? 'letter-mine' : 'letter-open')+'" data-id="'+esc(l.id)+'" style="--seal:'+esc(l.color || SEALS[0])+'">'
+    + '<span class="env-flap" aria-hidden="true"></span><span class="env-seal" aria-hidden="true">'+esc(l.emoji || "💌")+'</span>'
+    + '<span class="env-txt"><small>Ouvre quand…</small><b>'+esc(l.theme)+'</b><i>'+(mine ? 'pour '+esc(l.to)+' · '+(sealed ? 'encore scellée' : 'ouverte le '+esc(new Date(l.openedAt).toLocaleDateString("fr-FR", {day:"numeric", month:"long"}))) : 'de '+esc(l.from)+(sealed ? '' : ' · lue'))+'</i></span></button>';
+}
+function renderLetters(){
+  applyPageTheme(null);
+  const other = otherPerson() || "l'autre";
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home" aria-label="Retour à l\'accueil">← Accueil</a><h1>Ouvre quand…</h1>'
+    + '<p class="sub">Des lettres scellées à ouvrir seulement au bon moment : quand on a le mal du pays, besoin de rire, du mal à dormir… Chacune écrit les siennes pour l\'autre, et on ne les ouvre que le jour où c\'est vraiment le moment.</p>'
+    + '<div class="row"><button type="button" class="btn primary" data-act="letter-new">✍️ Écrire une lettre à '+esc(other)+'</button></div></header>';
+  const mineIn = lettersForMe().sort((a,b) => (!!a.openedAt - !!b.openedAt) || b.at - a.at);
+  const sent = letters().filter(l => l.from === state.me).sort((a,b) => b.at - a.at);
+  let h = '<section class="wsec"><h2>Pour toi</h2>' + (mineIn.length ? '<div class="envs">'+mineIn.map(l => envelopeHTML(l, false)).join("")+'</div>' : '<p class="wempty">Pas encore de lettre pour toi. Elles arriveront ici, bien scellées.</p>') + '</section>';
+  h += '<section class="wsec"><h2>Celles que j\'ai écrites</h2>' + (sent.length ? '<div class="envs">'+sent.map(l => envelopeHTML(l, true)).join("")+'</div>' : '<p class="wempty">Tu n\'en as pas encore écrit.</p>') + '</section>';
+  $("#main").innerHTML = h;
+}
+function letterForm(edit){
+  const other = otherPerson() || "l'autre";
+  let theme = edit ? edit.theme : "", emoji = edit ? edit.emoji : "💌", color = edit ? edit.color : SEALS[0];
+  openModal('<h2>'+(edit ? 'Modifier la lettre' : 'Une lettre pour '+esc(other))+'</h2>'
+    + '<p class="help">Elle restera scellée jusqu\'à ce qu\''+esc(other)+' décide que c\'est le moment de l\'ouvrir.</p>'
+    + '<form id="letForm"><div class="field"><span class="lbl">Ouvre quand…</span><div class="lthemes">'+LETTER_THEMES.map(([e, t]) => '<button type="button" class="chip lth" data-e="'+esc(e)+'" data-t="'+esc(t)+'">'+e+' '+esc(t)+'</button>').join("")+'</div></div>'
+    + '<div class="field"><label for="l-theme">Ou ton thème à toi</label><div class="row lrow"><button type="button" class="l-emo" id="l-emo" aria-label="Choisir l\'emoji du sceau">'+esc(emoji)+'</button><input type="text" id="l-theme" maxlength="70" placeholder="tu manges une pizza toute seule" value="'+esc(theme)+'"></div></div>'
+    + '<div class="field"><span class="lbl">Couleur du sceau</span><div class="lseals">'+SEALS.map(c => '<button type="button" class="lseal'+(c === color ? ' on' : '')+'" data-c="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>').join("")+'</div></div>'
+    + '<div class="field"><label for="l-text">Ta lettre</label><textarea id="l-text" rows="9" maxlength="5000" placeholder="Mon cœur, si tu lis ça…">'+esc(edit ? edit.text : "")+'</textarea></div>'
+    + '<div class="lprev" id="l-prev"></div>'
+    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="submit" class="btn primary">'+(edit ? 'Enregistrer' : 'Sceller et envoyer 💌')+'</button></div></form>', sheet => {
+    sheet.classList.add("lettersheet");
+    const inp = sheet.querySelector("#l-theme"), prev = sheet.querySelector("#l-prev"), emoB = sheet.querySelector("#l-emo");
+    const paint = () => { theme = inp.value.trim(); prev.innerHTML = theme ? envelopeHTML({id:"x", theme, emoji, color, from: state.me, at: Date.now()}, false).replace('data-act="letter-open"', 'tabindex="-1"') : ''; sheet.querySelectorAll(".lth").forEach(b => b.classList.toggle("on", b.dataset.t === theme)); };
+    sheet.querySelectorAll(".lth").forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.t; emoji = b.dataset.e; emoB.textContent = emoji; paint(); }));
+    sheet.querySelectorAll(".lseal").forEach(b => b.addEventListener("click", () => { color = b.dataset.c; sheet.querySelectorAll(".lseal").forEach(x => x.classList.toggle("on", x === b)); paint(); }));
+    emoB.addEventListener("click", () => emojiPicker(e => { emoji = e; emoB.textContent = e; paint(); }));
+    inp.addEventListener("input", paint); paint();
+    sheet.querySelector("#letForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const text = sheet.querySelector("#l-text").value.trim(); theme = inp.value.trim().replace(/^ouvre(-la)? quand\s*/i, "");
+      if(!theme){ toast("Choisis un « Ouvre quand… »"); inp.focus(); return; }
+      if(!text){ toast("Écris quelques mots ♡"); sheet.querySelector("#l-text").focus(); return; }
+      if(edit){ W.updLetter(edit.id, {theme, emoji, color, text}).catch(() => {}); closeModal(); toast("Lettre modifiée"); return; }
+      const l = {id: uid(), from: state.me, to: other, theme, emoji, color, text, at: Date.now()};
+      W.addLetter(l).then(() => notifyOther({title: "💌 Une lettre pour toi", body: state.me + " t'a écrit : « Ouvre quand " + theme + " »", tag: "letter-" + l.id, url: "./#lettres"})).catch(() => {});
+      closeModal(); toast("Lettre scellée et envoyée 💌");
+    });
+  });
+}
+function openLetter(id){
+  const l = letters().find(x => x.id === id); if(!l) return;
+  const show = () => {
+    openModal('<div class="lread" style="--seal:'+esc(l.color || SEALS[0])+'"><div class="lread-env" aria-hidden="true"><span class="env-flap"></span><span class="env-seal">'+esc(l.emoji || "💌")+'</span></div>'
+      + '<article class="lpaper"><small>Ouvre quand '+esc(l.theme)+'</small><div class="ltext">'+esc(l.text).replace(/\n/g, "<br>")+'</div><p class="lsign">'+esc(l.from)+' ♡</p></article></div>'
+      + '<div class="sheet-actions"><button type="button" class="btn primary" data-act="close">Refermer</button></div>', sheet => { sheet.classList.add("lettersheet", "lreadsheet"); requestAnimationFrame(() => sheet.querySelector(".lread").classList.add("go")); });
+    if(!l.openedAt && l.to === state.me){
+      W.updLetter(l.id, {openedAt: Date.now()}).then(() => notifyOther({title: "💌 Lettre ouverte", body: state.me + " a ouvert ta lettre « Ouvre quand " + l.theme + " »", tag: "letter-open-" + l.id, url: "./#lettres"})).catch(() => {});
+    }
+  };
+  if(l.openedAt || l.to !== state.me){ show(); return; }
+  openModal('<div class="lask" style="--seal:'+esc(l.color || SEALS[0])+'"><span class="env-seal big">'+esc(l.emoji || "💌")+'</span><h2>Ouvre quand '+esc(l.theme)+'</h2><p>'+esc(l.from)+' l\'a écrite pour ce moment-là. C\'est maintenant ?</p></div>'
+    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Pas encore</button><button type="button" class="btn primary" id="l-go">C\'est le moment 💌</button></div>', sheet => {
+    sheet.classList.add("lettersheet");
+    sheet.querySelector("#l-go").addEventListener("click", show);
+  });
+}
+function myLetter(id){
+  const l = letters().find(x => x.id === id); if(!l) return;
+  openModal('<h2>Ouvre quand '+esc(l.theme)+'</h2><p class="help">Pour '+esc(l.to)+' · '+(l.openedAt ? 'ouverte le '+esc(fmtWhen(l.openedAt)) : 'encore scellée')+'</p><div class="lpaper flat"><div class="ltext">'+esc(l.text).replace(/\n/g, "<br>")+'</div></div>'
+    + '<div class="sheet-actions">'+(l.openedAt ? '' : '<button type="button" class="btn ghost" data-act="letter-del" data-id="'+esc(l.id)+'">Supprimer</button><button type="button" class="btn" data-act="letter-edit" data-id="'+esc(l.id)+'">Modifier</button>')+'<button type="button" class="btn primary" data-act="close">Fermer</button></div>', sheet => sheet.classList.add("lettersheet"));
+}
+/* Petite bulle « nouveauté » expliquée une fois à chacune */
+const FEATURES = [{k: "letters", ic: "💌", title: "Nouveau : les lettres « Ouvre quand… »", text: "Des lettres scellées à ouvrir seulement au bon moment : quand on a le mal du pays, besoin de rire, du mal à dormir… Chacune écrit les siennes pour l'autre, choisit le thème (ou invente le sien), l'emoji et la couleur du sceau. L'autre voit l'enveloppe, et ne l'ouvre que le jour où c'est vraiment le moment.", act: "letter-new", cta: "Écrire ma première lettre"},
+  {k: "duo", ic: "🛋️", title: "Nouveau : le moment à 2", text: "Sur un film ou une série, touche « Moment à 2 » pour proposer de le regarder ensemble. Si l'autre accepte, il rejoint votre liste à deux, dans « À regarder ».", act: "open-watch", cta: "Voir la liste à deux"}];
+function featureIntroHTML(){
+  const seen = ((state.data.featSeen || {})[state.me]) || {};
+  const f = FEATURES.find(x => !seen[x.k]); if(!f) return "";
+  return '<aside class="announce-pop feat-pop" role="dialog" aria-label="Nouveauté"><div class="ap-head"><span class="ap-ic" aria-hidden="true">'+f.ic+'</span><b>'+esc(f.title)+'</b></div><div class="ap-msg"><p>'+esc(f.text)+'</p></div>'
+    + '<div class="row"><button type="button" class="btn small primary" data-act="feat-go" data-k="'+f.k+'" data-go="'+f.act+'">'+esc(f.cta)+'</button><button type="button" class="btn small ghost" data-act="feat-ok" data-k="'+f.k+'">Compris ♡</button></div></aside>';
+}
+
+/* ---------- Anniversaires : confettis toute la journée ---------- */
+function birthdayOf(p){
+  const b = (state.settings.birthdays || {})[p]; if(b) return b === "none" ? "" : b;
+  if(/^c[ée]lia/i.test(p)) return "04-14";
+  if(/^sarah/i.test(p)) return "09-09";
+  return "";
+}
+function birthdayToday(){
+  const d = new Date(), k = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return people().filter(p => birthdayOf(p) === k);
+}
+function birthdayHTML(){
+  if(!trialOn("anniv")) return "";
+  const b = birthdayToday(); if(!b.length) return "";
+  const me = state.me;
+  if(b.includes(me)) return '<aside class="bday"><span class="bday-ic">🎂</span><b>Joyeux anniversaire '+esc(me)+' !</b><p>Toute la coloc est en fête aujourd\'hui, rien que pour toi ♡</p></aside>';
+  const p = b[0];
+  return '<aside class="bday"><span class="bday-ic">🎂</span><b>C\'est l\'anniversaire de '+esc(p)+' !</b><p>Un petit mot, un câlin, une lettre ? C\'est le jour.</p><div class="row"><button type="button" class="btn small hug-btn" data-act="hug">💖 Câlin</button><button type="button" class="btn small" data-act="letter-new">💌 Une lettre</button></div></aside>';
+}
+let confetti = null;
+function syncConfetti(){
+  try{
+    const on = state.phase === "app" && !document.hidden && trialOn("anniv") && birthdayToday().length && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if(!on){ if(confetti){ cancelAnimationFrame(confetti.raf); confetti.cv.remove(); confetti = null; } return; }
+    if(confetti) return;
+    const cv = document.createElement("canvas"); cv.className = "snow confetti"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    const ctx = cv.getContext("2d"); let W, H, dpr, bits = [];
+    const cols = ["#ff9ab8", "#f3c86b", "#8fc1e8", "#b3c6a5", "#c7a6f0", "#ff7a7a"];
+    const mk = (any, burst) => ({x: burst ? W / 2 + (Math.random() - .5) * 80 : Math.random() * W, y: burst ? H * .35 : (any ? Math.random() * H : -12), vx: burst ? (Math.random() - .5) * 9 : (Math.random() - .5) * .6, vy: burst ? -4 - Math.random() * 6 : .6 + Math.random() * 1.1, r: Math.random() * 6.3, vr: (Math.random() - .5) * .2, w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[Math.floor(Math.random() * cols.length)], burst});
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener("resize", size);
+    for(let i = 0; i < 120; i++) bits.push(mk(false, true));
+    for(let i = 0; i < Math.min(55, W * H / 16000); i++) bits.push(mk(true, false));
+    let last = performance.now();
+    const tick = now => {
+      if(!confetti) return;
+      const dt = Math.min(50, now - last) / 16.7; last = now; ctx.clearRect(0, 0, W, H);
+      bits = bits.filter(b => {
+        if(b.burst){ b.vy += .18 * dt; b.vx *= .985; } b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+        if(b.y > H + 12){ if(b.burst) return false; Object.assign(b, mk(false, false)); }
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.scale(1, Math.cos(b.r * 2)); ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+        return true;
+      });
+      confetti.raf = requestAnimationFrame(tick);
+    };
+    confetti = {cv, raf: requestAnimationFrame(tick)};
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", syncConfetti);
+
+/* ---------- Tirer vers le bas pour actualiser (téléphone) ---------- */
+(function pullToRefresh(){
+  let y0 = null, dy = 0, el = null, busy = false;
+  const ok = () => state.phase === "app" && !document.querySelector("#modalRoot .overlay, #emojiPop, .lightbox") && scrollY <= 0;
+  addEventListener("touchstart", e => { if(busy || e.touches.length !== 1 || !ok() || (e.target && e.target.closest && e.target.closest(".mh-strip, .filterbar, .regtabs, input, textarea, select"))) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, {passive: true});
+  addEventListener("touchmove", e => {
+    if(y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if(dy <= 0 || scrollY > 0){ if(el) el.style.transform = "translate(-50%,-70px)"; return; }
+    if(!el){ el = document.createElement("div"); el.className = "ptr"; el.innerHTML = '<span class="ptr-ic">↓</span>'; document.body.appendChild(el); }
+    const d = Math.min(110, dy * .5);
+    el.style.transform = "translate(-50%," + (d - 60) + "px) rotate(" + (d * 3) + "deg)";
+    el.classList.toggle("ready", d > 64);
+  }, {passive: true});
+  addEventListener("touchend", async () => {
+    if(y0 === null || !el){ y0 = null; return; }
+    const ready = el.classList.contains("ready"); y0 = null;
+    if(!ready){ el.style.transform = "translate(-50%,-70px)"; const e0 = el; el = null; setTimeout(() => e0.remove(), 250); return; }
+    busy = true; el.classList.add("spin"); el.querySelector(".ptr-ic").textContent = "↻"; el.style.transform = "translate(-50%,14px)";
+    try{ await poll(); }catch(e){}
+    toast(state.syncError ? "Pas de réseau pour l'instant" : "À jour ♡");
+    const e0 = el; el = null; e0.style.transform = "translate(-50%,-70px)"; setTimeout(() => { e0.remove(); busy = false; }, 300);
+  });
+})();
+
 /* ---------- « Rien qu'à nous » : récap, journal, tops, avec la vue à deux ou par personne ---------- */
 function usHTML(){
   const ppl = people(), me = state.me, parts = [];
   const whoChips = (act, extra) => '<div class="us-who">'+['', ...ppl].map(p => '<button type="button" class="us-chip" data-act="'+act+'" data-who="'+esc(p)+'"'+(extra || '')+'>'+(p ? (p === me ? 'Moi' : esc(p)) : 'Nous deux')+'</button>').join("")+'</div>';
   if(trialOn("recap") && recapAvailable()){
     parts.push('<div class="us-card us-recap"><button type="button" class="us-main" data-act="open-recap"><span class="us-ic">✨</span><span><b>Votre récap '+recapYear()+'</b><small>Toute votre année en quelques pages</small></span><span class="us-go">›</span></button>'+whoChips("open-recap")+'</div>');
+  }
+  {
+    const sealed = sealedForMe().length, sent = letters().filter(l => l.from === me).length;
+    parts.push('<div class="us-card us-letters"><button type="button" class="us-main" data-act="open-letters"><span class="us-ic">💌</span><span><b>Ouvre quand…</b><small>'+(sealed ? '<em>'+plural(sealed, "lettre scellée", "lettres scellées")+' pour toi</em>' : sent ? plural(sent, "lettre écrite", "lettres écrites")+' pour '+esc(otherPerson() || "l'autre") : 'Des lettres à ouvrir au bon moment')+'</small></span><span class="us-go">›</span></button></div>');
   }
   if(trialOn("journal")){
     const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -2898,7 +3235,7 @@ function renderHomePhone(){
     + '<span class="cscript mh-script">'+esc(s.script || "à deux")+'</span>'
     + (s.subtitle ? '<p class="mh-sub">'+esc(s.subtitle)+'</p>' : '')
     + '</header>';
-  let h = announcePopHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
+  let h = birthdayHTML() + announcePopHTML() + featureIntroHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
   if(picks.length){
     h += '<div class="mh-strip">' + picks.map(({it, label}, k) => {
       const text = it.note || it.why || (it.rich ? richText(it.rich).slice(0, 140) : "");
@@ -2920,7 +3257,7 @@ function renderHomePhone(){
   h += '<section class="mh-tiles">'
     + '<a class="mh-tile t-gift" href="#cadeaux" data-act="open-gifts"><span class="mh-ic">🎁</span><b>'+gifts.length+'</b><small>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</small></a>'
     + '<a class="mh-tile t-new" href="#" data-act="notifs-all"><span class="mh-ic">🔔</span><b>'+nUnread+'</b><small>'+(nUnread > 1 ? "nouveautés" : "nouveauté")+'</small></a>'
-    + '<a class="mh-tile t-watch" href="#a-regarder" data-act="open-watch"><span class="mh-ic">🍿</span><b>'+tw.length+'</b><small>à regarder</small></a>'
+    + '<a class="mh-tile t-watch" href="#a-regarder" data-act="open-watch"><span class="mh-ic">🍿</span><b>'+watchCount()+'</b><small>à regarder</small></a>'
     + '<a class="mh-tile t-fav" href="#favoris" data-act="open-fav"><span class="mh-ic">♥</span><b>'+state.items.filter(i => (i.favBy || []).includes(state.me)).length+'</b><small>mes favoris</small></a>'
     + '</section>';
   h += usHTML();
@@ -3714,6 +4051,7 @@ function cardHTML(it, idx, ctx){
     }).join("") + '</div>';
     h += ratesHTML(it);
   }
+  h += duoHTML(it);
   if((it.moods||[]).length) h += '<div class="moods">' + it.moods.map(m => '<button class="chip" data-act="mood" data-m="'+esc(m)+'">'+esc(capFirst(m))+'</button>').join("") + '</div>';
   h += reactsHTML("item", it.id, it);
   h += '<footer><span class="who">'+(it.author ? 'de '+esc(it.author)+' · ' : '')+esc(fmtDate(it.createdAt))+'</span>'
@@ -4283,7 +4621,7 @@ function passwordForm(){
 /* Réglages rangés en onglets : on regroupe les sections (h3.subhead) après coup */
 const REG_TABS = [["look","🎨","Apparence"],["content","🎬","Contenu"],["notif","🔔","Notifs"],["sec","🔒","Sécurité"],["trial","🧪","Essais"]];
 function regTabOf(title){
-  if(/texte|couleur|police/i.test(title)) return "look";
+  if(/texte|couleur|police|anniv/i.test(title)) return "look";
   if(/notif/i.test(title)) return "notif";
   if(/s[ée]curit/i.test(title)) return "sec";
   if(/essai/i.test(title)) return "trial";
@@ -4337,10 +4675,11 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
-    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu », lecture, films, séries, musique)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
+    + [["reacts","Réactions rapides (♡ 😂 😭 🔥 🥹)"],["rates","Notes croisées (★ après « Vu », lecture, films, séries, musique)"],["tops","Nos tops"],["recap","Récap de l'année (décembre et janvier)"],["noel","Guirlande de Noël sur le titre (décembre)"],["neige","Neige qui tombe (décembre)"],["anniv","Confettis les jours d'anniversaire"],["search","Recherche"],["journal","Journal de la coloc"]].map(([k, l]) => '<label class="check"><input type="checkbox" data-trial="'+k+'"'+(trialOn(k) ? ' checked' : '')+'> '+l+'</label>').join("")
     + '<h3 class="subhead">Sécurité</h3>'
     + '<p class="help">Chiffrement AES-256, clé tirée du mot de passe avec '+(state.config && state.config.kdf === "argon2id" ? 'Argon2id (protection renforcée).' : 'PBKDF2. En changeant le mot de passe, tu passes à Argon2id, plus résistant.')+'</p>'
     + '<div class="row"><button type="button" class="btn small" data-act="change-pw">Changer le mot de passe</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter de cet appareil</button></div>'
@@ -4412,7 +4751,9 @@ function reglagesForm(){
     overlay.addEventListener("click", e => { if(e.target === overlay) revert(); }, true);
     sheet.querySelector("#regForm").addEventListener("submit", e => {
       e.preventDefault(); state.previewLook = false;
-      W.setSettings({...look, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
+      const birthdays = {...(state.settings.birthdays || {})};
+      sheet.querySelectorAll(".r-bday").forEach(i => { const m = i.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if(m && +m[1] <= 31 && +m[2] <= 12) birthdays[i.dataset.p] = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); else if(!i.value.trim()) birthdays[i.dataset.p] = "none"; });
+      W.setSettings({...look, birthdays, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
   });
@@ -4443,6 +4784,14 @@ document.addEventListener("click", e => {
   if(act === "open-gifts"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"gifts"}); return; }
   if(act === "open-watch"){ e.preventDefault(); go({page:"watch"}); return; }
   if(act === "more-menu"){ moreMenu(); return; }
+  if(act && act.startsWith("duo-")){ duoAct(act, el.dataset.id); return; }
+  if(act === "open-letters"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"letters"}); return; }
+  if(act === "letter-new"){ letterForm(); return; }
+  if(act === "letter-open"){ openLetter(el.dataset.id); return; }
+  if(act === "letter-mine"){ myLetter(el.dataset.id); return; }
+  if(act === "letter-edit"){ const l = letters().find(x => x.id === el.dataset.id); if(l) letterForm(l); return; }
+  if(act === "letter-del"){ if(confirm("Supprimer cette lettre ? Elle n'a pas encore été ouverte.")){ W.delLetter(el.dataset.id).catch(() => {}); closeModal(); } return; }
+  if(act === "feat-ok" || act === "feat-go"){ W.featSeen(state.me, el.dataset.k).catch(() => {}); if(act === "feat-go"){ const g = el.dataset.go; if(g === "letter-new") letterForm(); else if(g === "open-watch") go({page:"watch"}); } return; }
   if(act === "open-domains-list"){ if(el.closest(".sheet")) closeModal(); if(state.route.page !== "home") go({page:"home"}); setTimeout(() => { const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); }, 120); return; }
   if(act === "scroll-domains"){ e.preventDefault(); const t = document.getElementById("domaines"); if(t) t.scrollIntoView({behavior:"smooth"}); return; }
   if(act === "day"){ openDay(+el.dataset.t); return; }
