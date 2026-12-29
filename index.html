@@ -1442,6 +1442,16 @@ body.ptr-drag .wrap{transition:none}
 body:has(#modalRoot .overlay) .announce-pop{display:none}
 @media (max-width:720px){ body.has-tabbar .announce-pop{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 140px);overflow:auto} }
 .feat-pop .row{gap:8px;margin-top:10px}
+
+/* Anniversaire de la coloc */
+.coloc-anniv{background:linear-gradient(135deg,#dfeccf,#fff1c9)}
+.coloc-anniv b{color:var(--deep)}
+.ca-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:8px 0 4px}
+.ca-stats div{background:rgba(255,255,255,.75);border-radius:14px;padding:8px 4px;display:grid}
+.ca-stats div b{font-family:var(--display);font-size:1.6rem;color:var(--deep);line-height:1}
+.ca-stats small{font-size:.7rem;font-weight:800;color:var(--muted)}
+.ca-first{font-size:.85rem}
+.linkish{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--deep);text-decoration:underline;cursor:pointer}
 </style>
 
 </head>
@@ -1465,7 +1475,7 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 
 </script>
 <script>
-const APP_VERSION = "29/12 à 23h44";
+const APP_VERSION = "29/12 à 23h54";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2240,7 +2250,7 @@ const W = {
   addTop: t => commit(d => { d.tops = [...(d.tops || []), t]; }, "mise à jour"),
   delTop: id => commit(d => { d.tops = (d.tops || []).filter(t => t.id !== id); }, "mise à jour"),
   setTopPicks: (id, who, picks) => commit(d => { const t = (d.tops || []).find(x => x.id === id); if(!t) return; t.picks = {...(t.picks || {}), [who]: picks}; t.pickAt = {...(t.pickAt || {}), [who]: Date.now()}; }, "mise à jour"),
-  hug: h => commit(d => { d.hugs = [...(d.hugs || []), h].slice(-30); }, "mise à jour"),
+  hug: h => commit(d => { d.hugCount = (d.hugCount || (d.hugs || []).length) + 1; d.hugs = [...(d.hugs || []), h].slice(-30); }, "mise à jour"),
   hugSeen: (who, ts) => commit(d => { d.hugSeen = {...(d.hugSeen || {}), [who]: Math.max(ts, (d.hugSeen || {})[who] || 0)}; }, "mise à jour"),
   announce: a => commit(d => { d.announces = [...(d.announces || []), a].slice(-30); }, "mise à jour"),
   readAnnounce: (who, ts) => commit(d => { d.announceRead = {...(d.announceRead || {}), [who]: Math.max(ts, (d.announceRead || {})[who] || 0)}; }, "mise à jour"),
@@ -2777,7 +2787,7 @@ function showOpenedGift(id){
   const it = state.items.find(i => i.id === id); if(!it) return;
   const c = catById(it.cat);
   openModal('<h2 class="gift-reveal">Ton cadeau ♡</h2><div class="modal-wall opened" data-live="'+esc(it.id)+'">'+wallHTML([it], "fav")+'</div>'
-    + '<div class="sheet-actions">'+(c ? '<button type="button" class="btn" data-act="goto-item" data-id="'+esc(it.id)+'">Voir dans « '+esc(c.name)+' »</button>' : '')+'<button type="button" class="btn primary" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button></div>');
+    + '<div class="sheet-actions"><button type="button" class="btn'+(c ? '' : ' primary')+'" data-act="close">'+(state.items.some(isWrapped) ? "Cadeau suivant" : "Fermer")+'</button>'+(c ? '<button type="button" class="btn primary" data-act="goto-item" data-id="'+esc(it.id)+'">Aller dans « '+esc(c.name)+' » →</button>' : '')+'</div>');
   hydratePhotos(); markRichOverflow();
 }
 function toWatch(){ return state.items.filter(i => isMedia(i) && i.author !== state.me && !(i.seenBy || []).includes(state.me)).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)); }
@@ -2941,7 +2951,7 @@ function renderHomeColoc(){
 
   const cats = sortedCats();
   const shares = state.items.length;
-  let h = birthdayHTML() + announcePopHTML() + featureIntroHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
+  let h = birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
     + '<a class="num" href="#cadeaux" data-act="open-gifts"><b>'+gifts.length+'</b><span>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</span></a>'
     + '<div class="num"><b>'+shares+'</b><span>'+(shares > 1 ? "partages" : "partage")+' de colocataires</span></div></section>';
   h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
@@ -3240,10 +3250,33 @@ function birthdayHTML(){
   const p = b[0];
   return '<aside class="bday"><span class="bday-ic">🎂</span><b>C\'est l\'anniversaire de '+esc(p)+' !</b><p>Un petit mot, un câlin, une lettre ? C\'est le jour.</p><div class="row"><button type="button" class="btn small hug-btn" data-act="hug">💖 Câlin</button><button type="button" class="btn small" data-act="letter-new">💌 Une lettre</button></div></aside>';
 }
+/* ---------- Anniversaire de la coloc ---------- */
+function colocStart(){
+  const s0 = state.settings.colocSince; if(s0 && /^\d{4}-\d{2}-\d{2}$/.test(s0)){ const [y, m, d] = s0.split("-").map(Number); return new Date(y, m - 1, d); }
+  const ts = state.items.map(i => i.createdAt || 0).filter(Boolean); if(!ts.length) return null;
+  const d = new Date(Math.min(...ts)); return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function colocYearsToday(){
+  const s0 = colocStart(); if(!s0) return 0; const t = new Date();
+  if(t.getMonth() !== s0.getMonth() || t.getDate() !== s0.getDate()) return 0;
+  return t.getFullYear() - s0.getFullYear();
+}
+function colocAnnivHTML(){
+  if(!trialOn("anniv")) return "";
+  const n = colocYearsToday(); if(n < 1) return "";
+  const items = state.items, d = state.data, since = colocStart();
+  const replies = items.reduce((a, i) => a + (i.replies || []).length, 0), photos = items.filter(i => i.photoId).length;
+  const lets = (d.letters || []).length, hugs = d.hugCount || (d.hugs || []).length, duo = items.filter(i => (i.duo || {}).status === "done").length;
+  const first = [...items].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))[0];
+  const stat = (v, l) => v ? '<div><b>'+v+'</b><small>'+l+'</small></div>' : '';
+  return '<aside class="bday coloc-anniv"><span class="bday-ic">🏡</span><b>'+(n === 1 ? '1 an' : n+' ans')+' de coloc !</b><p>Depuis le '+esc(since.toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}))+', on s\'est partagé tout ça :</p>'
+    + '<div class="ca-stats">'+stat(items.length, "petits trucs")+stat(replies, "réponses")+stat(photos, "photos")+stat(lets, lets > 1 ? "lettres" : "lettre")+stat(hugs, hugs > 1 ? "câlins" : "câlin")+stat(duo, "vus ensemble")+'</div>'
+    + (first ? '<p class="ca-first">Le tout premier : <button type="button" class="linkish" data-act="show-item" data-id="'+esc(first.id)+'">« '+esc(itemLabel(first))+' »</button>, par '+esc(first.author || "")+'</p>' : '')+'</aside>';
+}
 let confetti = null;
 function syncConfetti(){
   try{
-    const on = state.phase === "app" && !document.hidden && trialOn("anniv") && birthdayToday().length && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const on = state.phase === "app" && !document.hidden && trialOn("anniv") && (birthdayToday().length || colocYearsToday() >= 1) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     if(!on){ if(confetti){ cancelAnimationFrame(confetti.raf); confetti.cv.remove(); confetti = null; } return; }
     if(confetti) return;
     const cv = document.createElement("canvas"); cv.className = "snow confetti"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
@@ -3273,7 +3306,7 @@ document.addEventListener("visibilitychange", syncConfetti);
 
 /* ---------- Tirer vers le bas pour actualiser (téléphone) : suit le doigt, avec un élastique ---------- */
 (function pullToRefresh(){
-  const MAX = 120, READY = 62;
+  const MAX = 140, READY = 80;
   let y0 = null, x0 = 0, dir = null, el = null, ring = null, busy = false, d = 0, raf = 0, buzzed = false;
   const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) < 4;
   const ok = () => state.phase === "app" && !document.querySelector("#modalRoot .overlay, #emojiPop, .lightbox") && atTop();
@@ -3313,7 +3346,7 @@ document.addEventListener("visibilitychange", syncConfetti);
     if(!dir){ if(Math.abs(tx) < 6 && Math.abs(dy) < 6) return; dir = (dy > 0 && Math.abs(dy) > Math.abs(tx)) ? "v" : "h"; if(dir === "h"){ y0 = null; return; } }
     if(!atTop() && !el){ y0 = null; return; }
     if(!el){ make(); document.body.classList.add("ptr-drag"); }
-    d = dy <= 0 ? 0 : MAX * (1 - Math.exp(-dy / 170));   /* élastique : facile au début, freine ensuite */
+    d = dy <= 0 ? 0 : MAX * (1 - Math.exp(-dy / 200));   /* élastique : facile au début, freine ensuite */
     schedule();
   }, {passive: true});
   const end = async () => {
@@ -3371,7 +3404,7 @@ function renderHomePhone(){
     + '<span class="cscript mh-script">'+esc(s.script || "à deux")+'</span>'
     + (s.subtitle ? '<p class="mh-sub">'+esc(s.subtitle)+'</p>' : '')
     + '</header>';
-  let h = birthdayHTML() + announcePopHTML() + featureIntroHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
+  let h = birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
   if(picks.length){
     h += '<div class="mh-strip">' + picks.map(({it, label}, k) => {
       const text = it.note || it.why || (it.rich ? richText(it.rich).slice(0, 140) : "");
@@ -4812,7 +4845,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
     + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
-    + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
+    + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="field"><label for="r-since">Début de la coloc (son anniversaire, avec un petit récap)</label><input type="text" id="r-since" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="'+(colocStart() ? esc(colocStart().toLocaleDateString("fr-FR")) : '')+'"></div><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
     + '<h3 class="subhead">Vidéos TikTok</h3><div class="row"><button type="button" class="btn small" data-act="tt-check">Vérifier les TikTok</button></div>'
     + pushSettingsHTML()
     + '<h3 class="subhead">Fonctions en essai</h3><p class="help">Décoche ce qui ne te plaît pas : ça disparaît pour vous deux.</p>'
@@ -4890,7 +4923,9 @@ function reglagesForm(){
       e.preventDefault(); state.previewLook = false;
       const birthdays = {...(state.settings.birthdays || {})};
       sheet.querySelectorAll(".r-bday").forEach(i => { const m = i.value.trim().match(/^(\d{1,2})\D(\d{1,2})$/); if(m && +m[1] <= 31 && +m[2] <= 12) birthdays[i.dataset.p] = String(m[2]).padStart(2, "0") + "-" + String(m[1]).padStart(2, "0"); else if(!i.value.trim()) birthdays[i.dataset.p] = "none"; });
-      W.setSettings({...look, birthdays, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
+      const sm = sheet.querySelector("#r-since").value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
+      const colocSince = sm ? sm[3] + "-" + sm[2].padStart(2, "0") + "-" + sm[1].padStart(2, "0") : (state.settings.colocSince || "");
+      W.setSettings({...look, birthdays, colocSince, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
   });
