@@ -1486,6 +1486,8 @@ body:has(#modalRoot .overlay) .announce-pop{display:none}
 .stk.dragging{transform:rotate(var(--rot,0deg)) scale(1.3);z-index:20;filter:drop-shadow(2.5px 0 0 var(--sc)) drop-shadow(-2.5px 0 0 var(--sc)) drop-shadow(0 2.5px 0 var(--sc)) drop-shadow(0 -2.5px 0 var(--sc)) drop-shadow(0 12px 10px rgba(0,0,0,.3));transition:transform .15s}
 body.stk-dragging{-webkit-user-select:none;user-select:none}
 body.stk-dragging .card{touch-action:none}
+
+.stk-g{max-width:100%}
 </style>
 
 </head>
@@ -1509,7 +1511,7 @@ body.stk-dragging .card{touch-action:none}
 
 </script>
 <script>
-const APP_VERSION = "30/12 à 00h58";
+const APP_VERSION = "30/12 à 01h00";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1947,7 +1949,7 @@ function personColor(p){
   return defaultPersonColor(p);
 }
 /* Emplacements autour des bords de la carte, en pourcentage */
-const STK_SLOTS = [[-3, -4], [78, -5], [86, 28], [-5, 30], [86, 62], [36, -6], [-5, 62], [58, -6], [87, 88], [-4, 90]];
+const STK_SLOTS = [[2, 2], [80, 2], [82, 30], [2, 30], [82, 58], [40, 2], [2, 58], [60, 2], [80, 80], [2, 80]];
 function stickersHTML(it){
   if(!trialOn("reacts") || isWrapped(it)) return "";
   const R = it.reacts || {};
@@ -1958,9 +1960,9 @@ function stickersHTML(it){
     return '<button type="button" draggable="false" class="stk'+(mine ? ' mine' : '')+(land ? ' land' : '')+(extraCls || '')+'" style="--sc:'+esc(personColor(p))+';'+(style || '')+'" data-act="stk" data-id="'+esc(it.id)+'" data-e="'+esc(g.e)+'" data-p="'+esc(p)+'" title="'+esc(mine ? "Ton sticker : touche pour le décoller, garde le doigt appuyé pour le déplacer" : "Collé par " + p)+'" aria-label="'+esc(reactLabel(g.e).replace(/<[^>]+>/g, "") + " de " + p)+'">'+reactLabel(g.e)+'</button>'; };
   let placed = "";
   groups.forEach(g => { const two = g.who.length > 1; g.who = g.who.filter(([p]) => { const pos = P[g.e + "|" + p]; if(!pos) return true;
-    placed += stkBtn(g, p, ' placed' + (two ? ' small' : ''), 'left:'+pos[0]+'%;top:'+pos[1]+'%;--rot:'+((hashStr(it.id + g.e + p) % 29) - 14)+'deg'); return false; }); });
+    placed += stkBtn(g, p, ' placed' + (two ? ' small' : ''), 'left:'+Math.max(0, Math.min(88, pos[0]))+'%;top:'+Math.max(0, Math.min(88, pos[1]))+'%;--rot:'+((hashStr(it.id + g.e + p) % 29) - 14)+'deg'); return false; }); });
   return '<div class="stickers" aria-label="Réactions">' + placed + groups.filter(g => g.who.length).map((g, i) => {
-    const [x, y] = STK_SLOTS[(start + i * 3) % STK_SLOTS.length], lap = Math.floor(i / STK_SLOTS.length) * 6;
+    const [x, y] = STK_SLOTS[(start + i * 3) % STK_SLOTS.length], lap = Math.floor(i / STK_SLOTS.length) * 4;
     const rot = (hashStr(it.id + g.e) % 29) - 14, two = g.who.length > 1;
     return '<span class="stk-g'+(two ? ' two' : '')+'" style="left:'+(x + lap)+'%;top:'+(y + lap)+'%;--rot:'+rot+'deg">' + g.who.map(([p]) => stkBtn(g, p)).join("") + '</span>';
   }).join("") + '</div>';
@@ -1993,7 +1995,7 @@ let stkDragJustEnded = false;
     e.preventDefault();
     const b = st.box.getBoundingClientRect(), w = st.el.offsetWidth, h = st.el.offsetHeight;
     let x = (e.clientX - st.dx - b.left) / b.width * 100, y = (e.clientY - st.dy - b.top) / b.height * 100;
-    x = Math.max(-8, Math.min(100 - w / b.width * 100 + 6, x)); y = Math.max(-6, Math.min(100 - h / b.height * 100 + 4, y));
+    x = Math.max(0, Math.min(100 - w / b.width * 100, x)); y = Math.max(0, Math.min(100 - h / b.height * 100, y));
     st.el.style.left = x + "%"; st.el.style.top = y + "%"; st.x = x; st.y = y;
   }, {passive: false});
   const end = e => {
