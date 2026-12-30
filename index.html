@@ -1488,6 +1488,9 @@ body.stk-dragging{-webkit-user-select:none;user-select:none}
 body.stk-dragging .card{touch-action:none}
 
 .stk-g{max-width:100%}
+
+html.no-drag .card, html.no-drag .tile, html.no-drag .ccard, html.no-drag .ltile{-webkit-user-drag:none;cursor:auto}
+html.no-drag .drag-hint{display:none}
 </style>
 
 </head>
@@ -1511,7 +1514,7 @@ body.stk-dragging .card{touch-action:none}
 
 </script>
 <script>
-const APP_VERSION = "30/12 à 01h03";
+const APP_VERSION = "30/12 à 01h08";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2820,7 +2823,7 @@ function restoreDrafts(list){
     if(d.focus){ inp.focus(); try{ inp.setSelectionRange(d.s, d.e); }catch(e){} }
   });
 }
-function refreshLiveModal(){ refreshLiveModal0(); setupWallMore(); }
+function refreshLiveModal(){ refreshLiveModal0(); setupWallMore(); noTouchDrag(); }
 function refreshLiveModal0(){
   const mw = document.querySelector(".sheet .modal-wall[data-live]"); if(!mw) return;
   const it = state.items.find(i => i.id === mw.dataset.live);
@@ -2895,7 +2898,7 @@ function renderInner(){
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
-  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow(); syncConfetti(); syncFx();
+  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); noTouchDrag(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow(); syncConfetti(); syncFx();
   document.querySelectorAll(".week").forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
@@ -3715,6 +3718,10 @@ const MUSIC_HOST = /(^|\.)spotify\.com$|^spotify\.link$|(^|\.)tidal\.com$|(^|\.)
 function isMusicUrl(u){ try{ const h = new URL(String(u).trim()).hostname.replace(/^www\./, ""); return MUSIC_HOST.test(h) || (/(^|\.)youtube\.com$|^youtu\.be$/.test(h) && false); }catch(e){ return false; } }
 const PLATFORMS = [["spotify","Spotify"],["tidal","Tidal"],["youtubeMusic","YouTube Music"],["youtube","YouTube"]];
 const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+/* Les fiches ne se déplacent qu'à la souris : sur téléphone, un doigt appuyé ne bouge que les stickers */
+const CAN_DRAG = !IS_MOBILE && !(window.matchMedia && matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches);
+function noTouchDrag(root){ if(CAN_DRAG) return; (root || document).querySelectorAll('[draggable="true"]').forEach(e => e.setAttribute("draggable", "false")); }
+if(!CAN_DRAG) document.documentElement.classList.add("no-drag");
 function platformOf(url){
   try{
     const h = new URL(String(url).trim()).hostname.replace(/^www\./, "");
@@ -4219,7 +4226,7 @@ function renderDomain(c){
   h += '<button class="ltile new" data-act="new-list" style="border:none;background:none;font:inherit;text-align:left"><div class="lcover">+</div><strong>Nouvelle '+esc(one)+'</strong></button></div>';
   const loose = all.filter(i => !i.list || !listById(i.list)).sort((a,b)=>itemKey(a)-itemKey(b));
   h += '<h2 class="section">'+(lists.length ? 'Pas encore rangés' : 'Dans ce domaine')+(loose.length ? ' <small>'+loose.length+'</small>' : '')+'</h2>';
-  if(loose.length > 1 || lists.length) h += '<p class="tip">Glisse une carte pour changer l\'ordre, ou sur une '+esc(one)+' pour l\'y ranger.</p>';
+  if(loose.length > 1 || lists.length) h += '<p class="tip drag-hint">Glisse une carte pour changer l\'ordre, ou sur une '+esc(one)+' pour l\'y ranger.</p>';
   h += loose.length ? wallHTML(loose, "domain")
     : emptyHTML(lists.length ? "Tout est rangé" : "« "+c.name+" » est encore vide", lists.length ? "Les nouveaux ajouts arriveront ici en attendant d'être rangés." : "La première trouvaille ira ici.");
   $("#main").innerHTML = h;
@@ -4241,7 +4248,7 @@ function renderList(l){
   if(state.mood) shown = shown.filter(i => (i.moods||[]).includes(state.mood));
   shown = applyFilter(shown);
   h += shown.length ? wallHTML(shown, (state.mood || state.filter) ? "mood" : "list") : emptyHTML("Encore vide", "Ajoute un titre ici, ou glisse-en un depuis « Pas encore rangés ».");
-  if(items.length) h += '<div class="unlist" data-drop="unlist">Glisse une carte ici pour la sortir de la '+esc(listWordOne(c))+'.</div>';
+  if(items.length) h += '<div class="unlist drag-hint" data-drop="unlist">Glisse une carte ici pour la sortir de la '+esc(listWordOne(c))+'.</div>';
   $("#main").innerHTML = h;
 }
 
@@ -4306,7 +4313,7 @@ function loadMoreWall(sent){
   if(!w || !wall){ sent.remove(); return; }
   let to = Math.min(w.items.length, w.n + WALL_STEP); if(w.items.length - to <= 6) to = w.items.length;
   wall.insertAdjacentHTML("beforeend", w.items.slice(w.n, to).map((it, k) => cardHTML(it, w.n + k, w.ctx)).join(""));
-  w.n = to; state.wallN[w.wk] = to;
+  w.n = to; state.wallN[w.wk] = to; noTouchDrag(wall);
   hydratePhotos(); markRichOverflow();
   if(to >= w.items.length){ wallIO && wallIO.unobserve(sent); sent.remove(); delete state.walls[tok]; }
   else if(wallIO){ wallIO.unobserve(sent); requestAnimationFrame(() => wallIO.observe(sent)); }
@@ -5259,7 +5266,7 @@ function newKey(sorted, keyFn, srcId, tgtId, after){
   return 0;
 }
 document.addEventListener("dragstart", e => {
-  if(e.target.closest && e.target.closest(".stk")){ e.preventDefault(); return; }
+  if(!CAN_DRAG || (e.target.closest && e.target.closest(".stk"))){ e.preventDefault(); return; }
   const el = e.target.closest && e.target.closest("[data-drag]"); if(!el || state.phase !== "app") return;
   state.drag = parseRef(el.dataset.drag);
   try{ e.dataTransfer.setData("text/plain", el.dataset.drag); e.dataTransfer.effectAllowed = "move"; }catch(err){}
