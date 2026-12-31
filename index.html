@@ -1491,6 +1491,12 @@ body.stk-dragging .card{touch-action:none}
 
 html.no-drag .card, html.no-drag .tile, html.no-drag .ccard, html.no-drag .ltile{-webkit-user-drag:none;cursor:auto}
 html.no-drag .drag-hint{display:none}
+
+.newyear{background:linear-gradient(135deg,#2c2550,#4b3a7a 55%,#b0577f);color:#fff;box-shadow:0 10px 24px -12px rgba(40,20,80,.6)}
+.newyear b{color:#ffd166;text-shadow:0 0 14px rgba(255,209,102,.5)}
+.newyear p{color:rgba(255,255,255,.9)}
+.newyear .btn{background:rgba(255,255,255,.16) !important;color:#fff !important;border-color:rgba(255,255,255,.35) !important}
+canvas.fireworks{z-index:54}
 </style>
 
 </head>
@@ -1514,7 +1520,7 @@ html.no-drag .drag-hint{display:none}
 
 </script>
 <script>
-const APP_VERSION = "30/12 à 01h08";
+const APP_VERSION = "01/01 à 00h51";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2898,7 +2904,7 @@ function renderInner(){
   else renderHome();
   $("#head").insertAdjacentHTML("afterbegin", topbar());
   if(state.route.page !== "home") $("#head").insertAdjacentHTML("beforeend", '<a class="backfab" href="#" data-act="'+(state.route.page === "list" ? "open-domain" : "home")+'"'+(state.route.page === "list" ? ' data-id="'+esc((listById(state.route.id)||{}).cat||"")+'"' : '')+' aria-label="Retour">'+(state.route.page === "list" ? "← Retour" : "← Accueil")+'</a>');
-  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); noTouchDrag(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow(); syncConfetti(); syncFx();
+  renderMovebar(); renderSync(); renderTabbar(); setupWallMore(); noTouchDrag(); hydratePhotos(); markRichOverflow(); setTimeout(decorateTitle, 0); syncSnow(); syncConfetti(); syncFx(); syncFireworks();
   document.querySelectorAll(".week").forEach(w => { w.scrollLeft = w.scrollWidth; });
 }
 
@@ -3074,7 +3080,7 @@ function renderHomeColoc(){
 
   const cats = sortedCats();
   const shares = state.items.length;
-  let h = birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
+  let h = newYearHTML() + birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + notifStripHTML() + letterHTML(s) + '<section class="nums">'
     + '<a class="num" href="#cadeaux" data-act="open-gifts"><b>'+gifts.length+'</b><span>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</span></a>'
     + '<div class="num"><b>'+shares+'</b><span>'+(shares > 1 ? "partages" : "partage")+' de colocataires</span></div></section>';
   h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
@@ -3396,6 +3402,58 @@ function colocAnnivHTML(){
     + '<div class="ca-stats">'+stat(items.length, "petits trucs")+stat(replies, "réponses")+stat(photos, "photos")+stat(lets, lets > 1 ? "lettres" : "lettre")+stat(hugs, hugs > 1 ? "câlins" : "câlin")+stat(duo, "vus ensemble")+'</div>'
     + (first ? '<p class="ca-first">Le tout premier : <button type="button" class="linkish" data-act="show-item" data-id="'+esc(first.id)+'">« '+esc(itemLabel(first))+' »</button>, par '+esc(first.author || "")+'</p>' : '')+'</aside>';
 }
+/* ---------- Nouvel an : bannière et feux d'artifice (31 déc. au soir → 2 janv.) ---------- */
+function newYearNow(){ const d = new Date(), m = d.getMonth(), j = d.getDate(); return (m === 11 && j === 31 && d.getHours() >= 18) || (m === 0 && j <= 2); }
+function newYearHTML(){
+  if(!trialOn("anniv") || !newYearNow()) return "";
+  const d = new Date(), y = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(), eve = d.getMonth() === 11;
+  return '<aside class="bday newyear"><span class="bday-ic">🥂</span><b>'+(eve ? 'Bientôt '+y+' !' : 'Bonne année '+y+' !')+'</b>'
+    + '<p>'+(eve ? 'Dernière soirée de l\'année ensemble dans la coloc ✨' : 'Une nouvelle année de petits trucs à se partager ✨')+'</p>'
+    + '<div class="row">'+(recapAvailable() ? '<button type="button" class="btn small" data-act="open-recap">✨ Revoir notre '+(y - 1)+'</button>' : '')+'<button type="button" class="btn small hug-btn" data-act="hug">💖 Câlin</button></div></aside>';
+}
+let fireworks = null;
+function syncFireworks(){
+  try{
+    const on = state.phase === "app" && !document.hidden && trialOn("anniv") && newYearNow() && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if(!on){ if(fireworks){ cancelAnimationFrame(fireworks.raf); fireworks.cv.remove(); removeEventListener("resize", fireworks.size); fireworks = null; } return; }
+    if(fireworks) return;
+    const cv = document.createElement("canvas"); cv.className = "snow fireworks"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    const c = cv.getContext("2d"); if(!c){ cv.remove(); return; }
+    const f = {cv, rockets: [], sparks: [], W: 0, H: 0, next: 0, start: performance.now()};
+    f.size = () => { const dpr = Math.min(2, devicePixelRatio || 1); f.W = innerWidth; f.H = innerHeight; cv.width = f.W * dpr; cv.height = f.H * dpr; cv.style.width = f.W + "px"; cv.style.height = f.H + "px"; c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    f.size(); addEventListener("resize", f.size);
+    const cols = ["#ffd166", "#ff8fb8", "#9fd8ff", "#c9a6ff", "#b6f0a0", "#ffffff", "#ffb36b"];
+    const launch = () => f.rockets.push({x: f.W * (.15 + Math.random() * .7), y: f.H + 10, vy: -(f.H * .011 + Math.random() * 3.5), ty: f.H * (.12 + Math.random() * .35), col: cols[Math.floor(Math.random() * cols.length)]});
+    let last = performance.now();
+    const tick = t => {
+      if(fireworks !== f) return;
+      const dt = Math.min(50, t - last) / 16.7; last = t;
+      c.clearRect(0, 0, f.W, f.H);
+      const busy = t - f.start < 6000;   /* plus de fusées les 6 premières secondes */
+      if(t > f.next){ launch(); f.next = t + (busy ? 380 + Math.random() * 400 : 2200 + Math.random() * 2600); }
+      f.rockets = f.rockets.filter(r => {
+        r.y += r.vy * dt; r.vy *= .99;
+        c.fillStyle = r.col; c.globalAlpha = .9; c.beginPath(); c.arc(r.x, r.y, 2, 0, 6.28); c.fill();
+        if(r.y <= r.ty || r.vy > -1){
+          const n = 46 + Math.floor(Math.random() * 20), sp = 2.2 + Math.random() * 1.6;
+          for(let i = 0; i < n; i++){ const a = i / n * 6.283 + Math.random() * .2, v = sp * (.6 + Math.random() * .5); f.sparks.push({x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: Math.random() < .2 ? "#fff" : r.col}); }
+          return false;
+        }
+        return true;
+      });
+      f.sparks = f.sparks.filter(p => {
+        p.vy += .035 * dt; p.vx *= .985; p.vy *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= .012 * dt;
+        if(p.life <= 0) return false;
+        c.globalAlpha = Math.max(0, p.life); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 1.8, 0, 6.28); c.fill();
+        return true;
+      });
+      c.globalAlpha = 1;
+      f.raf = requestAnimationFrame(tick);
+    };
+    fireworks = f; f.raf = requestAnimationFrame(tick);
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", syncFireworks);
 let confetti = null;
 function syncConfetti(){
   try{
@@ -3555,7 +3613,7 @@ function renderHomePhone(){
     + '<span class="cscript mh-script">'+esc(s.script || "à deux")+'</span>'
     + (s.subtitle ? '<p class="mh-sub">'+esc(s.subtitle)+'</p>' : '')
     + '</header>';
-  let h = birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
+  let h = newYearHTML() + birthdayHTML() + colocAnnivHTML() + announcePopHTML() + featureIntroHTML() + '<section class="mh-daily" aria-label="Photos du jour">';
   if(picks.length){
     h += '<div class="mh-strip">' + picks.map(({it, label}, k) => {
       const text = it.note || it.why || (it.rich ? richText(it.rich).slice(0, 140) : "");
