@@ -1528,6 +1528,15 @@ html[data-ts="mix"] .ctitle.mh-title > span + span::before{left:-.6em;right:-.4e
 /* Le fond du site continue sous la barre système du bas (Android en plein écran) */
 html{background:var(--paper)}
 @media (max-width:720px){ body.has-tabbar{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))} }
+
+.hug-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.hug-stats div{background:#fde4ec;border-radius:16px;padding:12px;display:grid;text-align:center}
+.hug-stats b{font-family:var(--display);font-weight:400;font-size:2rem;color:#c2416f;line-height:1}
+.hug-stats small{font-size:.78rem;font-weight:700;color:var(--muted)}
+.hug-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:45vh;overflow:auto}
+.hug-list li{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:.88rem}
+.hug-list li.me{background:color-mix(in srgb, var(--accent) 10%, #fff)}
+.hug-list time{color:var(--muted);font-size:.78rem;white-space:nowrap}
 </style>
 
 </head>
@@ -1551,7 +1560,7 @@ html{background:var(--paper)}
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 01h21";
+const APP_VERSION = "01/01 à 01h23";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2174,6 +2183,14 @@ function checkHugs(){
   W.hugSeen(state.me, last).catch(() => {});
   playHug(fresh[fresh.length - 1].by, fresh.length);
 }
+function hugsSheet(){
+  const hs = [...((state.data && state.data.hugs) || [])].sort((a, b) => b.at - a.at), me = state.me, other = otherPerson() || "l'autre";
+  const got = hs.filter(h => h.by !== me).length, sent = hs.filter(h => h.by === me).length;
+  openModal('<h2>💞 Nos câlins</h2><p class="help">Les 30 derniers câlins envoyés dans la coloc.</p>'
+    + '<div class="hug-stats"><div><b>'+got+'</b><small>reçus de '+esc(other)+'</small></div><div><b>'+sent+'</b><small>envoyés par toi</small></div></div>'
+    + (hs.length ? '<ul class="hug-list">'+hs.map(h => '<li class="'+(h.by === me ? 'me' : 'her')+'"><span>'+(h.by === me ? 'Tu as envoyé un câlin' : esc(h.by)+' t\'a envoyé un câlin')+' 💖</span><time>'+esc(fmtWhen(h.at))+'</time></li>').join("")+'</ul>' : '<p class="wempty">Pas encore de câlin envoyé.</p>')
+    + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Fermer</button><button type="button" class="btn primary hug-btn" data-act="hug">💖 Envoyer un câlin</button></div>', sheet => sheet.classList.add("keep-tabbar"));
+}
 function playHug(by, n){
   const fx = document.createElement("div"); fx.className = "hugfx"; fx.setAttribute("aria-hidden", "true");
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2214,6 +2231,7 @@ function notifications(){
     if(d.status === "pending" && norm(d.to) === norm(me) && isOther(d.by)) ev.push({type:"duo", who: d.by, at: d.at, label, id: it.id, v: "ask"});
     if(norm(d.by) === norm(me) && d.status !== "pending"){ if(d.okAt && isOther(d.to)) ev.push({type:"duo", who: d.to, at: d.okAt, label, id: it.id, v: "ok"}); if(d.noAt && d.status === "no") ev.push({type:"duo", who: d.to, at: d.noAt, label, id: it.id, v: "no"}); }
   });
+  ((state.data && state.data.hugs) || []).forEach(h => { if(isOther(h.by)) ev.push({type:"hug", who: h.by, at: h.at, label: "", id: h.id}); });
   ((state.data && state.data.letters) || []).forEach(l => {
     if(norm(l.to) === norm(me) && isOther(l.from)) ev.push({type:"letter", who: l.from, at: l.at, label: l.theme, id: l.id, v: "new"});
     if(norm(l.from) === norm(me) && l.openedAt) ev.push({type:"letter", who: l.to, at: l.openedAt, label: l.theme, id: l.id, v: "open"});
@@ -2226,6 +2244,7 @@ function notifications(){
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "hug") return '<button type="button" class="notif hug-n" data-act="hugs-list"><span class="nic" aria-hidden="true">💖</span><span class="ntx"><b>'+esc(n.who)+'</b> t\'a envoyé un câlin</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "duo") return '<button type="button" class="notif duo-n" data-act="open-watch"><span class="nic" aria-hidden="true">🛋️</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "ask" ? 'te propose de regarder ensemble' : n.v === "ok" ? 'veut bien regarder avec toi' : 'préfère pas cette fois pour')+' « '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "letter") return '<button type="button" class="notif letter-n" data-act="open-letters"><span class="nic" aria-hidden="true">💌</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "new" ? 't\'a écrit une lettre' : 'a ouvert ta lettre')+' « Ouvre quand '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "top" || n.type === "topdone"){
@@ -2908,6 +2927,7 @@ function moreMenu(){
     + (trialOn("recap") && recapAvailable() ? tile("open-recap", "✨", "Récap "+recapYear()) : '')
     + tile("announce", "📣", "Annoncer")
     + tile("hug", "💖", "Câlin")
+    + tile("hugs-list", "💞", "Nos câlins")
     + tile("reglages", "⚙️", "Réglages")
     + tile("settings", "✏️", "Personnaliser")
     + '</div><div class="mfoot"><span>Connectée : <b>'+esc(state.me || "")+'</b></span><button type="button" class="btn small ghost" data-act="switch-me">Changer</button><button type="button" class="btn small ghost" data-act="logout">Se déconnecter</button></div>',
@@ -5205,6 +5225,7 @@ document.addEventListener("click", e => {
   if(act === "open-gifts"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"gifts"}); return; }
   if(act === "open-watch"){ e.preventDefault(); go({page:"watch"}); return; }
   if(act === "more-menu"){ moreMenu(); return; }
+  if(act === "hugs-list"){ hugsSheet(); return; }
   if(act && act.startsWith("duo-")){ duoAct(act, el.dataset.id); return; }
   if(act === "open-letters"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"letters"}); return; }
   if(act === "letter-new"){ letterForm(); return; }
