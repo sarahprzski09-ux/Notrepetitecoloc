@@ -1497,6 +1497,23 @@ html.no-drag .drag-hint{display:none}
 .newyear p{color:rgba(255,255,255,.9)}
 .newyear .btn{background:rgba(255,255,255,.16) !important;color:#fff !important;border-color:rgba(255,255,255,.35) !important}
 canvas.fireworks{z-index:54}
+
+/* ===== Styles du titre ===== */
+/* Autocollant */
+html[data-ts="sticker"] .ctitle > span{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+html[data-ts="sticker"] .ctitle{transform:rotate(-2.5deg)}
+html[data-ts="sticker"] .cscript{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+/* Coucher de soleil */
+html[data-ts="sunset"] .ctitle{position:relative;isolation:isolate}
+html[data-ts="sunset"] .ctitle > span{background:linear-gradient(180deg,var(--deep) 0%,var(--deep) 30%,color-mix(in srgb, var(--accent) 80%, var(--deep)) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-ts="sunset"] .ctitle > span + span{background:linear-gradient(180deg,color-mix(in srgb, var(--deep) 75%, var(--accent)) 0%,var(--accent) 110%);-webkit-background-clip:text;background-clip:text}
+html[data-ts="sunset"] .ctitle::after{content:"";position:absolute;z-index:-1;width:2.6em;height:1.3em;bottom:-.55em;left:1.2em;border-radius:2.6em 2.6em 0 0;background:linear-gradient(color-mix(in srgb, #ffd9a8 70%, var(--paper)),color-mix(in srgb, var(--accent) 35%, var(--paper)));opacity:.8;pointer-events:none}
+html[data-ts="sunset"] .ctitle.mh-title::after{left:50%;margin-left:-1.3em}
+/* Coup de pinceau sous chaque ligne */
+html[data-ts="brush"] .ctitle{isolation:isolate}
+html[data-ts="brush"] .ctitle > span{position:relative;width:fit-content}
+html[data-ts="brush"] .ctitle > span::before{content:"";position:absolute;z-index:-1;left:-.1em;right:-.1em;top:.46em;height:.46em;background:color-mix(in srgb, var(--accent) 60%, transparent);border-radius:42% 58% 52% 48% / 60% 45% 55% 40%;transform:rotate(-1.5deg)}
+html[data-ts="brush"] .ctitle > span + span::before{transform:rotate(1.2deg);left:-.18em;right:-.08em;border-radius:55% 45% 48% 52% / 45% 60% 40% 55%}
 </style>
 
 </head>
@@ -1520,7 +1537,7 @@ canvas.fireworks{z-index:54}
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 00h51";
+const APP_VERSION = "01/01 à 01h01";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1793,6 +1810,7 @@ function applyAppearance(s){
   root.setProperty("--muted", mixHex(col.ink, col.bg, .38)); root.setProperty("--line", mixHex(col.ink, col.bg, .84));
   root.setProperty("--paper", col.bg);
   document.documentElement.dataset.skin = "coloc";
+  document.documentElement.dataset.ts = ["sticker", "sunset", "brush"].includes((state.settings || {}).titleStyle) ? state.settings.titleStyle : "";
   const fams = [...new Set([d.g, b.g, h.g, "Yellowtail", FONTS.display.fraunces.g, FONTS.display.jakarta.g].filter(Boolean))];
   root.setProperty("--grid", mixHex(col.deep, col.bg, .88));
   root.setProperty("--t1", mixHex(col.deep, col.bg, .84)); root.setProperty("--t2", mixHex(col.accent, col.bg, .55));
@@ -5057,6 +5075,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + '<div class="field"><label for="r-ts">Style du titre</label><select id="r-ts">'+[["", "Simple"], ["sticker", "Autocollant"], ["sunset", "Coucher de soleil"], ["brush", "Coup de pinceau"]].map(([k, l]) => '<option value="'+k+'"'+((state.settings.titleStyle || "") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select></div>'
     + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
     + '<div class="field"><span class="lbl">Couleur de chacune (contour de vos stickers)</span><div class="row">'+people().map(p => '<label class="pcol"><input type="color" class="r-pcol" data-p="'+esc(p)+'" value="'+esc(personColor(p))+'"><span>'+esc(p)+'</span></label>').join("")+'</div></div>'
     + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="field"><label for="r-since">Début de la coloc (son anniversaire, avec un petit récap)</label><input type="text" id="r-since" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="'+(colocStart() ? esc(colocStart().toLocaleDateString("fr-FR")) : '')+'"></div><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
@@ -5140,7 +5159,7 @@ function reglagesForm(){
       const sm = sheet.querySelector("#r-since").value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
       const colocSince = sm ? sm[3] + "-" + sm[2].padStart(2, "0") + "-" + sm[1].padStart(2, "0") : (state.settings.colocSince || "");
       const personColors = {...(state.settings.personColors || {})}; sheet.querySelectorAll(".r-pcol").forEach(i => { if(i.value.toLowerCase() !== defaultPersonColor(i.dataset.p)) personColors[i.dataset.p] = i.value; else delete personColors[i.dataset.p]; });
-      W.setSettings({...look, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
+      W.setSettings({...look, titleStyle: sheet.querySelector("#r-ts").value, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
   });
