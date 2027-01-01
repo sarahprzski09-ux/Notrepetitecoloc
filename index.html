@@ -1564,6 +1564,17 @@ html{background:var(--paper)}
 .tell-done summary{cursor:pointer;color:var(--muted);font-weight:700;padding:4px 0}
 .tell-done ul{margin:6px 0 8px}
 .us-desk .tell-head h2{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:2rem;margin:0}
+
+/* ===== Fonds (par appareil) ===== */
+html[data-skin="coloc"][data-bg] body{background-image:none !important;background-color:transparent !important}
+html[data-bg]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+html[data-bg="grain"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),#f3f1ea}
+html[data-bg="nuages"]::before{background:radial-gradient(40% 25% at 15% 10%,rgba(246,193,210,.55),transparent 70%),radial-gradient(45% 30% at 90% 35%,rgba(201,224,190,.6),transparent 70%),radial-gradient(40% 25% at 30% 80%,rgba(214,206,240,.5),transparent 70%),#f6f5f0}
+html[data-bg="aube"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),linear-gradient(180deg,#fbe3e6 0%,#f7efe6 40%,#eef3e6 100%)}
+html[data-bg="aquarose"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Cfilter%20id%3D%22a%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.008%22%20numOctaves%3D%224%22%20seed%3D%2211%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.85%200%200%200%200%200.55%200%200%200%200%200.65%200%200%200%20.9%20-0.38%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20filter%3D%22url%28%23a%29%22%2F%3E%3C%2Fsvg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),#f7f3ee}
+html[data-bg="aquasauge"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Cfilter%20id%3D%22a%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.007%22%20numOctaves%3D%224%22%20seed%3D%2227%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.5%200%200%200%200%200.68%200%200%200%200%200.45%200%200%200%20.9%20-0.4%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20filter%3D%22url%28%23a%29%22%2F%3E%3C%2Fsvg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),#f4f4ec}
+html[data-bg="brume"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),radial-gradient(60% 40% at 0% 0%,rgba(255,214,228,.7),transparent 70%),radial-gradient(60% 40% at 100% 30%,rgba(210,232,255,.55),transparent 70%),radial-gradient(60% 45% at 50% 100%,rgba(222,240,205,.7),transparent 70%),#f7f6f2}
+html[data-bg="coucher"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),linear-gradient(170deg,#fde9d9 0%,#f9e1e6 45%,#ece6f3 100%)}
 </style>
 
 </head>
@@ -1587,7 +1598,7 @@ html{background:var(--paper)}
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 01h38";
+const APP_VERSION = "01/01 à 12h29";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -1860,6 +1871,7 @@ function applyAppearance(s){
   root.setProperty("--muted", mixHex(col.ink, col.bg, .38)); root.setProperty("--line", mixHex(col.ink, col.bg, .84));
   root.setProperty("--paper", col.bg);
   document.documentElement.dataset.skin = "coloc";
+  applyBg();
   document.documentElement.dataset.ts = ["sticker", "sunset", "brush", "mix"].includes((state.settings || {}).titleStyle) ? state.settings.titleStyle : "";
   const fams = [...new Set([d.g, b.g, h.g, "Yellowtail", FONTS.display.fraunces.g, FONTS.display.jakarta.g].filter(Boolean))];
   root.setProperty("--grid", mixHex(col.deep, col.bg, .88));
@@ -1881,6 +1893,11 @@ const LS = {
   set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+/* ---------- Fond de l'appli (choisi sur chaque appareil) ---------- */
+const BG_LIST = [["", "Carreaux"], ["grain", "Papier grainé"], ["nuages", "Nuages pastel"], ["aube", "Aube"], ["aquarose", "Aquarelle rose"], ["aquasauge", "Aquarelle sauge"], ["brume", "Brume irisée"], ["coucher", "Coucher de soleil doux"]];
+function bgPref(){ const v = LS.get("coin.bg") || ""; return BG_LIST.some(b => b[0] === v) ? v : ""; }
+function applyBg(){ const v = bgPref(), r = document.documentElement; if(v) r.dataset.bg = v; else delete r.dataset.bg; }
+applyBg();
 function toast(msg){
   const r = $("#toastRoot");
   r.innerHTML = '<div class="toast" role="status">'+esc(msg)+'</div>';
@@ -5167,6 +5184,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Thèmes prêts</span><div class="themes" id="r-presets"></div></div>'
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
+    + '<div class="field"><label for="r-bg">Fond de l\'appli (sur cet appareil)</label><select id="r-bg">'+BG_LIST.map(([k, l]) => '<option value="'+k+'"'+(bgPref() === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Change tout de suite, et seulement chez toi.</p></div>'
     + '<div class="field"><label for="r-ts">Style du titre</label><select id="r-ts">'+[["", "Simple"], ["sticker", "Autocollant"], ["sunset", "Coucher de soleil"], ["brush", "Coup de pinceau"], ["mix", "Pinceau + contour autocollant"]].map(([k, l]) => '<option value="'+k+'"'+((state.settings.titleStyle || "") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select></div>'
     + '<div class="field"><label for="r-garl">Guirlande sur le titre (le reste de l\'année)</label><select id="r-garl">'+[["", "Aucune"], ["pastel", "Pastel de la coloc"], ["guinguette", "Globes guinguette"], ["irise", "Gouttes irisées"]].map(([k, l]) => '<option value="'+k+'"'+((state.settings.garland || "") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">En décembre, c\'est la guirlande de Noël (si elle est cochée dans Essais).</p></div>'
     + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
@@ -5214,6 +5232,7 @@ function reglagesForm(){
       const b = e.target.closest("[data-mine]"); if(!b) return;
       const t = list[+b.dataset.mine]; if(!t) return; look.colors = {...COLOR_PRESETS[0].colors, ...t.colors}; drawColors(); preview();
     });
+    sheet.querySelector("#r-bg").addEventListener("change", e => { if(e.target.value) LS.set("coin.bg", e.target.value); else LS.del("coin.bg"); applyBg(); });
     sheet.querySelector("#r-tsave").addEventListener("click", () => {
       const inp = sheet.querySelector("#r-tname"); const name = inp.value.trim() || ("Thème " + ((state.settings.savedThemes || []).length + 1));
       const list = (state.settings.savedThemes || []).filter(t => t.name !== name).concat([{name, colors: {...look.colors}}]);
