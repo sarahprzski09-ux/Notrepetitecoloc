@@ -1575,6 +1575,26 @@ html[data-bg="aquarose"]::before{background:url("data:image/svg+xml,%3Csvg%20xml
 html[data-bg="aquasauge"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Cfilter%20id%3D%22a%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.007%22%20numOctaves%3D%224%22%20seed%3D%2227%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200.5%200%200%200%200%200.68%200%200%200%200%200.45%200%200%200%20.9%20-0.4%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20filter%3D%22url%28%23a%29%22%2F%3E%3C%2Fsvg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),#f4f4ec}
 html[data-bg="brume"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),radial-gradient(60% 40% at 0% 0%,rgba(255,214,228,.7),transparent 70%),radial-gradient(60% 40% at 100% 30%,rgba(210,232,255,.55),transparent 70%),radial-gradient(60% 45% at 50% 100%,rgba(222,240,205,.7),transparent 70%),#f7f6f2}
 html[data-bg="coucher"]::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.9%22%20numOctaves%3D%222%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.3%200%200%200%200%20.35%200%200%200%200%20.25%200%200%200%20.09%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20filter%3D%22url%28%23n%29%22%2F%3E%3C%2Fsvg%3E"),linear-gradient(170deg,#fde9d9 0%,#f9e1e6 45%,#ece6f3 100%)}
+
+/* ===== Albums photo ===== */
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin:6px 0}
+.ph-th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line)}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-th.cover{outline:3px solid var(--deep);outline-offset:-3px}
+.ph-cv{position:absolute;left:0;right:0;bottom:0;background:rgba(40,50,35,.72);color:#fff;font-size:.62rem;font-weight:800;text-align:center;padding:2px 0}
+.ph-x,.ph-star{position:absolute;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2f3a2b;font-size:.9rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.ph-x{right:4px}.ph-star{left:4px;color:#c9a227}
+.album{display:flex;align-items:center;gap:6px;margin:8px 0 2px;flex-wrap:wrap}
+.alb-th{appearance:none;border:0;padding:0;width:44px;height:44px;border-radius:10px;overflow:hidden;position:relative;cursor:zoom-in;background:var(--line)}
+.alb-th img{width:100%;height:100%;object-fit:cover;display:block}
+.alb-th b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,36,28,.55);color:#fff;font-size:.85rem}
+.alb-n{font-size:.75rem;font-weight:700;color:var(--muted);margin-left:2px}
+.album-lb .alb-img{display:grid;place-items:center;width:100%;height:100%}
+.album-lb .alb-img img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.alb-nav{position:fixed;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2f3a2b;font-size:1.8rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 4px}
+.alb-nav.prev{left:10px}.alb-nav.next{right:10px}
+.alb-count{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#2f3a2b;font-weight:800;font-size:.85rem;padding:4px 12px;border-radius:999px}
+.share-hint{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--deep) 10%,#fff);font-size:.88rem;line-height:1.35}
 </style>
 
 </head>
@@ -1598,7 +1618,7 @@ html[data-bg="coucher"]::before{background:url("data:image/svg+xml,%3Csvg%20xmln
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 12h29";
+const APP_VERSION = "01/01 à 16h33";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2850,6 +2870,23 @@ function fmtDate(ts){ if(!ts) return ""; try{ return new Date(ts).toLocaleDateSt
 const plural = (n, one, many) => n + " " + (n > 1 ? many : one);
 
 /* ---------- Navigation ---------- */
+/* Photos partagées depuis la galerie (menu « Partager » d'Android) : le service worker les garde, on ouvre l'ajout avec */
+(function sharedFromGallery(){
+  const q = new URLSearchParams(location.search); if(!q.has("partage")) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  let n = 0;
+  const t = setInterval(async () => {
+    if(!(state.phase === "app" && state.data && state.cats && state.cats.length)){ if(++n > 240) clearInterval(t); return; }
+    clearInterval(t);
+    try{
+      const cache = await caches.open("coloc-share"), keys = (await cache.keys()).sort((a, b) => (parseInt(a.url.split("/").pop()) || 0) - (parseInt(b.url.split("/").pop()) || 0)), files = [];
+      for(const k of keys){ const r = await cache.match(k); if(r){ const b = await r.blob(); files.push(new File([b], decodeURIComponent(k.url.split("/").pop()).replace(/^\d+-/, "") || "photo.jpg", {type: b.type || "image/jpeg"})); } await cache.delete(k); }
+      if(!files.length){ toast("Je n'ai pas retrouvé les photos partagées. Réessaie depuis la galerie."); return; }
+      if(files.length > 30){ toast("Je prends les 30 premières photos."); files.length = 30; }
+      itemForm(null, {cat: catById("nous") ? "nous" : (sortedCats()[0]||{}).id, files});
+    }catch(e){ toast("Les photos partagées n'ont pas pu être lues."); }
+  }, 400);
+})();
 function parseHash(){
   const h = (location.hash || "").slice(1);
   if(h.startsWith("d-")) return {page:"domain", id:h.slice(2)};
@@ -4542,6 +4579,8 @@ function cardHTML(it, idx, ctx){
   if(!poster && platformOfVideo(it.url) === "tiktok") h += '<button type="button" class="ttph" data-act="tt-play" data-id="'+esc(it.id)+'"><span>▶</span>TikTok</button>';
   if(poster) h += '<img class="poster'+(vert ? ' vertical' : it.posterUrl ? '' : ' wide')+'" src="'+esc(poster)+'"'+(platformOfVideo(it.url) === "tiktok" ? ' data-tt="'+esc(it.url)+'" data-act="tt-play" data-id="'+esc(it.id)+'" role="button" tabindex="0"' : '')+' alt="'+esc(it.title || "Affiche")+'" loading="lazy" draggable="false" referrerpolicy="no-referrer">';
   if(it.photoId) h += photoTag(it.photoId, "photo", it.title || "Photo");
+  if(it.photoId && (it.photoIds || []).length){ const all = [it.photoId, ...it.photoIds], more = all.length - 4;
+    h += '<div class="album" data-album="'+esc(it.id)+'">'+all.slice(0, 4).map((id, k) => '<button type="button" class="alb-th" data-act="album" data-id="'+esc(it.id)+'" data-k="'+k+'" aria-label="Photo '+(k + 1)+' sur '+all.length+'">'+photoTag(id, "", "")+(k === 3 && more > 0 ? '<b>+'+more+'</b>' : '')+'</button>').join("")+'<span class="alb-n">📷 '+all.length+' photos</span></div>'; }
   if(it.title) h += '<h3>'+esc(it.title)+'</h3>';
   if(it.artist) h += '<p class="artist">'+esc(it.artist)+'</p>';
   if(hasPlatforms) h += mbtns;
@@ -4584,23 +4623,44 @@ function openModal(html, onMount){
 }
 function closeModal(){ $("#modalRoot").innerHTML = ""; }
 
-function photoField(sheet, initial, saveBtnSel){
-  let id = initial || null;
+function photoField(sheet, initial, saveBtnSel, multi){
+  let ids = (Array.isArray(initial) ? initial : [initial]).filter(Boolean);
   const prev = sheet.querySelector(".ph-prev"), input = sheet.querySelector(".ph-input");
-  if(!prev || !input) return () => id;
-  const draw = () => { prev.innerHTML = id ? photoTag(id, "preview", "Aperçu") + '<button type="button" class="btn ghost ph-rm">Retirer l\'image</button>' : ''; hydratePhotos(); };
+  const get = () => multi ? ids.slice() : (ids[0] || null);
+  if(!prev || !input) return get;
+  if(multi) input.multiple = true;
+  let busy = 0;
+  const draw = () => {
+    if(!multi){ prev.innerHTML = ids[0] ? photoTag(ids[0], "preview", "Aperçu") + '<button type="button" class="btn ghost ph-rm" data-i="0">Retirer l\'image</button>' : ''; hydratePhotos(); return; }
+    prev.innerHTML = (ids.length ? '<div class="ph-grid">'+ids.map((id, k) => '<div class="ph-th'+(k === 0 ? ' cover' : '')+'">'+photoTag(id, "", "Photo "+(k + 1))+(k === 0 ? '<span class="ph-cv">couverture</span>' : '<button type="button" class="ph-star" data-i="'+k+'" title="Mettre en couverture" aria-label="Mettre en couverture">★</button>')+'<button type="button" class="ph-x ph-rm" data-i="'+k+'" aria-label="Retirer cette photo">×</button></div>').join("")+'</div>' : '')
+      + (busy ? '<p class="help ph-busy">Envoi de '+busy+' photo'+(busy > 1 ? 's' : '')+'…</p>' : '')
+      + '<p class="help">'+(ids.length ? 'Tu peux en ajouter d\'autres : elles forment un petit album. ★ choisit la photo de couverture.' : 'Tu peux en choisir plusieurs d\'un coup : elles formeront un petit album.')+'</p>';
+    hydratePhotos();
+  };
   draw();
-  prev.addEventListener("click", e => { if(e.target.closest(".ph-rm")){ id = null; draw(); }});
-  input.addEventListener("change", async () => {
-    const f = input.files && input.files[0]; if(!f) return;
-    const save = sheet.querySelector(saveBtnSel);
-    const label0 = save ? save.textContent : "";
-    if(save){ save.disabled = true; save.textContent = "Envoi de l'image…"; }
-    try{ id = await uploadPhoto(f); draw(); }
-    catch(e){ if(e.status === 401){ state.phase = "renew"; closeModal(); renderGate(); return; } toast(photoErrorText(e)); draw(); prev.insertAdjacentHTML("afterbegin", '<p class="help ph-err" role="alert">'+esc(photoErrorText(e))+'</p>'); input.value = ""; try{ console.warn("photo", e); }catch(_){} }
-    if(save){ save.disabled = false; save.textContent = label0 || "Enregistrer"; }
+  prev.addEventListener("click", e => {
+    const rm = e.target.closest(".ph-rm"), st = e.target.closest(".ph-star");
+    if(rm){ ids.splice(+rm.dataset.i, 1); draw(); }
+    else if(st){ const k = +st.dataset.i; ids.unshift(ids.splice(k, 1)[0]); draw(); }
   });
-  return () => id;
+  const addFiles = async files => {
+    files = [...files].filter(Boolean); if(!files.length) return;
+    if(!multi) files = files.slice(0, 1);
+    const save = sheet.querySelector(saveBtnSel);
+    const label0 = save ? (save.dataset.label0 || save.textContent) : ""; if(save) save.dataset.label0 = label0;
+    busy += files.length; if(save){ save.disabled = true; save.textContent = "Envoi des photos…"; } draw();
+    let errs = [];
+    for(const f of files){
+      try{ const id = await uploadPhoto(f); if(multi) ids.push(id); else ids = [id]; }
+      catch(e){ if(e.status === 401){ state.phase = "renew"; closeModal(); renderGate(); return; } errs.push(e); try{ console.warn("photo", e); }catch(_){} }
+      busy--; draw();
+    }
+    if(errs.length){ toast(photoErrorText(errs[0])); prev.insertAdjacentHTML("afterbegin", '<p class="help ph-err" role="alert">'+(errs.length > 1 ? errs.length+' photos n\'ont pas pu être envoyées. ' : '')+esc(photoErrorText(errs[0]))+'</p>'); }
+    if(save && !busy){ save.disabled = false; save.textContent = label0 || "Enregistrer"; }
+  };
+  input.addEventListener("change", async () => { const fs = [...(input.files || [])]; input.value = ""; await addFiles(fs); });
+  get.addFiles = addFiles;
+  return get;
 }
 const photoInputHTML = (label, inputId) => '<div class="field"><label for="'+inputId+'">'+label+'</label><input type="file" id="'+inputId+'" class="ph-input" accept="image/*"><div class="ph-prev"></div></div>';
 
@@ -4610,8 +4670,9 @@ function itemForm(it, preset){
   const defCat = r.page === "domain" ? r.id : r.page === "list" ? (listById(r.id)||{}).cat : (sortedCats()[0]||{}).id;
   it = it || {cat: (preset && preset.cat) || defCat, list: r.page === "list" ? r.id : null, moods: state.mood ? [state.mood] : []};
   const sel = new Set(it.moods || []);
-  const moreOpen = editing && !!(it.list || it.artist || it.photoId || it.note || it.trailer || (it.moods||[]).length);
-  const html = '<h2>'+(editing ? "Modifier" : "Ajouter un petit truc")+'</h2><form id="itemForm">'
+  const moreOpen = !!(preset && preset.files && preset.files.length) || editing && !!(it.list || it.artist || it.photoId || it.note || it.trailer || (it.moods||[]).length);
+  const shareN = preset && preset.files ? preset.files.length : 0;
+  const html = '<h2>'+(editing ? "Modifier" : "Ajouter un petit truc")+'</h2>'+(shareN ? '<p class="share-hint">📷 '+(shareN > 1 ? shareN+' photos arrivent' : '1 photo arrive')+' de ta galerie. Choisis le domaine, ajoute un titre ou un mot si tu veux, puis envoie.</p>' : '')+'<form id="itemForm">'
     + '<div class="field"><label for="f-cat">Domaine</label><select id="f-cat">'
       + sortedCats().map(c => '<option value="'+esc(c.id)+'"'+(c.id===it.cat?' selected':'')+'>'+esc(c.name)+'</option>').join("") + '</select></div>'
     + '<div class="media-only">'
@@ -4717,7 +4778,8 @@ function itemForm(it, preset){
     };
     sheet.querySelector("#f-addmood").addEventListener("click", addMood);
     sheet.querySelector("#f-newmood").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addMood(); }});
-    const getPhoto = photoField(sheet, it.photoId, "#f-save");
+    const getPhoto = photoField(sheet, [it.photoId, ...(it.photoIds || [])], "#f-save", true);
+    if(preset && preset.files && preset.files.length) getPhoto.addFiles(preset.files);
     let posterUrl = it.posterUrl || null;
     let musicLinks = null, musicFor = "";
     const urlField = sheet.querySelector("#f-url");
@@ -4803,7 +4865,7 @@ function itemForm(it, preset){
         url: sheet.querySelector("#f-url").value.trim(),
         note: sheet.querySelector("#f-note").value.trim(),
         why: sheet.querySelector("#f-why").value.trim(),
-        moods: [...sel], photoId: getPhoto() || null, inDaily: sheet.querySelector("#f-indaily").checked, tmdb: posterUrl && tmdbRef ? tmdbRef : (posterUrl === it.posterUrl ? it.tmdb || null : null), trailer: ytId(sheet.querySelector("#f-trailer").value) ? sheet.querySelector("#f-trailer").value.trim() : null, ttId: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (tiktokIdFromUrl(sheet.querySelector("#f-url").value) || ttIdFound || null) : null, ttUrl: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (ttCanon || null) : null, posterUrl: posterUrl || null, updatedAt: Date.now()
+        moods: [...sel], photoId: getPhoto()[0] || null, photoIds: getPhoto().slice(1), inDaily: sheet.querySelector("#f-indaily").checked, tmdb: posterUrl && tmdbRef ? tmdbRef : (posterUrl === it.posterUrl ? it.tmdb || null : null), trailer: ytId(sheet.querySelector("#f-trailer").value) ? sheet.querySelector("#f-trailer").value.trim() : null, ttId: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (tiktokIdFromUrl(sheet.querySelector("#f-url").value) || ttIdFound || null) : null, ttUrl: platformOfVideo(sheet.querySelector("#f-url").value) === "tiktok" ? (ttCanon || null) : null, posterUrl: posterUrl || null, updatedAt: Date.now()
       };
       const richClean = sanitizeRich(ed.innerHTML);
       data.rich = (richText(richClean) || /<img/.test(richClean)) ? richClean : null;
@@ -5331,6 +5393,7 @@ document.addEventListener("click", e => {
   if(act === "add"){ if(!state.cats.length){ toast("Crée d'abord un domaine."); domainForm(null); } else itemForm(null); return; }
   if(act === "edit"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) itemForm(it); return; }
   if(act === "fav"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) W.setFav(it.id, state.me, !(it.favBy||[]).includes(state.me)).catch(() => {}); return; }
+  if(act === "album"){ const it = state.items.find(i => i.id === el.dataset.id); if(it) openAlbum(it, +el.dataset.k || 0); return; }
   if(act === "add-photo"){ itemForm(null, {cat: catById("nous") ? "nous" : (sortedCats()[0]||{}).id, pickPhoto: true}); return; }
   if(act === "unwrap"){
     const id = el.dataset.id, card = el.closest(".card");
@@ -5927,6 +5990,22 @@ document.addEventListener("keydown", e => {
 });
 
 /* Toucher une photo l'affiche en grand ; toucher à nouveau (ou Échap) la referme */
+function openAlbum(it, k){
+  const ids = [it.photoId, ...(it.photoIds || [])].filter(Boolean); if(!ids.length) return;
+  let i = Math.max(0, Math.min(ids.length - 1, k || 0));
+  const lb = document.createElement("div"); lb.className = "lightbox album-lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Album photo");
+  lb.innerHTML = '<div class="alb-img"></div><button type="button" class="lbx" aria-label="Fermer">×</button>'+(ids.length > 1 ? '<button type="button" class="alb-nav prev" aria-label="Photo précédente">‹</button><button type="button" class="alb-nav next" aria-label="Photo suivante">›</button><span class="alb-count"></span>' : '');
+  const show = () => { lb.querySelector(".alb-img").innerHTML = photoTag(ids[i], "", (it.title || "Photo")+" "+(i + 1)); hydratePhotos(); const c = lb.querySelector(".alb-count"); if(c) c.textContent = (i + 1)+" / "+ids.length; };
+  const step = d => { i = (i + d + ids.length) % ids.length; show(); };
+  const close = () => { lb.remove(); document.removeEventListener("keydown", onKey, true); };
+  const onKey = e => { if(e.key === "Escape"){ e.stopPropagation(); close(); } else if(e.key === "ArrowRight"){ e.stopPropagation(); step(1); } else if(e.key === "ArrowLeft"){ e.stopPropagation(); step(-1); } };
+  lb.addEventListener("click", e => { const n = e.target.closest(".alb-nav"); if(n){ e.stopPropagation(); step(n.classList.contains("next") ? 1 : -1); return; } close(); });
+  let sx = null, sy = 0;
+  lb.addEventListener("touchstart", e => { if(e.touches.length === 1){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, {passive: true});
+  lb.addEventListener("touchend", e => { if(sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3 && ids.length > 1){ e.preventDefault(); step(dx < 0 ? 1 : -1); } });
+  document.addEventListener("keydown", onKey, true);
+  document.body.appendChild(lb); show(); lb.querySelector(".lbx").focus();
+}
 function openLightbox(src, alt){
   if(!src) return;
   const lb = document.createElement("div"); lb.className = "lightbox"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photo en grand");
@@ -5940,6 +6019,8 @@ function openLightbox(src, alt){
 document.addEventListener("click", e => {
   const img = e.target && e.target.closest && e.target.closest(".card img.photo, .rich img, .modal-wall img.photo");
   if(!img || img.closest(".redit") || !img.src) return;
+  const cardEl = img.classList.contains("photo") && img.closest('.card[data-drag^="item:"]'), alIt = cardEl && state.items.find(x => "item:" + x.id === cardEl.dataset.drag);
+  if(alIt && (alIt.photoIds || []).length){ e.preventDefault(); e.stopPropagation(); openAlbum(alIt, 0); return; }
   e.preventDefault(); e.stopPropagation(); openLightbox(img.src, img.alt);
 }, true);
 })();

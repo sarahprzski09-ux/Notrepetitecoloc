@@ -1,6 +1,6 @@
 /* Notre petite coloc : reçoit les notifications, ouvre l'appli au toucher,
    et garde une copie de la page et des polices pour ouvrir vite (aucune donnée perso ici : elles sont chiffrées ailleurs). */
-const SHELL = "coloc-shell-v2";
+const SHELL = "coloc-shell-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for(const k of await caches.keys()) if(k.startsWith("coloc-shell-") && k !== SHELL) await caches.delete(k);
@@ -8,6 +8,20 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
 })()));
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
+  /* Photos envoyées depuis la galerie (« Partager » → Notre petite coloc) : gardées ici le temps que l'appli les chiffre */
+  if(req.method === "POST" && url.origin === self.location.origin && /\/partage\/?$/.test(url.pathname)){
+    e.respondWith((async () => {
+      try{
+        const form = await req.formData(), files = form.getAll("photos").filter(f => f && f.size);
+        const cache = await caches.open("coloc-share");
+        for(const k of await cache.keys()) await cache.delete(k);
+        let i = 0;
+        for(const f of files.slice(0, 30)){ await cache.put(new URL("./__partage/" + (i++) + "-" + encodeURIComponent(f.name || "photo.jpg"), self.registration.scope).href, new Response(f, {headers: {"Content-Type": f.type || "image/jpeg"}})); }
+      }catch(err){}
+      return Response.redirect(new URL("./?partage=1", self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if(req.method !== "GET" || url.origin !== self.location.origin) return;
   const isPage = req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname);
   const isStatic = /\.(woff2?|ttf|otf|png|webmanifest)$/.test(url.pathname);
