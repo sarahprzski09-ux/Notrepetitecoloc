@@ -1547,7 +1547,7 @@ html[data-ts="mix"] .ctitle.mh-title > span + span::before{left:-.6em;right:-.4e
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 01h05";
+const APP_VERSION = "01/01 à 01h11";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -5086,6 +5086,7 @@ function reglagesForm(){
     + '<div class="field"><span class="lbl">Mes thèmes</span><div class="themes" id="r-mine"></div>'
     + '<div class="row"><input type="text" id="r-tname" maxlength="30" placeholder="Nom du thème"><button type="button" class="btn small" id="r-tsave">Enregistrer ces couleurs</button></div></div>'
     + '<div class="field"><label for="r-ts">Style du titre</label><select id="r-ts">'+[["", "Simple"], ["sticker", "Autocollant"], ["sunset", "Coucher de soleil"], ["brush", "Coup de pinceau"], ["mix", "Pinceau + contour autocollant"]].map(([k, l]) => '<option value="'+k+'"'+((state.settings.titleStyle || "") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select></div>'
+    + '<div class="field"><label for="r-garl">Guirlande sur le titre (le reste de l\'année)</label><select id="r-garl">'+[["", "Aucune"], ["pastel", "Pastel de la coloc"], ["guinguette", "Globes guinguette"], ["irise", "Gouttes irisées"]].map(([k, l]) => '<option value="'+k+'"'+((state.settings.garland || "") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">En décembre, c\'est la guirlande de Noël (si elle est cochée dans Essais).</p></div>'
     + '<div class="field"><label for="r-fx">Petit effet animé (hors décembre, où il neige)</label><select id="r-fx">'+FX_LIST.map(([k, l]) => '<option value="'+k+'"'+((state.settings.fx || "auto") === k ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><p class="help">Selon la saison : étincelles en janvier, bokeh pastel en février, papillons de mars à mai, notes de musique en juin, lanternes en juillet-août, poussière de lumière en septembre, feuilles d\'automne en octobre-novembre.</p></div>'
     + '<div class="field"><span class="lbl">Couleur de chacune (contour de vos stickers)</span><div class="row">'+people().map(p => '<label class="pcol"><input type="color" class="r-pcol" data-p="'+esc(p)+'" value="'+esc(personColor(p))+'"><span>'+esc(p)+'</span></label>').join("")+'</div></div>'
     + '<h3 class="subhead">Anniversaires</h3><p class="help">Ce jour-là, la coloc se couvre de confettis.</p><div class="field"><label for="r-since">Début de la coloc (son anniversaire, avec un petit récap)</label><input type="text" id="r-since" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="'+(colocStart() ? esc(colocStart().toLocaleDateString("fr-FR")) : '')+'"></div><div class="row">'+people().map(p => { const b = birthdayOf(p); return '<div class="field" style="flex:1 1 140px"><label>'+esc(p)+'</label><input type="text" class="r-bday" data-p="'+esc(p)+'" inputmode="numeric" maxlength="5" placeholder="jj/mm" value="'+(b ? esc(b.slice(3)+"/"+b.slice(0,2)) : '')+'"></div>'; }).join("")+'</div>'
@@ -5169,7 +5170,7 @@ function reglagesForm(){
       const sm = sheet.querySelector("#r-since").value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
       const colocSince = sm ? sm[3] + "-" + sm[2].padStart(2, "0") + "-" + sm[1].padStart(2, "0") : (state.settings.colocSince || "");
       const personColors = {...(state.settings.personColors || {})}; sheet.querySelectorAll(".r-pcol").forEach(i => { if(i.value.toLowerCase() !== defaultPersonColor(i.dataset.p)) personColors[i.dataset.p] = i.value; else delete personColors[i.dataset.p]; });
-      W.setSettings({...look, titleStyle: sheet.querySelector("#r-ts").value, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
+      W.setSettings({...look, garland: sheet.querySelector("#r-garl").value, titleStyle: sheet.querySelector("#r-ts").value, birthdays, colocSince, personColors, fx: sheet.querySelector("#r-fx").value, tmdbKey: sheet.querySelector("#r-tmdb").value.trim()}).catch(() => {});
       closeModal();
     });
   });
@@ -5408,42 +5409,51 @@ if(!window.crypto || !crypto.subtle){ state.phase = "error"; state.errorMsg = "C
 else boot();
 if(window.__T) window.__app = {deriveKeyCfg, putFile, getFile, encryptBytes, decryptBytes, poll, state, W, render, dailyPicks: () => dailyPicks(), dailyPick: b => dailyPick(b)};
 /* Guirlande lumineuse : des festons qui pendent devant, au-dessus de chaque ligne du titre */
-function buildGarland(h1){
+/* Guirlandes du titre : Noël en décembre, et trois versions pour toute l'année */
+const GARL = {
+  noel:       {shape:"c9",    wire:"#2f3a2b", ww:2.6, per:2, scale:1,   cols:["#f2779b","#ffd166","#9fd28d","#ff6b5a","#fff3c4","#b79cf0","#7fd3e6"]},
+  pastel:     {shape:"c9",    wire:"#c2a46a", ww:1.6, per:2, scale:.85, cols:["#f6b7c8","#cfe0c3","#fff1d0","#f8cfb4","#e7d3f3"]},
+  guinguette: {shape:"globe", wire:"#4a4a3c", ww:1.6, per:3, scale:.8,  cols:["#fff4d6","#ffe9b8","#fff8e6"]},
+  irise:      {shape:"drop",  wire:"#9aa0bd", ww:1.4, per:2, scale:.9,  cols:["#ffd1ef","#c9e9ff","#e2d4ff","#fff3c7","#c9f5e1"]}
+};
+function garlBulbSVG(v, col){
+  if(v.shape === "globe") return '<circle class="halo" cx="0" cy="14" r="18" style="fill:#ffd58a"/><rect x="-3" y="0" width="6" height="6" rx="1.5" class="cap" style="fill:'+v.wire+'"/><circle class="glass" cx="0" cy="14" r="9" style="stroke:#e5bf72;stroke-width:1"/><circle cx="-3" cy="11" r="2.2" class="shine" style="opacity:.9"/>';
+  if(v.shape === "drop") return '<circle class="halo" cx="0" cy="17" r="18"/><rect x="-3" y="0" width="6" height="6" rx="1.5" class="cap" style="fill:#c9cde0"/><path class="glass" d="M0,5 C-8,14 -9,24 0,30 C9,24 8,14 0,5Z" style="stroke:#fff;stroke-width:1.2"/><path d="M-3,14 C-5,18 -5,22 -2,25" style="stroke:#fff;stroke-width:1.6;fill:none;opacity:.9"/>';
+  return '<circle class="halo" cx="0" cy="17" r="19"/><rect x="-4.5" y="0" width="9" height="8" rx="2.5" class="cap" style="fill:'+v.wire+'"/><path class="glass" d="M0,6 C-9,11 -9,28 0,32 C9,28 9,11 0,6Z" style="stroke:'+v.wire+';stroke-width:'+(v.ww > 2 ? 1.5 : 1.1)+'"/><ellipse cx="-2.6" cy="15" rx="1.9" ry="4.2" class="shine"/>';
+}
+function buildGarland(h1, v){
+  v = v || GARL.noel;
   h1.querySelectorAll(".garl-layer").forEach(n => n.remove());
   const lines = [...h1.children].filter(n => n.tagName === "SPAN");
   if(!lines.length) return;
   const box = h1.getBoundingClientRect();
-  const R = lines.map(l => { const rg = document.createRange(); rg.selectNodeContents(l); const r = rg.getBoundingClientRect(); return {l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, h: r.height}; }).filter(r => r.h > 0);
+  const R = lines.map(l => { const rg = document.createRange(); rg.selectNodeContents(l); const r = rg.getBoundingClientRect(); return {l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, h: r.height}; }).filter(b => b.r > b.l);
   if(!R.length) return;
   const fs = parseFloat(getComputedStyle(h1).fontSize) || 100;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "garl-layer garl-front"); svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("width", box.width); svg.setAttribute("height", box.height); svg.style.width = box.width + "px"; svg.style.height = box.height + "px";
-  const cols = ["#f2779b","#ffd166","#9fd28d","#ff6b5a","#fff3c4","#b79cf0","#7fd3e6"];
-  const sc = Math.max(.5, fs / 170); let k = 0;
-  const bulb = (x, y, ang) => {
-    const g = document.createElementNS(NS, "g");
-    g.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${sc.toFixed(2)})`);
-    g.setAttribute("class", "garl-bulb");
-    g.style.setProperty("--d", (Math.random() * 2.4).toFixed(2) + "s");
-    g.style.setProperty("--t", (1.1 + Math.random() * 1.6).toFixed(2) + "s");
-    g.style.setProperty("--c", cols[k % cols.length]);
-    g.innerHTML = '<circle class="halo" cx="0" cy="17" r="19"/><rect x="-4.5" y="0" width="9" height="8" rx="2.5" class="cap"/><path class="glass" d="M0,6 C-9,11 -9,28 0,32 C9,28 9,11 0,6Z"/><ellipse cx="-2.6" cy="15" rx="1.9" ry="4.2" class="shine"/>';
-    svg.appendChild(g); k++;
-  };
+  const sc = Math.max(.5, fs / 170) * (v.scale || 1); let k = 0;
   R.forEach(b => {
     const n = Math.max(2, Math.round((b.r - b.l) / (fs * 1.1))), w = (b.r - b.l + fs * .3) / n, y = b.t + b.h * .02, droop = fs * .16;
     let d = "";
     for(let i = 0; i < n; i++){
       const A = {x: b.l - fs * .15 + i * w, y}, B = {x: A.x + w, y}, C = {x: (A.x + B.x) / 2, y: y + droop * 2};
       d += (i ? " " : "M" + A.x.toFixed(1) + "," + A.y.toFixed(1) + " ") + "Q" + C.x.toFixed(1) + "," + C.y.toFixed(1) + " " + B.x.toFixed(1) + "," + B.y.toFixed(1);
-      for(let j = 1; j < 3; j++){
-        const t = j / 3, x = (1-t)*(1-t)*A.x + 2*(1-t)*t*C.x + t*t*B.x, yy = (1-t)*(1-t)*A.y + 2*(1-t)*t*C.y + t*t*B.y;
-        const ang = Math.atan2(2*(1-t)*(C.y-A.y) + 2*t*(B.y-C.y), 2*(1-t)*(C.x-A.x) + 2*t*(B.x-C.x)) * 180 / Math.PI;
-        bulb(x, yy, ang + (k % 2 ? -12 : 12));
+      for(let j = 1; j <= v.per; j++){
+        const t = j / (v.per + 1), x = (1-t)*(1-t)*A.x + 2*(1-t)*t*C.x + t*t*B.x, yy = (1-t)*(1-t)*A.y + 2*(1-t)*t*C.y + t*t*B.y;
+        const ang = Math.atan2(2*(1-t)*(C.y-A.y) + 2*t*(B.y-C.y), 2*(1-t)*(C.x-A.x) + 2*t*(B.x-C.x)) * 180 / Math.PI + (k % 2 ? -12 : 12);
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("transform", `translate(${x.toFixed(1)},${yy.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${sc.toFixed(2)})`);
+        g.setAttribute("class", "garl-bulb");
+        g.style.setProperty("--d", (Math.random() * 2.4).toFixed(2) + "s");
+        g.style.setProperty("--t", (1.1 + Math.random() * 1.6).toFixed(2) + "s");
+        g.style.setProperty("--c", v.cols[k % v.cols.length]);
+        g.innerHTML = garlBulbSVG(v, v.cols[k % v.cols.length]);
+        svg.appendChild(g); k++;
       }
     }
-    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", "garl-wire");
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", "garl-wire"); p.style.stroke = v.wire; p.style.strokeWidth = v.ww;
     svg.insertBefore(p, svg.firstChild);
   });
   h1.appendChild(svg);
@@ -5451,7 +5461,8 @@ function buildGarland(h1){
 const noelOn = () => new Date().getMonth() === 11 && trialOn("noel");
 let garlTimer = null;
 function decorateTitle(){
-  document.querySelectorAll(".ctitle").forEach(h => { if(noelOn()){ h.classList.add("garl-title"); try{ buildGarland(h); }catch(e){} } else { h.classList.remove("garl-title"); h.querySelectorAll(".garl-layer").forEach(n => n.remove()); } });
+  const gv = noelOn() ? GARL.noel : GARL[(state.settings || {}).garland] || null;
+  document.querySelectorAll(".ctitle").forEach(h => { if(gv){ h.classList.add("garl-title"); try{ buildGarland(h, gv); }catch(e){} } else { h.classList.remove("garl-title"); h.querySelectorAll(".garl-layer").forEach(n => n.remove()); } });
 }
 window.addEventListener("resize", () => { clearTimeout(garlTimer); garlTimer = setTimeout(decorateTitle, 200); });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(decorateTitle, 50));
