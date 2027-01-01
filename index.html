@@ -1539,6 +1539,31 @@ html{background:var(--paper)}
 .hug-list time{color:var(--muted);font-size:.78rem;white-space:nowrap}
 
 .hugfx{z-index:320 !important}
+
+/* ===== À se raconter ===== */
+.tell{background:#fff;border-radius:20px;padding:12px 14px 14px;box-shadow:0 2px 10px -5px rgba(40,50,35,.25);margin-bottom:6px}
+.tell-help{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
+.tell-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:380px){.tell-cols{grid-template-columns:1fr}}
+.tell-col{border-radius:14px;padding:8px 10px 10px;background:color-mix(in srgb, var(--sc) 10%, #fff);border:1.5px solid color-mix(in srgb, var(--sc) 30%, transparent);min-width:0}
+.tell-col h3{margin:0 0 6px;font-size:.85rem;display:flex;align-items:center;gap:6px}
+.tell-col h3 i{width:10px;height:10px;border-radius:50%;background:var(--sc)}
+.tell-col h3 small{margin-left:auto;font-weight:800;color:var(--muted)}
+.tell ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tell-i{display:flex;align-items:flex-start;gap:8px;font-size:.88rem;line-height:1.3;background:#fff;border-radius:10px;padding:7px 8px;border-left:3px solid var(--sc)}
+.tell-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.tell-chk{appearance:none;flex:0 0 auto;width:20px;height:20px;border-radius:6px;border:2px solid var(--sc);background:#fff;cursor:pointer;margin-top:-1px;position:relative}
+.tell-i.done .tell-chk{background:var(--sc)}
+.tell-i.done .tell-chk::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.75rem;font-weight:900}
+.tell-i.done .tell-t{text-decoration:line-through;color:var(--muted)}
+.tell-x{appearance:none;border:0;background:none;color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer;padding:0 2px}
+.tell-empty{margin:0;font-size:.78rem;color:var(--muted);font-style:italic}
+.tell-form{display:flex;gap:8px;margin-top:10px}
+.tell-form input{flex:1;min-width:0;font:inherit;font-size:.92rem;padding:9px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:40px}
+.tell-done{margin-top:10px;font-size:.85rem}
+.tell-done summary{cursor:pointer;color:var(--muted);font-weight:700;padding:4px 0}
+.tell-done ul{margin:6px 0 8px}
+.us-desk .tell-head h2{font-family:var(--display);font-weight:400;text-transform:uppercase;color:var(--deep);font-size:2rem;margin:0}
 </style>
 
 </head>
@@ -1562,7 +1587,7 @@ html{background:var(--paper)}
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 01h28";
+const APP_VERSION = "01/01 à 01h38";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2236,6 +2261,7 @@ function notifications(){
     if(d.status === "pending" && norm(d.to) === norm(me) && isOther(d.by)) ev.push({type:"duo", who: d.by, at: d.at, label, id: it.id, v: "ask"});
     if(norm(d.by) === norm(me) && d.status !== "pending"){ if(d.okAt && isOther(d.to)) ev.push({type:"duo", who: d.to, at: d.okAt, label, id: it.id, v: "ok"}); if(d.noAt && d.status === "no") ev.push({type:"duo", who: d.to, at: d.noAt, label, id: it.id, v: "no"}); }
   });
+  ((state.data && state.data.tell) || []).forEach(t => { if(isOther(t.by)) ev.push({type:"tell", who: t.by, at: t.at, label: t.text, id: t.id}); });
   ((state.data && state.data.hugs) || []).forEach(h => { if(isOther(h.by)) ev.push({type:"hug", who: h.by, at: h.at, label: "", id: h.id}); });
   ((state.data && state.data.letters) || []).forEach(l => {
     if(norm(l.to) === norm(me) && isOther(l.from)) ev.push({type:"letter", who: l.from, at: l.at, label: l.theme, id: l.id, v: "new"});
@@ -2249,6 +2275,7 @@ function notifications(){
   return ev.sort((a,b) => b.at - a.at);
 }
 function notifLine(n){
+  if(n.type === "tell") return '<button type="button" class="notif tell-n" data-act="tell-open"><span class="nic" aria-hidden="true">🗣️</span><span class="ntx"><b>'+esc(n.who)+'</b> a un truc à te raconter : « '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "hug") return '<button type="button" class="notif hug-n" data-act="hugs-list"><span class="nic" aria-hidden="true">💖</span><span class="ntx"><b>'+esc(n.who)+'</b> t\'a envoyé un câlin</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "duo") return '<button type="button" class="notif duo-n" data-act="open-watch"><span class="nic" aria-hidden="true">🛋️</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "ask" ? 'te propose de regarder ensemble' : n.v === "ok" ? 'veut bien regarder avec toi' : 'préfère pas cette fois pour')+' « '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
   if(n.type === "letter") return '<button type="button" class="notif letter-n" data-act="open-letters"><span class="nic" aria-hidden="true">💌</span><span class="ntx"><b>'+esc(n.who)+'</b> '+(n.v === "new" ? 't\'a écrit une lettre' : 'a ouvert ta lettre')+' « Ouvre quand '+esc(shortT(n.label))+' »</span><span class="nwhen">'+esc(timeAgo(n.at))+'</span></button>';
@@ -2443,6 +2470,10 @@ const W = {
   addLetter: l => commit(d => { d.letters = [...(d.letters || []), l]; }, "mise à jour"),
   updLetter: (id, patch) => commit(d => { const x = (d.letters || []).find(l => l.id === id); if(x) Object.assign(x, patch); }, "mise à jour"),
   delLetter: id => commit(d => { d.letters = (d.letters || []).filter(l => l.id !== id); }, "mise à jour"),
+  addTell: t => commit(d => { d.tell = [...(d.tell || []), t]; }, "mise à jour"),
+  updTell: (id, patch) => commit(d => { const x = (d.tell || []).find(t => t.id === id); if(x) Object.assign(x, patch); }, "mise à jour"),
+  delTell: id => commit(d => { d.tell = (d.tell || []).filter(t => t.id !== id); }, "mise à jour"),
+  clearTold: () => commit(d => { d.tell = (d.tell || []).filter(t => !t.doneAt); }, "mise à jour"),
   featSeen: (who, k) => commit(d => { d.featSeen = {...(d.featSeen || {})}; d.featSeen[who] = {...(d.featSeen[who] || {}), [k]: Date.now()}; }, "mise à jour"),
   setSettings: patch => commit(d => { d.settings = {...(d.settings||{}), ...patch}; }, "réglages")
 };
@@ -2737,6 +2768,13 @@ document.addEventListener("submit", async e => {
     const intro = $("#i-body").value.trim();
     W.setSettings({subtitle: $("#i-sub").value.trim(), intro, ...(intro !== (state.settings.intro || "") ? {introBy: state.me} : {})}).catch(() => {});
     state.editIntro = false; if(intro) state.introOpen = true; render(); return;
+  }
+  if(f.id === "tellForm"){
+    e.preventDefault();
+    const inp = f.querySelector("input"), text = (inp.value || "").trim(); if(!text) return;
+    inp.value = "";
+    W.addTell({id: uid(), by: state.me, text: text.slice(0, 240), at: Date.now()}).catch(() => { inp.value = text; toast("Pas enregistré, réessaie."); });
+    return;
   }
   const rf = f.closest && f.closest("form[data-reply]");
   if(rf){
@@ -3141,7 +3179,7 @@ function renderHomeColoc(){
     + '<a class="num" href="#cadeaux" data-act="open-gifts"><b>'+gifts.length+'</b><span>'+(gifts.length > 1 ? "cadeaux" : "cadeau")+' à ouvrir</span></a>'
     + '<div class="num"><b>'+shares+'</b><span>'+(shares > 1 ? "partages" : "partage")+' de colocataires</span></div></section>';
   h += '<section class="ticket"><div class="tin"><h3>Ce qu\'on s\'est envoyé</h3><h2>Ces 7 derniers jours</h2>'+weekHTML()+'</div></section>';
-  h += '<div class="us-desk">'+usHTML()+'</div>';
+  h += '<div class="us-desk">'+tellHTML()+usHTML()+'</div>';
   h += '<div class="chead" id="domaines"><h2>Nos domaines</h2><button class="btn small" data-act="new-domain">+ Nouveau domaine</button></div><div class="ccards">';
   for(const c of cats){
     const th = themeOf(c), n = state.items.filter(i => i.cat === c.id).length, g = state.items.filter(i => i.cat === c.id && isWrapped(i)).length;
@@ -3633,6 +3671,20 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden) check
   addEventListener("touchcancel", () => { if(!busy){ y0 = null; d = 0; if(el){ paint(); settle(false); } } });
 })();
 
+/* ---------- À se raconter : les trucs à se dire de vive voix ---------- */
+function tellHTML(){
+  const all = (state.data && state.data.tell) || [], ppl = people(), me = state.me;
+  const todo = all.filter(t => !t.doneAt), done = all.filter(t => t.doneAt).sort((a, b) => b.doneAt - a.doneAt);
+  const item = t => '<li class="tell-i'+(t.doneAt ? ' done' : '')+'" style="--sc:'+esc(personColor(t.by))+'"><button type="button" class="tell-chk" data-act="tell-done" data-id="'+esc(t.id)+'" aria-label="'+(t.doneAt ? 'Remettre à raconter' : 'C\'est raconté')+'"></button><span class="tell-t">'+esc(t.text)+'</span>'+(t.by === me ? '<button type="button" class="tell-x" data-act="tell-del" data-id="'+esc(t.id)+'" aria-label="Supprimer">×</button>' : '')+'</li>';
+  const cols = ppl.map(p => { const mine = todo.filter(t => t.by === p).sort((a, b) => a.at - b.at);
+    return '<div class="tell-col" style="--sc:'+esc(personColor(p))+'"><h3><i></i>'+(p === me ? 'Moi' : esc(p))+' <small>'+(mine.length ? mine.length : '')+'</small></h3>'+(mine.length ? '<ul>'+mine.map(item).join("")+'</ul>' : '<p class="tell-empty">'+(p === me ? 'Rien pour l\'instant' : 'Rien de son côté')+'</p>')+'</div>'; }).join("");
+  return '<div class="mh-sec tell-head"><h2>À se raconter</h2></div><section class="tell">'
+    + '<p class="tell-help">Les trucs à se dire de vive voix, pour ne pas oublier. Coche quand c\'est raconté.</p>'
+    + '<div class="tell-cols">'+cols+'</div>'
+    + '<form id="tellForm" class="tell-form" data-reply="tell:new" autocomplete="off"><input type="text" maxlength="240" placeholder="Un truc à lui raconter…" aria-label="Ajouter un truc à raconter"><button type="submit" class="btn small primary">Ajouter</button></form>'
+    + (done.length ? '<details class="tell-done"><summary>Déjà racontés ('+done.length+')</summary><ul>'+done.slice(0, 20).map(item).join("")+'</ul><button type="button" class="btn small ghost" data-act="tell-clear">Vider les racontés</button></details>' : '')
+    + '</section>';
+}
 /* ---------- « Rien qu'à nous » : récap, journal, tops, avec la vue à deux ou par personne ---------- */
 function usHTML(){
   const ppl = people(), me = state.me, parts = [];
@@ -3695,6 +3747,7 @@ function renderHomePhone(){
     + '<a class="mh-tile t-watch" href="#a-regarder" data-act="open-watch"><span class="mh-ic">🍿</span><b>'+watchCount()+'</b><small>à regarder</small></a>'
     + '<a class="mh-tile t-fav" href="#favoris" data-act="open-fav"><span class="mh-ic">♥</span><b>'+state.items.filter(i => (i.favBy || []).includes(state.me)).length+'</b><small>mes favoris</small></a>'
     + '</section>';
+  h += tellHTML();
   h += usHTML();
   h += letterHTML(s);
   h += '<div class="mh-sec" id="domaines"><h2>Nos domaines</h2><button class="icon-btn" data-act="new-domain">+ nouveau</button></div><nav class="mh-doms">';
@@ -5231,6 +5284,10 @@ document.addEventListener("click", e => {
   if(act === "open-watch"){ e.preventDefault(); go({page:"watch"}); return; }
   if(act === "more-menu"){ moreMenu(); return; }
   if(act === "hugs-list"){ hugsSheet(); return; }
+  if(act === "tell-done"){ const t = ((state.data && state.data.tell) || []).find(x => x.id === el.dataset.id); if(t) W.updTell(t.id, t.doneAt ? {doneAt: null, doneBy: null} : {doneAt: Date.now(), doneBy: state.me}).catch(() => {}); return; }
+  if(act === "tell-del"){ W.delTell(el.dataset.id).catch(() => {}); return; }
+  if(act === "tell-open"){ closeModal(); if(state.route.page !== "home") go({page:"home"}); setTimeout(() => { const t = document.querySelector(".tell"); if(t) t.scrollIntoView({behavior:"smooth", block:"center"}); }, 150); return; }
+  if(act === "tell-clear"){ W.clearTold().catch(() => {}); return; }
   if(act && act.startsWith("duo-")){ duoAct(act, el.dataset.id); return; }
   if(act === "open-letters"){ e.preventDefault(); if(el.closest(".sheet")) closeModal(); go({page:"letters"}); return; }
   if(act === "letter-new"){ letterForm(); return; }
