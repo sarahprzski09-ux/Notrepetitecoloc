@@ -1537,6 +1537,8 @@ html{background:var(--paper)}
 .hug-list li{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:.88rem}
 .hug-list li.me{background:color-mix(in srgb, var(--accent) 10%, #fff)}
 .hug-list time{color:var(--muted);font-size:.78rem;white-space:nowrap}
+
+.hugfx{z-index:320 !important}
 </style>
 
 </head>
@@ -1560,7 +1562,7 @@ html{background:var(--paper)}
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 01h23";
+const APP_VERSION = "01/01 à 01h28";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2175,11 +2177,14 @@ function ratesHTML(it){
 /* ---------- Câlins : pluie de cœurs chez l'autre, à la prochaine ouverture si elle n'est pas là ---------- */
 function checkHugs(){
   if(state.phase !== "app" || !state.data || document.hidden) return;
-  const read = Math.max(((state.data.hugSeen || {})[state.me]) || 0, +(LS.get(storeKey("hugSeen." + state.me)) || 0));
+  /* Chaque appareil garde sa propre trace : un câlin vu sur l'ordinateur se rejoue aussi sur le téléphone */
+  const key = storeKey("hugSeenDev." + state.me);
+  let read = +(LS.get(key) || 0);
+  if(!read){ read = Math.max(((state.data.hugSeen || {})[state.me]) || 0, +(LS.get(storeKey("hugSeen." + state.me)) || 0)) || Date.now(); try{ LS.set(key, String(read)); }catch(e){} }
   const fresh = (state.data.hugs || []).filter(h => h.by !== state.me && h.at > read);
   if(!fresh.length || document.querySelector(".hugfx")) return;
   const last = Math.max(...fresh.map(h => h.at));
-  try{ LS.set(storeKey("hugSeen." + state.me), String(last)); }catch(e){}
+  try{ LS.set(key, String(last)); }catch(e){}
   W.hugSeen(state.me, last).catch(() => {});
   playHug(fresh[fresh.length - 1].by, fresh.length);
 }
