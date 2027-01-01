@@ -1595,6 +1595,15 @@ html[data-bg="coucher"]::before{background:url("data:image/svg+xml,%3Csvg%20xmln
 .alb-nav.prev{left:10px}.alb-nav.next{right:10px}
 .alb-count{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);color:#2f3a2b;font-weight:800;font-size:.85rem;padding:4px 12px;border-radius:999px}
 .share-hint{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--deep) 10%,#fff);font-size:.88rem;line-height:1.35}
+
+/* Tops : chercher ailleurs */
+.tsrc{display:flex;gap:6px;margin:10px 0 8px;background:var(--line);padding:4px;border-radius:999px}
+.tsrc button{flex:1;appearance:none;border:0;background:none;font:inherit;font-weight:700;font-size:.86rem;padding:8px 10px;border-radius:999px;color:var(--muted);cursor:pointer}
+.tsrc button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tweb .row{display:flex;gap:6px;flex-wrap:wrap}
+.tweb select{flex:1 1 100%}.tweb input{flex:1 1 150px;min-width:0;font:inherit;font-size:.95rem;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:42px}
+.tpick .ttitle small,.tmini .ttitle small{display:block;font-size:.72rem;color:var(--muted);font-weight:500}
+.tsel small.text{font-size:.7rem;color:var(--muted);font-weight:600}
 </style>
 
 </head>
@@ -1618,7 +1627,7 @@ html[data-bg="coucher"]::before{background:url("data:image/svg+xml,%3Csvg%20xmln
 
 </script>
 <script>
-const APP_VERSION = "01/01 à 16h33";
+const APP_VERSION = "01/01 à 17h18";
 (() => {
 /* =========================================================
    Réglages : à remplir seulement si le site n'est PAS servi
@@ -2498,7 +2507,7 @@ const W = {
   rate: (id, who, n) => commit(d => { const x = findIn(d.items, id); if(!x) return; x.rates = {...(x.rates || {})}; x.rateAt = {...(x.rateAt || {})}; if(!n || x.rates[who] === n){ delete x.rates[who]; delete x.rateAt[who]; } else { x.rates[who] = n; x.rateAt[who] = Date.now(); } }, "mise à jour"),
   addTop: t => commit(d => { d.tops = [...(d.tops || []), t]; }, "mise à jour"),
   delTop: id => commit(d => { d.tops = (d.tops || []).filter(t => t.id !== id); }, "mise à jour"),
-  setTopPicks: (id, who, picks) => commit(d => { const t = (d.tops || []).find(x => x.id === id); if(!t) return; t.picks = {...(t.picks || {}), [who]: picks}; t.pickAt = {...(t.pickAt || {}), [who]: Date.now()}; }, "mise à jour"),
+  setTopPicks: (id, who, picks, ext) => commit(d => { const t = (d.tops || []).find(x => x.id === id); if(!t) return; t.picks = {...(t.picks || {}), [who]: picks}; if(ext && Object.keys(ext).length) t.ext = {...(t.ext || {}), ...ext}; t.pickAt = {...(t.pickAt || {}), [who]: Date.now()}; }, "mise à jour"),
   hug: h => commit(d => { d.hugCount = (d.hugCount || (d.hugs || []).length) + 1; d.hugs = [...(d.hugs || []), h].slice(-30); }, "mise à jour"),
   hugSeen: (who, ts) => commit(d => { d.hugSeen = {...(d.hugSeen || {}), [who]: Math.max(ts, (d.hugSeen || {})[who] || 0)}; }, "mise à jour"),
   announce: a => commit(d => { d.announces = [...(d.announces || []), a].slice(-30); }, "mise à jour"),
@@ -5801,7 +5810,12 @@ function topIdeas(){
   const have = new Set((state.data.tops || []).map(t => t.title.toLowerCase()));
   return TOP_IDEAS.filter(([t, re]) => !have.has(t.toLowerCase()) && (!re || names.some(n => re.test(n)))).map(([t, re]) => ({title: t, cat: re ? (state.cats.find(c => re.test(c.name || "")) || {}).id || null : null}));
 }
-function topItemMini(it, common){
+const isExtPick = id => typeof id === "string" && id.startsWith("x:");
+function extMini(e, common){
+  return '<span class="tmini ext'+(common ? ' common' : '')+'"><span class="tthumb">'+(e.poster ? '<img src="'+esc(safeImg(e.poster) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '✦')+'</span><span class="ttitle">'+esc(e.title || "?")+(e.sub ? '<small>'+esc(e.sub)+'</small>' : '')+'</span></span>';
+}
+function topItemMini(it, common, t, id){
+  if(id && isExtPick(id)) return extMini(((t && t.ext) || {})[id] || {title: "?"}, common);
   if(!it) return '<span class="tmini gone">Fiche supprimée</span>';
   const p = posterOf(it);
   return '<span class="tmini'+(common ? ' common' : '')+'" data-act="show-item" data-id="'+esc(it.id)+'" role="button" tabindex="0"><span class="tthumb">'+(p ? '<img src="'+esc(safeImg(p) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : it.photoId ? photoTag(it.photoId, "", "") : '♡')+'</span><span class="ttitle">'+esc(it.title || (it.rich ? richText(it.rich).slice(0, 40) : "") || it.note || "Sans titre")+'</span>'+(common ? '<span class="tboth" title="Dans vos deux tops">♡♡</span>' : '')+'</span>';
@@ -5815,7 +5829,7 @@ function topCardHTML(t){
     let body;
     if(!list.length) body = '<p class="help">'+(isMe ? "Pas encore fait." : esc(p) + " ne l'a pas encore fait.")+'</p>';
     else if(!isMe && !mine.length) body = '<p class="help tlock">🔒 '+esc(p)+' a fait son top. Fais le tien pour le découvrir !</p>';
-    else body = '<ol class="tlist">'+list.map(id => '<li>'+topItemMini(state.items.find(i => i.id === id), both.has(id))+'</li>').join("")+'</ol>';
+    else body = '<ol class="tlist">'+list.map(id => '<li>'+topItemMini(state.items.find(i => i.id === id), both.has(id), t, id)+'</li>').join("")+'</ol>';
     return '<div class="tcol"><h4>'+esc(p)+'</h4>'+body+(isMe ? '<button type="button" class="btn small'+(list.length ? '' : ' primary')+'" data-act="top-pick" data-id="'+esc(t.id)+'">'+(list.length ? "Modifier mon top" : "Faire mon top")+'</button>' : '')+'</div>';
   };
   const c = t.cat ? catById(t.cat) : null;
@@ -5825,7 +5839,7 @@ function topCardHTML(t){
 }
 function renderTops(){
   applyPageTheme(null);
-  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home">← Accueil</a><h1>Nos tops</h1><p class="sub">Chacune fait son classement avec les fiches de la coloc, puis on compare.</p></header>';
+  $("#head").innerHTML = '<header class="hero"><a class="crumb" href="#" data-act="home">← Accueil</a><h1>Nos tops</h1><p class="sub">Chacune fait son classement, avec les fiches de la coloc ou des titres cherchés ailleurs, puis on compare.</p></header>';
   const ideas = topIdeas(); state.topIdx = (state.topIdx || 0) % Math.max(1, ideas.length);
   const idea = ideas[state.topIdx];
   let h = '<section class="topnew"><h2>Un nouveau top ?</h2>'
@@ -5848,19 +5862,25 @@ function topPicker(topId){
   const t = (state.data.tops || []).find(x => x.id === topId); if(!t) return;
   const size = t.size || 5;
   let sel = [...((t.picks || {})[state.me] || [])];
+  const ext = {...(t.ext || {})};
+  const cn = ((t.cat && catById(t.cat)) || {}).name || t.title || "";
+  const kind0 = /s[ée]rie/i.test(cn) ? "tv" : /musi|chanson|son\b|album/i.test(cn) ? "song" : /livre|lecture|book|roman|bd|manga/i.test(cn) ? "ebook" : /podcast/i.test(cn) ? "podcast" : /film|cin|anim|docu/i.test(cn) ? "movie" : "movie";
+  const entryTitle = id => isExtPick(id) ? ((ext[id] || {}).title || "?") : ((state.items.find(x => x.id === id) || {}).title || "Sans titre");
   let pool = state.items.filter(i => !isWrapped(i) && (!t.cat || i.cat === t.cat));
   const seenFirst = (a, b) => ((b.seenBy || []).includes(state.me) - (a.seenBy || []).includes(state.me)) || ((b.createdAt || 0) - (a.createdAt || 0));
   pool.sort(seenFirst);
   openModal('<h2>'+esc(t.title)+'</h2><p class="help">Touche les fiches dans l\'ordre de ton classement (jusqu\'à '+size+'). Retouche pour retirer.</p>'
     + '<ol class="tsel" id="tsel"></ol>'
-    + '<input type="search" class="tfilter" id="tfilter" placeholder="Filtrer les fiches…" aria-label="Filtrer les fiches">'
+    + '<div class="tsrc" role="tablist"><button type="button" class="on" data-src="app">Dans la coloc</button><button type="button" data-src="web">🔎 Chercher ailleurs</button></div>'
+    + '<div class="tweb" id="tweb" hidden><div class="row"><select id="twkind" aria-label="Type">'+[["movie","Film"],["tv","Série"],["song","Chanson"],["album","Album"],["ebook","Livre"],["podcast","Podcast"]].map(([k, l]) => '<option value="'+k+'"'+(k === kind0 ? ' selected' : '')+'>'+l+'</option>').join("")+'</select><input type="search" id="twq" placeholder="Un titre, même s\'il n\'est pas dans la coloc…" aria-label="Chercher un titre" enterkeyhint="search"><button type="button" class="btn small primary" id="twgo">Chercher</button></div><p class="help" id="twnote"></p><div class="tpool" id="twres"></div></div>'
+    + '<div id="tappwrap"><input type="search" class="tfilter" id="tfilter" placeholder="Filtrer les fiches…" aria-label="Filtrer les fiches">'
     + (t.cat ? '<label class="check"><input type="checkbox" id="tall"> Montrer aussi les autres domaines</label>' : '')
-    + '<div class="tpool" id="tpool"></div>'
+    + '<div class="tpool" id="tpool"></div></div>'
     + '<div class="sheet-actions"><button type="button" class="btn" data-act="close">Annuler</button><button type="button" class="btn primary" id="tsave">Enregistrer mon top</button></div>',
   sheet => {
     const selEl = sheet.querySelector("#tsel"), poolEl = sheet.querySelector("#tpool"), flt = sheet.querySelector("#tfilter"), all = sheet.querySelector("#tall");
     const draw = () => {
-      selEl.innerHTML = sel.map((id, i) => { const it = state.items.find(x => x.id === id); return '<li><span class="tn">'+(i + 1)+'</span><span class="ttitle">'+esc(it ? (it.title || "Sans titre") : "?")+'</span><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Monter"'+(i ? '' : ' disabled')+'>↑</button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Descendre"'+(i < sel.length - 1 ? '' : ' disabled')+'>↓</button><button type="button" data-rm="'+esc(id)+'" aria-label="Retirer">×</button></li>'; }).join("") || '<li class="help">Ton classement apparaîtra ici.</li>';
+      selEl.innerHTML = sel.map((id, i) => { return '<li><span class="tn">'+(i + 1)+'</span><span class="ttitle">'+esc(entryTitle(id))+(isExtPick(id) ? ' <small class="text">✦ hors coloc</small>' : '')+'</span><button type="button" data-mv="'+i+'" data-d="-1" aria-label="Monter"'+(i ? '' : ' disabled')+'>↑</button><button type="button" data-mv="'+i+'" data-d="1" aria-label="Descendre"'+(i < sel.length - 1 ? '' : ' disabled')+'>↓</button><button type="button" data-rm="'+esc(id)+'" aria-label="Retirer">×</button></li>'; }).join("") || '<li class="help">Ton classement apparaîtra ici.</li>';
       const words = fold(flt.value).split(/\s+/).filter(Boolean);
       const src = (all && all.checked) ? state.items.filter(i => !isWrapped(i)).sort(seenFirst) : pool;
       const list = src.filter(it => !words.length || words.every(w => itemHaystack(it).includes(w))).slice(0, 80);
@@ -5870,13 +5890,38 @@ function topPicker(topId){
     };
     draw();
     flt.addEventListener("input", draw); if(all) all.addEventListener("change", draw);
+    /* Chercher ailleurs : affiches et titres sur TMDB, Deezer, Google Livres… même si on ne les a pas mis en fiche */
+    const web = sheet.querySelector("#tweb"), appw = sheet.querySelector("#tappwrap"), wq = sheet.querySelector("#twq"), wk = sheet.querySelector("#twkind"), wres = sheet.querySelector("#twres"), wnote = sheet.querySelector("#twnote");
+    let results = [];
+    const keyOf = r => r.tmdb ? "x:tmdb:" + r.tmdb.type + ":" + r.tmdb.id : "x:" + fold((r.title || "").trim()) + (r.artist ? "|" + fold(r.artist) : "");
+    const drawWeb = () => {
+      wres.innerHTML = results.map((r, n) => { const key = keyOf(r), k = sel.indexOf(key);
+        return '<button type="button" class="tpick'+(k >= 0 ? ' on' : '')+'" data-wr="'+n+'">'+(k >= 0 ? '<b class="tn">'+(k + 1)+'</b>' : '')+'<span class="tthumb">'+(r.url ? '<img src="'+esc(safeImg(r.url) || "")+'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '✦')+'</span><span class="ttitle">'+esc(r.title || "?")+(r.sub ? '<small>'+esc(r.sub)+'</small>' : '')+'</span></button>'; }).join("");
+    };
+    const toggleKey = (key, data) => { const k = sel.indexOf(key); if(k >= 0) sel.splice(k, 1); else if(sel.length < size){ sel.push(key); ext[key] = data; } else { toast("Ton top est complet : retire un titre d'abord."); return false; } draw(); drawWeb(); return true; };
+    const doSearch = async () => {
+      const q = wq.value.trim(); if(!q) return;
+      wnote.textContent = "Recherche…"; wres.innerHTML = "";
+      try{ results = await searchPosters(q, wk.value); }catch(e){ results = []; }
+      const ft = {title: q.charAt(0).toUpperCase() + q.slice(1), url: "", sub: "tel quel, sans affiche"};
+      if(!results.some(r => fold(r.title || "") === fold(q))) results.push(ft);
+      wnote.textContent = (searchNotes[0] ? searchNotes[0] + " " : "") + "Touche un titre pour l'ajouter à ton top.";
+      drawWeb();
+    };
+    sheet.querySelector(".tsrc").addEventListener("click", e => { const b = e.target.closest("[data-src]"); if(!b) return; sheet.querySelectorAll(".tsrc button").forEach(x => x.classList.toggle("on", x === b)); const w = b.dataset.src === "web"; web.hidden = !w; appw.hidden = w; if(w) setTimeout(() => wq.focus(), 50); });
+    sheet.querySelector("#twgo").addEventListener("click", doSearch);
+    wq.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doSearch(); } });
+    wk.addEventListener("change", () => { if(wq.value.trim()) doSearch(); });
+    wres.addEventListener("click", e => { const b = e.target.closest("[data-wr]"); if(!b) return; const r = results[+b.dataset.wr]; if(!r) return;
+      toggleKey(keyOf(r), {title: r.title || "", poster: r.url || "", sub: r.url ? (r.sub || "").replace(/\s*·\s*(TMDB|TVmaze|Apple)$/, "") : "", tmdb: r.tmdb || null}); });
     poolEl.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if(!b) return; const id = b.dataset.pick, k = sel.indexOf(id); if(k >= 0) sel.splice(k, 1); else if(sel.length < size) sel.push(id); else { toast("Ton top est complet : retire une fiche d'abord."); return; } draw(); });
     selEl.addEventListener("click", e => { const m = e.target.closest("[data-mv]"), r = e.target.closest("[data-rm]");
       if(m){ const i = +m.dataset.mv, j = i + (+m.dataset.d); [sel[i], sel[j]] = [sel[j], sel[i]]; draw(); }
       if(r){ sel = sel.filter(x => x !== r.dataset.rm); draw(); } });
     sheet.querySelector("#tsave").addEventListener("click", () => {
       const had = ((t.picks || {})[state.me] || []).length;
-      W.setTopPicks(t.id, state.me, sel).then(() => { if(!had && sel.length) notifyOther({title: "🏆 " + state.me + " a fait son top", body: "« " + t.title + " » : à toi de jouer pour le découvrir !", tag: "topdone-" + t.id, url: "./#tops"}); }).catch(() => {});
+      const usedExt = {}; sel.forEach(id => { if(isExtPick(id) && ext[id]) usedExt[id] = ext[id]; });
+      W.setTopPicks(t.id, state.me, sel, usedExt).then(() => { if(!had && sel.length) notifyOther({title: "🏆 " + state.me + " a fait son top", body: "« " + t.title + " » : à toi de jouer pour le découvrir !", tag: "topdone-" + t.id, url: "./#tops"}); }).catch(() => {});
       closeModal(); toast("Top enregistré ♡");
     });
   });
